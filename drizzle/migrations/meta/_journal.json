@@ -71,6 +71,13 @@
       "when": 1791677924447,
       "tag": "0009_guitar_offline_videos",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796268253783,
+      "tag": "0010_daily_item_exclusions",
+      "breakpoints": true
     }
   ]
 }

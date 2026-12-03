@@ -1,10 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useMemo } from "react";
 import { CalendarDays, ChevronRight, Wallet } from "lucide-react";
 import { useList, useSave } from "@/lib/db";
 import { addDays, toISODate } from "@/lib/format";
 import { expandOccurrences, occursOn } from "@/lib/recurrence";
-import { isScheduled, type Completion, type Habit } from "@/lib/habits";
+import { type Completion, type Habit } from "@/lib/habits";
+import { calculateDayProductivity, type DailyExclusion } from "@/lib/productivity";
 import { HabitCheck, useToggleCompletion } from "@/components/habits/HabitCheck";
 import { MiniCalendar } from "@/components/home/MiniCalendar";
 import { QuickMoney } from "@/components/home/QuickMoney";
@@ -42,6 +42,7 @@ function TodayPage() {
 
   const habits = useList<Habit>("habits", { eq: { archived: false } });
   const completions = useList<Completion>("habit_completions", { eq: { date: today } });
+  const exclusions = useList<DailyExclusion>("daily_item_exclusions", { eq: { date: today } });
   const tasks = useList<Task>("tasks", { order: { column: "created_at" } });
   const events = useList<Event>("events", { order: { column: "date" } });
 
@@ -52,25 +53,28 @@ function TodayPage() {
   const toggle = useToggleCompletion();
   const saveTask = useSave("tasks");
 
-  const todayHabits = useMemo(
-    () => (habits.data ?? []).filter((h) => isScheduled(h, new Date())),
-    [habits.data],
-  );
-  const doneToday = completions.data ?? [];
-
   const allTasks = tasks.data ?? [];
-  const todayTasks = allTasks.filter((t) => t.due_date === today);
+  const productivityStats = calculateDayProductivity({
+    habits: habits.data ?? [],
+    tasks: allTasks,
+    completions: completions.data ?? [],
+    exclusions: exclusions.data ?? [],
+    date: today,
+  });
+  const todayHabits = productivityStats.scheduledHabits;
+  const doneToday = completions.data ?? [];
+  const todayTasks = productivityStats.dayTasks;
   const doneTasks = todayTasks.filter((t) => t.done);
   const todayEvents = (events.data ?? [])
     .filter((e) => occursOn(e, today))
     .map((e) => ({ ...e, date: today }));
 
-  const habitsDone = doneToday.filter((c) => todayHabits.some((h) => h.id === c.habit_id)).length;
+  const habitsDone = productivityStats.doneHabits;
   const habitRate = todayHabits.length ? (habitsDone / todayHabits.length) * 100 : 0;
 
-  const totalGoals = todayHabits.length + todayTasks.length;
-  const completedGoals = habitsDone + doneTasks.length;
-  const productivity = totalGoals ? (completedGoals / totalGoals) * 100 : 0;
+  const totalGoals = productivityStats.total;
+  const completedGoals = productivityStats.done;
+  const productivity = productivityStats.value;
 
   const rows = tx.data ?? [];
   const income = rows.filter((r) => r.type === "income").reduce((a, r) => a + Number(r.amount), 0);

@@ -520,6 +520,34 @@ export type Database = {
         }
         Relationships: []
       }
+      daily_item_exclusions: {
+        Row: {
+          created_at: string
+          date: string
+          id: string
+          item_id: string
+          item_type: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          date: string
+          id?: string
+          item_id: string
+          item_type: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          date?: string
+          id?: string
+          item_id?: string
+          item_type?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       events: {
         Row: {
           add_alarm: boolean

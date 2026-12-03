@@ -3,7 +3,8 @@ import { useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useList } from "@/lib/db";
 import { MONTHS, WEEKDAYS, toISODate } from "@/lib/format";
-import { isScheduled, type Completion, type Habit } from "@/lib/habits";
+import { type Completion, type Habit } from "@/lib/habits";
+import { calculateDayProductivity, type DailyExclusion } from "@/lib/productivity";
 import { PageHeader, StatCard } from "@/components/ui-kit";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -80,6 +81,10 @@ function ProductivityPage() {
     lte: ["date", to],
   });
   const tasks = useList<Task>("tasks", { gte: ["due_date", from], lte: ["due_date", to] });
+  const exclusions = useList<DailyExclusion>("daily_item_exclusions", {
+    gte: ["date", from],
+    lte: ["date", to],
+  });
 
   const days = useMemo(() => {
     const last = new Date(cursor.getFullYear(), cursor.getMonth() + 1, 0).getDate();
@@ -95,21 +100,22 @@ function ProductivityPage() {
     for (const d of days) {
       const iso = toISODate(d);
       if (iso > today) continue;
-      const scheduled = hs.filter((h) => isScheduled(h, d));
-      const doneHabits = cs.filter(
-        (c) => c.date === iso && scheduled.some((h) => h.id === c.habit_id),
-      ).length;
-      const dayTasks = ts.filter((t) => t.due_date === iso);
-      const doneTasks = dayTasks.filter((t) => t.done).length;
+      const dayStats = calculateDayProductivity({
+        habits: hs,
+        tasks: ts,
+        completions: cs,
+        exclusions: exclusions.data ?? [],
+        date: iso,
+      });
       map.set(iso, {
-        total: scheduled.length + dayTasks.length,
-        done: doneHabits + doneTasks,
-        habits: doneHabits,
-        tasks: doneTasks,
+        total: dayStats.total,
+        done: dayStats.done,
+        habits: dayStats.doneHabits,
+        tasks: dayStats.doneTasks,
       });
     }
     return map;
-  }, [habits.data, completions.data, tasks.data, days]);
+  }, [habits.data, completions.data, tasks.data, exclusions.data, days]);
 
   const withData = [...stats.values()].filter((s) => s.total > 0);
   const average = withData.length
