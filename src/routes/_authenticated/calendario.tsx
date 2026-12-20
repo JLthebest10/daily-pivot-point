@@ -1,8 +1,10 @@
+import { EventForm, TaskForm } from "@/components/PlannerForms";
+import type { EventRow, Task } from "@/lib/planner";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { z } from "zod";
-import { ChevronLeft, ChevronRight, Plus, Trash2 } from "lucide-react";
-import { useList, useRemove, useSave } from "@/lib/db";
+import { ChevronLeft, ChevronRight, Plus, Trash2, Pencil } from "lucide-react";
+import { useList, useRemove } from "@/lib/db";
 import {
   MONTHS,
   WEEKDAYS,
@@ -12,24 +14,14 @@ import {
   startOfWeek,
   toISODate,
 } from "@/lib/format";
-import { REPEAT_OPTIONS, occursOn } from "@/lib/recurrence";
+import { occursOn } from "@/lib/recurrence";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { EmptyState, Field, FormModal, LoadingList, PageHeader } from "@/components/ui-kit";
+
+import { EmptyState, LoadingList, PageHeader } from "@/components/ui-kit";
 import { cn } from "@/lib/utils";
 import { IMPORTANCE, importanceOf } from "@/lib/importance";
 import { holidaysOn } from "@/lib/holidays";
-import { AlarmButton, openReminder } from "@/components/AlarmButton";
-import { AlarmToggle } from "@/components/AlarmToggle";
-import { toast } from "sonner";
+import { AlarmButton } from "@/components/AlarmButton";
 
 export const Route = createFileRoute("/_authenticated/calendario")({
   validateSearch: z.object({
@@ -37,6 +29,8 @@ export const Route = createFileRoute("/_authenticated/calendario")({
   }),
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { title: "Calendário — Life Hub" },
       { name: "description", content: "Seus compromissos por mês, semana e dia com lembretes." },
       { property: "og:title", content: "Calendário — Life Hub" },
@@ -48,41 +42,6 @@ export const Route = createFileRoute("/_authenticated/calendario")({
   }),
   component: CalendarPage,
 });
-
-export type EventRow = {
-  id: string;
-  title: string;
-  date: string;
-  start_time: string | null;
-  duration_min: number;
-  location: string | null;
-  description: string | null;
-  category: string;
-  color: string;
-  repeat: string;
-  reminder_min: number | null;
-  importance: string;
-};
-
-const CATEGORIES = ["Trabalho", "Treino", "Faculdade", "Saúde", "Pessoal", "Geral"];
-const REMINDERS = [
-  { value: "0", label: "No horário" },
-  { value: "5", label: "5 min antes" },
-  { value: "15", label: "15 min antes" },
-  { value: "30", label: "30 min antes" },
-  { value: "60", label: "1 hora antes" },
-  { value: "1440", label: "1 dia antes" },
-];
-
-type TaskRow = {
-  id: string;
-  title: string;
-  due_date: string | null;
-  due_time: string | null;
-  priority: string;
-  category: string;
-  done: boolean;
-};
 
 type View = "year" | "month" | "week" | "day";
 
@@ -102,23 +61,17 @@ function CalendarPage() {
   }, [searchDate]);
   const [open, setOpen] = useState(false);
   const events = useList<EventRow>("events", { order: { column: "date" } });
-  const tasks = useList<TaskRow>("tasks", { order: { column: "due_date" } });
-  const save = useSave("events", "Compromisso salvo");
+  const tasks = useList<Task>("tasks", { order: { column: "due_date" } });
   const remove = useRemove("events", "Compromisso excluído");
 
-  const [form, setForm] = useState({
-    title: "",
-    date: toISODate(),
-    start_time: "09:00",
-    duration_min: 60,
-    location: "",
-    description: "",
-    category: "Geral",
-    repeat: "none",
-    reminder_min: "15",
-    importance: "normal",
-    add_alarm: false,
-  });
+  const [editing, setEditing] = useState<EventRow | null>(null);
+  const [editingTask, setEditingTask] = useState<Task | null>(null);
+  const editEvent = (item: EventRow) => {
+    const original = (events.data ?? []).find((event) => event.id === item.id);
+    if (!original) return;
+    setEditing(original);
+    setOpen(true);
+  };
 
   const byDate = (iso: string) =>
     (events.data ?? [])
@@ -152,49 +105,26 @@ function CalendarPage() {
     if (t.due_date && !markedDays.has(t.due_date)) markedDays.set(t.due_date, "text-foreground");
   }
 
-
   const monthStart = new Date(cursor.getFullYear(), cursor.getMonth(), 1);
   const gridStart = startOfWeek(monthStart);
   const gridDays = Array.from({ length: 42 }, (_, i) => addDays(gridStart, i));
-  const weekDays = Array.from({ length: 7 }, (_, i) => addDays(startOfWeek(fromISODate(selected)), i));
-
-  async function submit(e: React.FormEvent) {
-    e.preventDefault();
-    if (form.add_alarm && (!form.date || !form.start_time)) {
-      toast.error("Para adicionar alarme, preencha a data e a hora.");
-      return;
-    }
-    const title = form.title.trim();
-    await save.mutateAsync({
-      title,
-      add_alarm: form.add_alarm,
-      date: form.date,
-      start_time: form.start_time || null,
-      duration_min: Number(form.duration_min) || 60,
-      location: form.location || null,
-      description: form.description || null,
-      category: form.category,
-      color: "sage",
-      repeat: form.repeat,
-      importance: form.importance,
-      reminder_min: form.reminder_min === "" ? null : Number(form.reminder_min),
-    });
-    setForm({ ...form, title: "", location: "", description: "", add_alarm: false });
-    setOpen(false);
-    if (form.add_alarm) openReminder(form.date, form.start_time, title);
-  }
+  const weekDays = Array.from({ length: 7 }, (_, i) =>
+    addDays(startOfWeek(fromISODate(selected)), i),
+  );
 
   return (
     <>
       <PageHeader
         title="Calendário"
         subtitle={
-          view === "year" ? String(cursor.getFullYear()) : `${MONTHS[cursor.getMonth()]} de ${cursor.getFullYear()}`
+          view === "year"
+            ? String(cursor.getFullYear())
+            : `${MONTHS[cursor.getMonth()]} de ${cursor.getFullYear()}`
         }
         action={
           <Button
             onClick={() => {
-              setForm({ ...form, date: selected });
+              setEditing(null);
               setOpen(true);
             }}
           >
@@ -237,7 +167,8 @@ function CalendarPage() {
                 setCursor(new Date(cursor.getFullYear() - 1, cursor.getMonth(), 1));
               else if (view === "month")
                 setCursor(new Date(cursor.getFullYear(), cursor.getMonth() - 1, 1));
-              else setSelected(toISODate(addDays(fromISODate(selected), view === "week" ? -7 : -1)));
+              else
+                setSelected(toISODate(addDays(fromISODate(selected), view === "week" ? -7 : -1)));
             }}
           >
             <ChevronLeft className="size-4" />
@@ -301,7 +232,9 @@ function CalendarPage() {
                 >
                   <span
                     className={cn("num", holidaysOn(iso).length > 0 && "text-destructive")}
-                    title={holidaysOn(iso).map((h) => h.name).join(" · ")}
+                    title={holidaysOn(iso)
+                      .map((h) => h.name)
+                      .join(" · ")}
                   >
                     {d.getDate()}
                   </span>
@@ -329,6 +262,8 @@ function CalendarPage() {
               date={d}
               items={byDate(toISODate(d))}
               tasks={tasksByDate(toISODate(d))}
+              onEdit={editEvent}
+              onEditTask={setEditingTask}
               onRemove={(id) => remove.mutate(id)}
             />
           ))}
@@ -338,133 +273,14 @@ function CalendarPage() {
           date={fromISODate(selected)}
           items={byDate(selected)}
           tasks={tasksByDate(selected)}
+          onEdit={editEvent}
+          onEditTask={setEditingTask}
           onRemove={(id) => remove.mutate(id)}
         />
       )}
 
-      <FormModal open={open} onOpenChange={setOpen} title="Novo compromisso">
-        <form onSubmit={submit} className="space-y-4">
-          <Field label="Título">
-            <Input
-              value={form.title}
-              onChange={(e) => setForm({ ...form, title: e.target.value })}
-              required
-            />
-          </Field>
-          <div className="grid grid-cols-2 gap-3">
-            <Field label="Data">
-              <Input
-                type="date"
-                value={form.date}
-                onChange={(e) => setForm({ ...form, date: e.target.value })}
-                required
-              />
-            </Field>
-            <Field label="Hora">
-              <Input
-                type="time"
-                value={form.start_time}
-                onChange={(e) => setForm({ ...form, start_time: e.target.value })}
-              />
-            </Field>
-          </div>
-          <div className="grid grid-cols-2 gap-3">
-            <Field label="Duração (min)">
-              <Input
-                type="number"
-                min={5}
-                value={form.duration_min}
-                onChange={(e) => setForm({ ...form, duration_min: Number(e.target.value) })}
-              />
-            </Field>
-            <Field label="Local">
-              <Input
-                value={form.location}
-                onChange={(e) => setForm({ ...form, location: e.target.value })}
-              />
-            </Field>
-          </div>
-          <div className="grid grid-cols-2 gap-3">
-            <Field label="Categoria">
-              <Select value={form.category} onValueChange={(v) => setForm({ ...form, category: v })}>
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {CATEGORIES.map((c) => (
-                    <SelectItem key={c} value={c}>
-                      {c}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </Field>
-            <Field label="Repetição">
-              <Select value={form.repeat} onValueChange={(v) => setForm({ ...form, repeat: v })}>
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {REPEAT_OPTIONS.map((r) => (
-                    <SelectItem key={r.value} value={r.value}>
-                      {r.label}
-                    </SelectItem>
-                  ))}
-
-                </SelectContent>
-              </Select>
-            </Field>
-          </div>
-          <Field label="Nível de importância">
-            <Select
-              value={form.importance}
-              onValueChange={(v) => setForm({ ...form, importance: v })}
-            >
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {IMPORTANCE.map((i) => (
-                  <SelectItem key={i.value} value={i.value}>
-                    <span className="flex items-center gap-2">
-                      <span className={cn("size-2 rounded-full", i.dot)} />
-                      {i.label}
-                    </span>
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </Field>
-          <Field label="Lembrete">
-            <Select
-              value={form.reminder_min}
-              onValueChange={(v) => setForm({ ...form, reminder_min: v })}
-            >
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {REMINDERS.map((r) => (
-                  <SelectItem key={r.value} value={r.value}>
-                    {r.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </Field>
-          <AlarmToggle checked={form.add_alarm} onChange={(v) => setForm({ ...form, add_alarm: v })} />
-          <Field label="Descrição">
-            <Textarea
-              rows={2}
-              value={form.description}
-              onChange={(e) => setForm({ ...form, description: e.target.value })}
-            />
-          </Field>
-          <Button type="submit" className="w-full" disabled={save.isPending}>
-            Salvar compromisso
-          </Button>
-        </form>
-      </FormModal>
+      {open && <EventForm event={editing} date={selected} onClose={() => setOpen(false)} />}
+      {editingTask && <TaskForm task={editingTask} onClose={() => setEditingTask(null)} />}
     </>
   );
 }
@@ -474,11 +290,15 @@ function DayBlock({
   items,
   tasks,
   onRemove,
+  onEdit,
+  onEditTask,
 }: {
   date: Date;
   items: EventRow[];
-  tasks: TaskRow[];
+  tasks: Task[];
   onRemove: (id: string) => void;
+  onEdit: (event: EventRow) => void;
+  onEditTask: (task: Task) => void;
 }) {
   return (
     <div className="surface p-4">
@@ -502,7 +322,10 @@ function DayBlock({
           {items.map((e) => (
             <li
               key={e.id}
-              className={cn("flex items-start gap-3 border-l-2 pl-3", importanceOf(e.importance).border)}
+              className={cn(
+                "flex items-start gap-3 border-l-2 pl-3",
+                importanceOf(e.importance).border,
+              )}
             >
               <div className="min-w-0 flex-1">
                 <p className="num text-sm font-medium">
@@ -520,8 +343,21 @@ function DayBlock({
                   <p className="mt-1 text-xs text-muted-foreground">{e.description}</p>
                 )}
               </div>
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label={`Editar compromisso ${e.title}`}
+                onClick={() => onEdit(e)}
+              >
+                <Pencil className="size-4" />
+              </Button>
               <AlarmButton date={e.date} time={e.start_time} title={e.title} />
-              <Button variant="ghost" size="icon" aria-label="Excluir" onClick={() => onRemove(e.id)}>
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label="Excluir"
+                onClick={() => onRemove(e.id)}
+              >
                 <Trash2 className="size-4 text-muted-foreground" />
               </Button>
             </li>
@@ -531,7 +367,10 @@ function DayBlock({
       {tasks.length > 0 && (
         <ul className="mt-3 space-y-2">
           {tasks.map((t) => (
-            <li key={t.id} className="flex items-start gap-3 border-l-2 border-muted-foreground/40 pl-3">
+            <li
+              key={t.id}
+              className="flex items-start gap-3 border-l-2 border-muted-foreground/40 pl-3"
+            >
               <div className="min-w-0 flex-1">
                 <p
                   className={cn(
@@ -545,6 +384,14 @@ function DayBlock({
                   Tarefa · {t.category} · prioridade {t.priority}
                 </p>
               </div>
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label={`Editar tarefa ${t.title}`}
+                onClick={() => onEditTask(t)}
+              >
+                <Pencil className="size-4" />
+              </Button>
               {!t.done && <AlarmButton date={t.due_date} time={t.due_time} title={t.title} />}
             </li>
           ))}
@@ -575,8 +422,7 @@ function YearView({
           ...Array.from({ length: first.getDay() }, () => null),
           ...Array.from({ length: total }, (_, i) => i + 1),
         ];
-        const isCurrentMonth =
-          new Date().getFullYear() === year && new Date().getMonth() === m;
+        const isCurrentMonth = new Date().getFullYear() === year && new Date().getMonth() === m;
         return (
           <div key={label}>
             <p
@@ -602,7 +448,9 @@ function YearView({
                   <button
                     key={iso}
                     onClick={() => onPick(iso)}
-                    title={holidaysOn(iso).map((h) => h.name).join(" · ")}
+                    title={holidaysOn(iso)
+                      .map((h) => h.name)
+                      .join(" · ")}
                     className={cn(
                       "num mx-auto flex size-5 items-center justify-center rounded-full text-[11px]",
                       iso === today

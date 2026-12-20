@@ -1,5 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { CalendarDays, ChevronRight, Wallet } from "lucide-react";
+import { CalendarDays, ChevronRight, Wallet, Pencil } from "lucide-react";
+import { useState } from "react";
+import { TaskForm, EventForm } from "@/components/PlannerForms";
+import type { Task, EventRow } from "@/lib/planner";
+import { Button } from "@/components/ui/button";
 import { useList, useSave } from "@/lib/db";
 import { addDays, toISODate } from "@/lib/format";
 import { expandOccurrences, occursOn } from "@/lib/recurrence";
@@ -8,7 +12,14 @@ import { calculateDayProductivity, type DailyExclusion } from "@/lib/productivit
 import { HabitCheck, useToggleCompletion } from "@/components/habits/HabitCheck";
 import { MiniCalendar } from "@/components/home/MiniCalendar";
 import { QuickMoney } from "@/components/home/QuickMoney";
-import { Bar, CircularProgress, EmptyState, LoadingList, PageHeader, SectionTitle } from "@/components/ui-kit";
+import {
+  Bar,
+  CircularProgress,
+  EmptyState,
+  LoadingList,
+  PageHeader,
+  SectionTitle,
+} from "@/components/ui-kit";
 import { useProfile } from "@/hooks/use-profile";
 import { AlarmButton } from "@/components/AlarmButton";
 
@@ -16,6 +27,8 @@ export const Route = createFileRoute("/_authenticated/hoje")({
   head: () => ({
     meta: [
       { title: "Hoje — Life Hub" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { name: "description", content: "Seu resumo do dia: hábitos, tarefas e compromissos." },
       { property: "og:title", content: "Hoje — Life Hub" },
       { property: "og:description", content: "Seu resumo do dia no Life Hub." },
@@ -24,18 +37,11 @@ export const Route = createFileRoute("/_authenticated/hoje")({
   component: TodayPage,
 });
 
-type Task = { id: string; title: string; due_date: string | null; due_time: string | null; done: boolean };
-type Event = {
-  id: string;
-  title: string;
-  date: string;
-  start_time: string | null;
-  importance: string;
-  repeat?: string | null;
-};
 type Tx = { id: string; amount: number; date: string; type?: string };
 
 function TodayPage() {
+  const [editingTask, setEditingTask] = useState<Task | null>(null);
+  const [editingEvent, setEditingEvent] = useState<EventRow | null>(null);
   const today = toISODate();
   const { data: profile } = useProfile();
   const now = new Date();
@@ -44,7 +50,7 @@ function TodayPage() {
   const completions = useList<Completion>("habit_completions", { eq: { date: today } });
   const exclusions = useList<DailyExclusion>("daily_item_exclusions", { eq: { date: today } });
   const tasks = useList<Task>("tasks", { order: { column: "created_at" } });
-  const events = useList<Event>("events", { order: { column: "date" } });
+  const events = useList<EventRow>("events", { order: { column: "date" } });
 
   const monthStart = toISODate(new Date(now.getFullYear(), now.getMonth(), 1));
   const monthEnd = toISODate(new Date(now.getFullYear(), now.getMonth() + 1, 0));
@@ -142,6 +148,16 @@ function TodayPage() {
                   {e.start_time ?? "—"}
                 </span>
                 <p className="min-w-0 flex-1 truncate text-sm font-medium">{e.title}</p>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label={`Editar compromisso ${e.title}`}
+                  onClick={() =>
+                    setEditingEvent((events.data ?? []).find((item) => item.id === e.id) ?? null)
+                  }
+                >
+                  <Pencil className="size-4" />
+                </Button>
                 <AlarmButton date={e.date} time={e.start_time} title={e.title} />
               </li>
             ))}
@@ -162,6 +178,14 @@ function TodayPage() {
                   {t.title}
                 </span>
                 {!t.done && <AlarmButton date={t.due_date} time={t.due_time} title={t.title} />}
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label={`Editar tarefa ${t.title}`}
+                  onClick={() => setEditingTask(t)}
+                >
+                  <Pencil className="size-4" />
+                </Button>
               </li>
             ))}
           </ul>
@@ -246,6 +270,8 @@ function TodayPage() {
           </ul>
         )}
       </section>
+      {editingTask && <TaskForm task={editingTask} onClose={() => setEditingTask(null)} />}
+      {editingEvent && <EventForm event={editingEvent} onClose={() => setEditingEvent(null)} />}
     </>
   );
 }
