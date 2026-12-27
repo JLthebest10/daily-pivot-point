@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { CalendarDays, ChevronRight, Wallet, Pencil } from "lucide-react";
+import { CalendarDays, ChevronRight, Wallet, Pencil, CircleCheckBig, ListTodo } from "lucide-react";
 import { useState } from "react";
 import { TaskForm, EventForm } from "@/components/PlannerForms";
 import type { Task, EventRow } from "@/lib/planner";
@@ -109,9 +109,29 @@ function TodayPage() {
             </p>
           </div>
         </div>
-        <div className="mt-4 grid grid-cols-2 gap-2 border-t border-border pt-4 text-xs">
-          <Link to="/habitos" className="glass-control rounded-full px-3 py-2 text-center transition-colors hover:bg-accent">Hábitos <span className="num font-semibold">{habitsDone}/{todayHabits.length}</span></Link>
-          <Link to="/tarefas" className="glass-control rounded-full px-3 py-2 text-center transition-colors hover:bg-accent">Tarefas <span className="num font-semibold">{doneTasks.length}/{todayTasks.length}</span></Link>
+        <div className="mt-4 grid grid-cols-2 border-t border-border pt-4">
+          <Link to="/habitos" className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-x-2 rounded-l-xl border-r border-border py-1 pr-3 transition-colors hover:bg-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring sm:gap-x-3 sm:pr-5">
+            <CircleCheckBig className="mt-1 size-7 shrink-0 sm:size-9" strokeWidth={1.5} />
+            <div className="min-w-0">
+              <span className="text-sm sm:text-base">Hábitos</span>
+              <div className="mt-0.5 flex items-center gap-2"><span className="num text-xl font-semibold leading-tight sm:text-2xl">{habitsDone}/{todayHabits.length}</span>{habitsDone > 0 && <span className="size-2 shrink-0 rounded-full bg-success" aria-hidden="true" />}</div>
+            </div>
+            <ChevronRight className="mt-7 size-4 shrink-0 text-muted-foreground" strokeWidth={1.5} />
+            <div role="progressbar" aria-label="Progresso dos hábitos" aria-valuemin={0} aria-valuemax={todayHabits.length || 1} aria-valuenow={habitsDone} className="col-start-2 col-end-4 mt-3 h-1.5 overflow-hidden rounded-full bg-foreground/15">
+              <div className="h-full rounded-full bg-foreground/90 transition-[width] motion-reduce:transition-none" style={{ width: `${todayHabits.length ? habitsDone / todayHabits.length * 100 : 0}%` }} />
+            </div>
+          </Link>
+          <Link to="/tarefas" className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-x-2 rounded-r-xl py-1 pl-3 transition-colors hover:bg-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring sm:gap-x-3 sm:pl-5">
+            <ListTodo className="mt-1 size-7 shrink-0 sm:size-9" strokeWidth={1.5} />
+            <div className="min-w-0">
+              <span className="text-sm sm:text-base">Tarefas</span>
+              <div className="mt-0.5 num text-xl font-semibold leading-tight sm:text-2xl">{doneTasks.length}/{todayTasks.length}</div>
+            </div>
+            <ChevronRight className="mt-7 size-4 shrink-0 text-muted-foreground" strokeWidth={1.5} />
+            <div role="progressbar" aria-label="Progresso das tarefas" aria-valuemin={0} aria-valuemax={todayTasks.length || 1} aria-valuenow={doneTasks.length} className="col-start-2 col-end-4 mt-3 h-1.5 overflow-hidden rounded-full bg-foreground/15">
+              <div className="h-full rounded-full bg-foreground/90 transition-[width] motion-reduce:transition-none" style={{ width: `${todayTasks.length ? doneTasks.length / todayTasks.length * 100 : 0}%` }} />
+            </div>
+          </Link>
         </div>
       </div>
 
