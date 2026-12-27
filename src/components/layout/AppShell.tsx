@@ -35,6 +35,7 @@ import {
   cachedPrimaryColor,
 } from "@/lib/theme-color";
 import { useQueryClient } from "@tanstack/react-query";
+import { prefetchList } from "@/lib/db";
 import { supabase } from "@/integrations/supabase/client";
 import { useProfile } from "@/hooks/use-profile";
 import { useTheme } from "@/hooks/use-theme";
@@ -107,6 +108,20 @@ export function AppShell({ children }: { children: ReactNode }) {
     cacheBackgroundColor(bg);
     applyGlassOpacity(profile?.glass_opacity);
   }, [profile]);
+  // Warm the tab modules' data while idle, so switching tabs is instant.
+  useEffect(() => {
+    const warm = () => {
+      prefetchList(queryClient, "tasks", { order: { column: "created_at", ascending: false } });
+      prefetchList(queryClient, "tasks", { order: { column: "due_date" } });
+      prefetchList(queryClient, "events", { order: { column: "date" } });
+      prefetchList(queryClient, "workouts", { order: { column: "created_at" } });
+      prefetchList(queryClient, "exercises");
+      prefetchList(queryClient, "habits", { eq: { archived: false } });
+    };
+    const idle = window.requestIdleCallback ? window.requestIdleCallback(warm, { timeout: 2000 }) : window.setTimeout(warm, 800);
+    return () => { if (window.cancelIdleCallback) window.cancelIdleCallback(idle as number); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [searchOpen, setSearchOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const navigate = useNavigate();
