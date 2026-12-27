@@ -86,9 +86,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "theme-color", media: "(prefers-color-scheme: dark)", content: "#18181b" },
       { name: "mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
-      // Let the wallpaper run under the iPhone status bar (clock/signal/battery float over it)
-      // instead of iOS reserving a solid black strip above the page.
-      { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
+      // No black-translucent: iOS deprecated it and it keeps a dark blur veil over the
+      // status bar. With the default style, iOS paints the status bar from the fixed
+      // status strip in RootComponent, whose color follows the wallpaper's top edge.
       { name: "apple-mobile-web-app-title", content: "Life Hub" },
       { title: "Life Hub — seu sistema pessoal" },
       {
@@ -155,8 +155,15 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
+      {/* iOS samples this fixed strip to paint the status bar; its color is set from
+          the wallpaper's top edge in PersonalBackground, so there is no dark veil. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-x-0 top-0 z-40 h-3 lg:hidden"
+        style={{ backgroundColor: "var(--status-bar-color, var(--background))" }}
+      />
       <Outlet />
-      <Toaster position="top-center" />
+      <Toaster position="top-center" offset={72} />
     </QueryClientProvider>
   );
 }

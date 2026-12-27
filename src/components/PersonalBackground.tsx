@@ -25,6 +25,7 @@ export function PersonalBackground() {
     const body = document.body;
     const reset = () => {
       setFixedImage(null);
+      document.documentElement.style.removeProperty("--status-bar-color");
       applyBackgroundColor(profile?.background_color);
       body.style.removeProperty("background-image");
       body.style.removeProperty("background-size");
@@ -73,6 +74,13 @@ export function PersonalBackground() {
           const alpha = settings.opacity / 100;
           const rgb = sums.map((sum, index) => sum / 256 * alpha + baseRgb[index]! * (1 - alpha));
           adaptContrast(rgb[0]!, rgb[1]!, rgb[2]!);
+          // Status bar color from the wallpaper's top edge, so iOS paints it seamlessly.
+          sampleCtx.drawImage(canvas, 0, 0, canvas.width, Math.max(1, canvas.height * 0.06), 0, 0, 16, 16);
+          const top = sampleCtx.getImageData(0, 0, 16, 16).data;
+          const topSums = [0, 0, 0];
+          for (let i = 0; i < top.length; i += 4) { topSums[0] += top[i]!; topSums[1] += top[i + 1]!; topSums[2] += top[i + 2]!; }
+          const topRgb = topSums.map((sum, index) => Math.round(sum / 256 * alpha + baseRgb[index]! * (1 - alpha)));
+          document.documentElement.style.setProperty("--status-bar-color", `rgb(${topRgb[0]} ${topRgb[1]} ${topRgb[2]})`);
         }
         const src = canvas.toDataURL("image/jpeg", 0.9);
         const veil = 1 - settings.opacity / 100;
@@ -99,6 +107,10 @@ export function PersonalBackground() {
       const gridOverlay = backgroundOverlay({ ...settings, luminosity: settings.luminosity * settings.opacity / 100 });
       const gridRgb = baseRgb.map((channel) => channel * (1 - gridOverlay.alpha) + (gridOverlay.color === "white" ? 255 : 0) * gridOverlay.alpha);
       adaptContrast(gridRgb[0]!, gridRgb[1]!, gridRgb[2]!);
+      document.documentElement.style.setProperty(
+        "--status-bar-color",
+        `rgb(${Math.round(gridRgb[0]!)} ${Math.round(gridRgb[1]!)} ${Math.round(gridRgb[2]!)})`,
+      );
       if (settings.luminosity !== 0) {
         const overlay = gridOverlay;
         body.style.backgroundImage = `linear-gradient(rgb(${overlay.color === "white" ? "255 255 255" : "0 0 0"} / ${overlay.alpha}), rgb(${overlay.color === "white" ? "255 255 255" : "0 0 0"} / ${overlay.alpha})), ${body.style.backgroundImage}`;
