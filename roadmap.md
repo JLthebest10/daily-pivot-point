@@ -30,3 +30,9 @@
 - [x] Ícones de relógio e lápis soltos em "Seu dia".
 - [x] Painel de vidro para marcar hábitos e tarefas sem sair de Hoje, com anel ao vivo.
 - [x] Conferir abertura, marcação, fechamento e rolagem no navegador, em simulação, sem alterar dados reais.
+
+## Histórico e controles minimalistas
+- [x] Abrir histórico dentro de Hoje e retirar vidro dos dias.
+- [x] Retirar fundos dos dias do calendário e círculos das ações de tarefas.
+- [x] Corrigir colisões de campos de data e horário nos formulários.
+- [x] Conferir navegação, visual e formulários no navegador (320–1280px), incluindo Lojinha, sem alterar dados.

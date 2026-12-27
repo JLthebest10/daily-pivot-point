@@ -219,19 +219,20 @@ function CalendarPage() {
               return (
                 <button
                   key={iso}
+                  aria-label={longDate(d)}
+                  aria-current={iso === toISODate() ? "date" : undefined}
                   onClick={() => {
                     setSelected(iso);
                     setView("day");
                   }}
                   className={cn(
-                    "flex aspect-square flex-col items-center justify-start rounded-lg py-1.5 text-xs transition-colors",
+                    "plain-control group flex aspect-square flex-col items-center justify-start py-1.5 text-xs transition-opacity hover:opacity-70 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
                     muted && "text-muted-foreground/50",
-                    iso === toISODate() && "bg-accent font-semibold text-accent-foreground",
-                    iso === selected && iso !== toISODate() && "bg-muted",
+                    iso === toISODate() && "font-semibold text-foreground",
                   )}
                 >
                   <span
-                    className={cn("num", holidaysOn(iso).length > 0 && "text-overdue")}
+                    className={cn("num inline-flex size-7 items-center justify-center rounded-full", iso === toISODate() && "ring-1 ring-foreground/70", holidaysOn(iso).length > 0 && "text-overdue")}
                     title={holidaysOn(iso)
                       .map((h) => h.name)
                       .join(" · ")}

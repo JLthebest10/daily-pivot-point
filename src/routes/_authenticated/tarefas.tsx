@@ -104,7 +104,7 @@ function TaskRow({
   onRemove: ReturnType<typeof useRemove>;
 }) {
   return (
-    <li className="surface flex items-center gap-3 px-4 py-3">
+    <li className="surface flex items-center gap-1 px-3 py-3 sm:gap-3 sm:px-4">
       <button
         type="button"
         aria-pressed={task.done}
@@ -135,15 +135,17 @@ function TaskRow({
       </span>
       <Button
         variant="ghost"
+        className="plain-control shrink-0 text-muted-foreground hover:text-foreground"
         size="icon"
         aria-label={`Editar tarefa ${task.title}`}
         onClick={() => onEdit(task)}
       >
         <Pencil className="size-4" />
       </Button>
-      {!task.done && <AlarmButton date={task.due_date} time={task.due_time} title={task.title} />}
+      {!task.done && <AlarmButton floating date={task.due_date} time={task.due_time} title={task.title} />}
       <Button
         variant="ghost"
+        className="plain-control shrink-0 text-muted-foreground hover:text-foreground"
         size="icon"
         aria-label="Excluir"
         onClick={() => onRemove.mutate(task.id)}

@@ -107,7 +107,7 @@ export function TaskForm({ task, onClose }: { task?: Task | null; onClose: () =>
             required
           />
         </Field>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Field label="Data">
             <Input
               type="date"
@@ -267,7 +267,7 @@ export function EventForm({
             required
           />
         </Field>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Field label="Data">
             <Input
               type="date"

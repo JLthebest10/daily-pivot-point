@@ -360,3 +360,18 @@ button:active > .quick-check-button { transform: scale(0.86); }
   transition: transform 0.36s cubic-bezier(0.3, 1.2, 0.5, 1);
 }
 .quick-check-name[data-done="true"]::after { transform: scaleX(1); }
+
+/* Bare controls retain their hit area without a glass surface. */
+.plain-control, .plain-control:hover {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+/* Native date/time controls must shrink with their grid cell, including Safari. */
+input[type="date"], input[type="time"], input[type="datetime-local"] {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}

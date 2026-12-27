@@ -1,6 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { CalendarDays, ChevronRight, Wallet, Pencil, CircleCheckBig, ListTodo } from "lucide-react";
 import { useState } from "react";
+import { z } from "zod";
+import { ProductivityHistory } from "@/components/home/ProductivityHistory";
 import { TaskForm, EventForm } from "@/components/PlannerForms";
 import type { Task, EventRow } from "@/lib/planner";
 import { useList, useSave } from "@/lib/db";
@@ -21,6 +23,7 @@ import { ProfilePhoto } from "@/components/ProfilePhoto";
 import { AlarmButton } from "@/components/AlarmButton";
 
 export const Route = createFileRoute("/_authenticated/hoje")({
+  validateSearch: z.object({ history: z.boolean().optional() }),
   head: () => ({
     meta: [
       { title: "Hoje — Life Hub" },
@@ -37,6 +40,7 @@ export const Route = createFileRoute("/_authenticated/hoje")({
 type Tx = { id: string; amount: number; date: string; type?: string };
 
 function TodayPage() {
+  const { history = false } = Route.useSearch();
   const [editingTask, setEditingTask] = useState<Task | null>(null);
   const [editingEvent, setEditingEvent] = useState<EventRow | null>(null);
   const [quickPanel, setQuickPanel] = useState<"habits" | "tasks" | null>(null);
@@ -84,6 +88,13 @@ function TodayPage() {
 
   return (
     <>
+      <div hidden={!history} data-testid="today-history">
+        <Link to="/hoje" className="mb-5 inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
+          <ChevronRight className="size-4 rotate-180" /> Voltar para Hoje
+        </Link>
+        <ProductivityHistory />
+      </div>
+      <div hidden={history} data-testid="today-summary">
       <div className="mb-6 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4" data-testid="today-greeting">
         <div className="min-w-0">
           <h1 className="text-[2.25rem] font-bold leading-tight tracking-tight sm:text-5xl">Olá, {profile?.name || "você"}</h1>
@@ -97,11 +108,11 @@ function TodayPage() {
 
       <div className="surface px-4 py-5" data-testid="productivity-card">
         <div className="flex items-center gap-5">
-          <Link to="/produtividade" aria-label="Ver produtividade do dia" className="shrink-0 rounded-full focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring">
+          <Link to="/hoje" search={{ history: true }} aria-label="Ver produtividade do dia" className="shrink-0 rounded-full focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring">
             <CircularProgress value={productivity} label="do dia" />
           </Link>
           <div className="min-w-0 flex-1">
-            <Link to="/produtividade" className="flex items-center gap-1 text-sm font-semibold">
+            <Link to="/hoje" search={{ history: true }} className="flex items-center gap-1 text-sm font-semibold">
               Produtividade de hoje <ChevronRight className="size-3.5 shrink-0 text-muted-foreground" />
             </Link>
             <p className="mt-1 text-xs text-muted-foreground">
@@ -232,6 +243,8 @@ function TodayPage() {
         </SectionTitle>
         <QuickMoney balance={income - expense} />
       </section>
+
+      </div>
 
       <QuickCheckSheet
         open={quickPanel === "habits"}
