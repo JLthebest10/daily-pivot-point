@@ -7,7 +7,8 @@ import {
   CreditCard,
   Dumbbell,
   Flag,
-  LayoutGrid,
+  House,
+  Ellipsis,
   ListTodo,
   Salad,
   LogOut,
@@ -23,7 +24,7 @@ import {
   Guitar,
 } from "lucide-react";
 import type { ReactNode } from "react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   applyBackgroundColor,
   applyPrimaryColor,
@@ -48,7 +49,7 @@ import {
 } from "@/components/ui/sheet";
 
 export const NAV = [
-  { to: "/hoje", label: "Hoje", icon: LayoutGrid },
+  { to: "/hoje", label: "Hoje", icon: House },
   { to: "/habitos", label: "Hábitos", icon: CheckCircle2 },
   { to: "/treino", label: "Treino", icon: Dumbbell },
   { to: "/financas", label: "Finanças", icon: Wallet },
@@ -109,6 +110,75 @@ export function AppShell({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
   const mobileNav = resolveTabs(profile?.modules, profile?.hidden_modules);
   const nav = visibleNav(profile?.hidden_modules);
+  const barRef = useRef<HTMLElement>(null);
+  const capsuleRef = useRef<HTMLDivElement>(null);
+  const motionRef = useRef({ x: 0, velocity: 0, initialized: false });
+  const tabIndex = mobileNav.findIndex((item) => pathname === item.to || pathname.startsWith(item.to + "/"));
+  const activeIndex = moreOpen || tabIndex < 0 ? mobileNav.length : tabIndex;
+  const tabKey = mobileNav.map((item) => item.to).join(",");
+
+  useEffect(() => {
+    const bar = barRef.current;
+    const capsule = capsuleRef.current;
+    if (!bar || !capsule) return;
+    const items = Array.from(bar.querySelectorAll<HTMLElement>("[data-nav-index]"));
+    const target = items[activeIndex];
+    if (!target) return;
+    const motion = motionRef.current;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let frame = 0;
+    let lastTime = 0;
+    const leftOf = (item: HTMLElement) => item.getBoundingClientRect().left - bar.getBoundingClientRect().left - bar.clientLeft;
+    let destination = leftOf(target);
+    const paint = () => {
+      const stretch = reduced.matches ? 0 : Math.min(0.065, Math.abs(motion.velocity) / 10000);
+      capsule.style.transform = `translate3d(${motion.x}px, 0, 0) scaleX(${1 + stretch}) scaleY(${1 - stretch / 2})`;
+      items.forEach((item) => {
+        const arrival = Math.max(0, 1 - Math.abs(motion.x - leftOf(item)) / Math.max(1, item.offsetWidth));
+        item.style.setProperty("--tab-arrival", `${arrival * 100}%`);
+      });
+    };
+    const tick = (time: number) => {
+      const dt = Math.min((time - (lastTime || time - 16)) / 1000, 0.032);
+      lastTime = time;
+      // Damped physical spring: preserve position and velocity across navigation.
+      motion.velocity += ((destination - motion.x) * 400 - motion.velocity * 24) * dt;
+      motion.x += motion.velocity * dt;
+      if (Math.abs(destination - motion.x) < 0.05 && Math.abs(motion.velocity) < 0.5) {
+        motion.x = destination;
+        motion.velocity = 0;
+        paint();
+        return;
+      }
+      paint();
+      frame = requestAnimationFrame(tick);
+    };
+    const measure = () => {
+      cancelAnimationFrame(frame);
+      destination = leftOf(target);
+      capsule.style.width = `${target.getBoundingClientRect().width}px`;
+      capsule.style.height = `${target.getBoundingClientRect().height}px`;
+      capsule.style.top = `${target.offsetTop}px`;
+      if (!motion.initialized || reduced.matches) {
+        motion.x = destination;
+        motion.velocity = 0;
+        motion.initialized = true;
+        paint();
+      } else {
+        lastTime = 0;
+        frame = requestAnimationFrame(tick);
+      }
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(bar);
+    reduced.addEventListener("change", measure);
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      reduced.removeEventListener("change", measure);
+    };
+  }, [activeIndex, tabKey]);
 
   async function signOut() {
     await queryClient.cancelQueries();
@@ -191,23 +261,23 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className="mx-auto w-full max-w-4xl px-5 py-6 lg:px-10 lg:py-10">{children}</div>
       </main>
 
-      <nav aria-label="Abas principais" className="glass fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 mx-auto grid max-w-lg grid-cols-5 gap-1 rounded-full p-1.5 lg:hidden">
-        {mobileNav.map((item) => (
+      <nav ref={barRef} aria-label="Abas principais" className="glass liquid-bar fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 mx-auto grid max-w-lg grid-cols-5 gap-1 rounded-full p-1.5 lg:hidden">
+        <div ref={capsuleRef} aria-hidden="true" data-testid="liquid-capsule" className="liquid-capsule" />
+        {mobileNav.map((item, index) => (
           <Link
             key={item.to}
             to={item.to}
-            className={cn(
-              "flex min-w-0 flex-col items-center gap-1 rounded-full border border-transparent py-2.5 text-[11px] transition-colors",
-              isActive(item.to) ? "glass-active font-semibold text-foreground" : "text-muted-foreground hover:bg-accent",
-            )}
+            data-nav-index={index}
+            aria-current={isActive(item.to) ? "page" : undefined}
+            className="liquid-tab flex min-w-0 flex-col items-center gap-1 rounded-full border border-transparent py-2.5 text-[11px]"
           >
             <item.icon className="size-5" />
             {item.label}
           </Link>
         ))}
         <Sheet open={moreOpen} onOpenChange={setMoreOpen}>
-          <SheetTrigger className="flex min-w-0 flex-col items-center gap-1 rounded-full py-2.5 text-[11px] text-muted-foreground transition-colors hover:bg-accent">
-            <LayoutGrid className="size-5" />
+          <SheetTrigger data-nav-index={mobileNav.length} className="liquid-tab flex min-w-0 flex-col items-center gap-1 rounded-full py-2.5 text-[11px]">
+            <Ellipsis className="size-5" />
             Mais
           </SheetTrigger>
           <SheetContent side="bottom" className="rounded-t-3xl">

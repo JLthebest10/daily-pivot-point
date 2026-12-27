@@ -13,7 +13,6 @@ import { HabitCheck, useToggleCompletion } from "@/components/habits/HabitCheck"
 import { MiniCalendar } from "@/components/home/MiniCalendar";
 import { QuickMoney } from "@/components/home/QuickMoney";
 import {
-  Bar,
   CircularProgress,
   EmptyState,
   LoadingList,
@@ -76,7 +75,6 @@ function TodayPage() {
     .map((e) => ({ ...e, date: today }));
 
   const habitsDone = productivityStats.doneHabits;
-  const habitRate = todayHabits.length ? (habitsDone / todayHabits.length) * 100 : 0;
 
   const totalGoals = productivityStats.total;
   const completedGoals = productivityStats.done;
@@ -97,43 +95,23 @@ function TodayPage() {
         })}
       />
 
-      <div className="surface flex items-center gap-5 px-4 py-5">
-        <div className="flex shrink-0 flex-col items-center gap-3">
-          <Link to="/produtividade" aria-label="Ver produtividade do dia" className="rounded-full focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring">
+      <div className="surface px-4 py-5" data-testid="productivity-card">
+        <div className="flex items-center gap-5">
+          <Link to="/produtividade" aria-label="Ver produtividade do dia" className="shrink-0 rounded-full focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring">
             <CircularProgress value={productivity} label="do dia" />
           </Link>
-          <div className="flex flex-col gap-1.5 text-[11px]">
-            <Link to="/habitos" className="glass-control rounded-full px-3 py-1.5 text-center hover:bg-accent">Hábitos <span className="num font-semibold">{habitsDone}/{todayHabits.length}</span></Link>
-            <Link to="/tarefas" className="glass-control rounded-full px-3 py-1.5 text-center hover:bg-accent">Tarefas <span className="num font-semibold">{doneTasks.length}/{todayTasks.length}</span></Link>
+          <div className="min-w-0 flex-1">
+            <Link to="/produtividade" className="flex items-center gap-1 text-sm font-semibold">
+              Produtividade de hoje <ChevronRight className="size-3.5 shrink-0 text-muted-foreground" />
+            </Link>
+            <p className="mt-1 text-xs text-muted-foreground">
+              {completedGoals} de {totalGoals || 0} objetivos concluídos
+            </p>
           </div>
         </div>
-        <div className="min-w-0 flex-1">
-          <Link to="/produtividade" className="flex items-center gap-1 text-sm font-semibold">
-            Produtividade de hoje <ChevronRight className="size-3.5 text-muted-foreground" />
-          </Link>
-          <p className="mt-1 text-xs text-muted-foreground">
-            {completedGoals} de {totalGoals || 0} objetivos concluídos
-          </p>
-          <div className="mt-4 space-y-2">
-            <div>
-              <div className="mb-1 flex justify-between text-[11px] text-muted-foreground">
-                <span>Hábitos</span>
-                <span className="num">
-                  {habitsDone}/{todayHabits.length}
-                </span>
-              </div>
-              <Bar value={habitRate} />
-            </div>
-            <div>
-              <div className="mb-1 flex justify-between text-[11px] text-muted-foreground">
-                <span>Tarefas</span>
-                <span className="num">
-                  {doneTasks.length}/{todayTasks.length}
-                </span>
-              </div>
-              <Bar value={todayTasks.length ? (doneTasks.length / todayTasks.length) * 100 : 0} />
-            </div>
-          </div>
+        <div className="mt-4 grid grid-cols-2 gap-2 border-t border-border pt-4 text-xs">
+          <Link to="/habitos" className="glass-control rounded-full px-3 py-2 text-center transition-colors hover:bg-accent">Hábitos <span className="num font-semibold">{habitsDone}/{todayHabits.length}</span></Link>
+          <Link to="/tarefas" className="glass-control rounded-full px-3 py-2 text-center transition-colors hover:bg-accent">Tarefas <span className="num font-semibold">{doneTasks.length}/{todayTasks.length}</span></Link>
         </div>
       </div>
 

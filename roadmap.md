@@ -9,3 +9,9 @@
 - [x] Aplicar vidro adaptável, grade sutil e cores monocromáticas em superfícies e controles.
 - [x] Atualizar a barra flutuante e os atalhos de hábitos/tarefas na produtividade.
 - [x] Conferir telas em celular e computador, contraste e compilação.
+
+## Refinamento pela referência
+- [x] Pílulas lado a lado e remoção das barras redundantes.
+- [x] Vidro realmente translúcido em superfícies e controles.
+- [x] Cápsula única com mola e ícones distintos.
+- [x] Conferir movimento, telas, contraste e compilação.

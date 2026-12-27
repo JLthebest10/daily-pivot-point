@@ -85,7 +85,7 @@ export function backgroundPalette(hex: string): Record<string, string> {
     "--grid-line": dark ? "oklch(1 0 0 / 3.5%)" : "oklch(0 0 0 / 3.5%)",
     "--card": card,
     "--card-foreground": fg,
-    "--popover": `color-mix(in oklab, ${hex} 85%, white 15%)`,
+    "--popover": dark ? "oklch(0.22 0 0 / 64%)" : "oklch(1 0 0 / 64%)",
     "--popover-foreground": fg,
     "--primary": dark ? "oklch(0.9 0 0)" : "oklch(0.28 0 0)",
     "--primary-foreground": dark ? "oklch(0.18 0 0)" : "oklch(0.98 0 0)",

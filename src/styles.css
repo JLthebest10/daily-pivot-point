@@ -68,7 +68,7 @@
   --grid-line: oklch(0 0 0 / 3.5%);
   --card: var(--glass-tint);
   --card-foreground: var(--foreground);
-  --popover: oklch(1 0 0 / 80%);
+  --popover: oklch(1 0 0 / 64%);
   --popover-foreground: var(--foreground);
   --primary: oklch(0.28 0 0);
   --primary-foreground: oklch(0.98 0 0);
@@ -110,7 +110,7 @@
   --glass-highlight: oklch(1 0 0 / 19%);
   --glass-shadow: inset 0 1px 0 var(--glass-highlight), 0 10px 32px oklch(0 0 0 / 24%), 0 2px 8px oklch(0 0 0 / 12%);
   --grid-line: oklch(1 0 0 / 3.5%);
-  --popover: oklch(0.22 0 0 / 85%);
+  --popover: oklch(0.22 0 0 / 64%);
   --primary: oklch(0.9 0 0);
   --primary-foreground: oklch(0.18 0 0);
   --secondary: oklch(1 0 0 / 8%);
@@ -267,4 +267,58 @@
   .accent-\[var\(--color-primary\)\] {
     accent-color: var(--success);
   }
+}
+
+/* Authoritative shared glass: utility backgrounds must not turn panels opaque. */
+@layer utilities {
+  .surface, .glass, .bg-card {
+    background-color: var(--glass-tint);
+    background-image: linear-gradient(180deg, color-mix(in oklab, var(--glass-highlight) 16%, transparent), transparent 36%);
+    border: 1px solid color-mix(in oklab, var(--glass-highlight) 65%, var(--border));
+    backdrop-filter: blur(28px) saturate(115%);
+    box-shadow: var(--glass-shadow);
+  }
+  .glass-control {
+    background-color: var(--glass-tint);
+    backdrop-filter: blur(24px) saturate(110%);
+  }
+  [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"],
+  [data-radix-popper-content-wrapper] > div, [data-sonner-toast] {
+    background-color: var(--popover);
+    background-image: linear-gradient(180deg, color-mix(in oklab, var(--glass-highlight) 16%, transparent), transparent 36%);
+    border-color: var(--glass-highlight);
+    backdrop-filter: blur(28px) saturate(115%);
+    box-shadow: var(--glass-shadow);
+  }
+  input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="file"]):not([type="range"]), textarea, select, [role="combobox"] {
+    background-color: var(--glass-tint);
+    backdrop-filter: blur(24px) saturate(110%);
+  }
+  .liquid-bar { overflow: visible; }
+  .liquid-capsule {
+    position: absolute;
+    left: 0;
+    top: 6px;
+    width: calc((100% - 28px) / 5);
+    height: calc(100% - 12px);
+    pointer-events: none;
+    border-radius: 999px;
+    border: 1px solid var(--glass-highlight);
+    background: color-mix(in oklab, var(--foreground) 16%, var(--glass-tint));
+    backdrop-filter: blur(28px) saturate(120%);
+    box-shadow: inset 0 1px 1px var(--glass-highlight), inset 0 -1px 2px var(--border), 0 3px 12px color-mix(in oklab, var(--foreground) 8%, transparent);
+    transform-origin: center;
+    will-change: transform;
+  }
+  .liquid-tab {
+    position: relative;
+    z-index: 1;
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+    backdrop-filter: none;
+    color: color-mix(in oklab, var(--foreground) var(--tab-arrival, 0%), var(--muted-foreground));
+    font-weight: 500;
+  }
+  .liquid-tab:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
 }
