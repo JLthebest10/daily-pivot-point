@@ -82,8 +82,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
-      { name: "theme-color", content: "#faf9f6" },
+      { name: "theme-color", media: "(prefers-color-scheme: light)", content: "#faf9f6" },
+      { name: "theme-color", media: "(prefers-color-scheme: dark)", content: "#18181b" },
+      { name: "mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
+      // Let the wallpaper run under the iPhone status bar (clock/signal/battery float over it)
+      // instead of iOS reserving a solid black strip above the page.
+      { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
       { name: "apple-mobile-web-app-title", content: "Life Hub" },
       { title: "Life Hub — seu sistema pessoal" },
       {
