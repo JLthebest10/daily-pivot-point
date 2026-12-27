@@ -281,7 +281,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </header>
 
       <main className="relative z-10 pb-[calc(7rem+env(safe-area-inset-bottom))] lg:pb-10 lg:pl-60">
-        <div key={pathname} className="page-veil" aria-hidden="true" /><div key={`content-${pathname}`} className="page-enter mx-auto w-full max-w-4xl px-5 py-6 lg:px-10 lg:py-10">{children}</div>
+        <div className="mx-auto w-full max-w-4xl px-5 py-6 lg:px-10 lg:py-10">{children}</div>
       </main>
 
       <nav ref={barRef} aria-label="Abas principais" className="glass liquid-bar fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 mx-auto grid max-w-lg grid-cols-5 gap-1 rounded-full p-1.5 lg:hidden">
