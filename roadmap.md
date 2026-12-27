@@ -20,3 +20,8 @@
 - [x] Logo e nome soltos sobre o fundo, com busca, lua e saída em círculos finos.
 - [x] Espaço redondo para foto à direita da saudação, com seletor de imagem.
 - [x] Conferir transparência, busca, tema e seletor no navegador, sem alterar a foto da conta.
+
+## Transparência do vidro e tela Hoje
+- [x] Retirar a lista de hábitos e terminar Hoje em Entrou / Saiu.
+- [x] Permitir ajustar e salvar a opacidade em Configurações, com prévia imediata em todas as superfícies.
+- [x] Conferir transparência, salvamento/recarga em simulação, outras telas e cálculos preservados, sem alterar preferências reais da conta.

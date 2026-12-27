@@ -9,13 +9,11 @@ import { addDays, toISODate } from "@/lib/format";
 import { expandOccurrences, occursOn } from "@/lib/recurrence";
 import { type Completion, type Habit } from "@/lib/habits";
 import { calculateDayProductivity, type DailyExclusion } from "@/lib/productivity";
-import { HabitCheck, useToggleCompletion } from "@/components/habits/HabitCheck";
+import { HabitCheck } from "@/components/habits/HabitCheck";
 import { MiniCalendar } from "@/components/home/MiniCalendar";
 import { QuickMoney } from "@/components/home/QuickMoney";
 import {
   CircularProgress,
-  EmptyState,
-  LoadingList,
   SectionTitle,
 } from "@/components/ui-kit";
 import { useProfile } from "@/hooks/use-profile";
@@ -55,7 +53,6 @@ function TodayPage() {
   const monthEnd = toISODate(new Date(now.getFullYear(), now.getMonth() + 1, 0));
   const tx = useList<Tx>("transactions", { gte: ["date", monthStart], lte: ["date", monthEnd] });
 
-  const toggle = useToggleCompletion();
   const saveTask = useSave("tasks");
 
   const allTasks = tasks.data ?? [];
@@ -67,7 +64,6 @@ function TodayPage() {
     date: today,
   });
   const todayHabits = productivityStats.scheduledHabits;
-  const doneToday = completions.data ?? [];
   const todayTasks = productivityStats.dayTasks;
   const doneTasks = todayTasks.filter((t) => t.done);
   const todayEvents = (events.data ?? [])
@@ -235,46 +231,6 @@ function TodayPage() {
         <QuickMoney balance={income - expense} />
       </section>
 
-      <section className="mt-8">
-        <SectionTitle>Hábitos de hoje</SectionTitle>
-        {habits.isLoading ? (
-          <LoadingList rows={2} />
-        ) : todayHabits.length === 0 ? (
-          <EmptyState
-            title="Nenhum hábito para hoje."
-            description="Cadastre hábitos para acompanhar sua rotina."
-          />
-        ) : (
-          <ul className="space-y-2">
-            {todayHabits.map((h) => {
-              const completion = doneToday.find((c) => c.habit_id === h.id);
-              return (
-                <li key={h.id} className="surface flex items-center gap-3 px-4 py-3.5">
-                  <HabitCheck
-                    checked={!!completion}
-                    label={h.name}
-                    onToggle={() =>
-                      toggle.mutate({
-                        habitId: h.id,
-                        date: today,
-                        ...(completion ? { completionId: completion.id } : {}),
-                        value: h.target,
-                      })
-                    }
-                  />
-                  <Link to="/habitos/$id" params={{ id: h.id }} className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium">{h.name}</p>
-                    <p className="text-xs text-muted-foreground">
-                      {h.category}
-                      {h.time ? ` · ${h.time}` : ""}
-                    </p>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </section>
       {editingTask && <TaskForm task={editingTask} onClose={() => setEditingTask(null)} />}
       {editingEvent && <EventForm event={editingEvent} onClose={() => setEditingEvent(null)} />}
     </>

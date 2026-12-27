@@ -1461,6 +1461,7 @@ export type Database = {
           avatar_url: string | null
           background_color: string | null
           created_at: string
+          glass_opacity: number
           hidden_modules: string[]
           id: string
           modules: string[]
@@ -1477,6 +1478,7 @@ export type Database = {
           avatar_url?: string | null
           background_color?: string | null
           created_at?: string
+          glass_opacity?: number
           hidden_modules?: string[]
           id: string
           modules?: string[]
@@ -1492,6 +1494,7 @@ export type Database = {
           avatar_url?: string | null
           background_color?: string | null
           created_at?: string
+          glass_opacity?: number
           hidden_modules?: string[]
           id?: string
           modules?: string[]

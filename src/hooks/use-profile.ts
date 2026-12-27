@@ -14,6 +14,7 @@ export type Profile = {
   hidden_modules: string[];
   primary_color: string | null;
   background_color: string | null;
+  glass_opacity: number;
   onboarded: boolean;
 };
 

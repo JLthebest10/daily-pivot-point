@@ -55,7 +55,7 @@ const BG_VARS = [
   "--secondary", "--secondary-foreground", "--muted", "--muted-foreground", "--accent-foreground",
   "--border", "--input", "--sidebar", "--sidebar-foreground", "--sidebar-accent",
   "--sidebar-accent-foreground", "--sidebar-border", "--accent",
-  "--glass-tint", "--glass-highlight", "--glass-shadow", "--grid-line",
+  "--glass-tint", "--glass-lightness", "--glass-highlight", "--glass-shadow", "--grid-line",
   "--primary", "--primary-foreground", "--ring", "--success", "--success-foreground", "--overdue",
 ];
 
@@ -72,20 +72,21 @@ export function backgroundPalette(hex: string): Record<string, string> {
   const dark = luminance(hex) < 0.18;
   const fg = dark ? "oklch(0.96 0 0)" : "oklch(0.22 0 0)";
   const mutedFg = dark ? "oklch(0.78 0 0)" : "oklch(0.38 0 0)";
-  const card = dark ? "oklch(1 0 0 / 6%)" : "oklch(1 0 0 / 54%)";
+  const card = "var(--glass-tint)";
   const border = dark ? "oklch(1 0 0 / 13%)" : "oklch(0 0 0 / 10%)";
   const accent = dark ? "oklch(1 0 0 / 13%)" : "oklch(1 0 0 / 68%)";
   const highlight = dark ? "oklch(1 0 0 / 19%)" : "oklch(1 0 0 / 85%)";
   return {
     "--background": hex,
     "--foreground": fg,
-    "--glass-tint": card,
+    "--glass-lightness": dark ? "0.5" : "1",
+    "--glass-tint": "oklch(var(--glass-lightness) 0 0 / var(--glass-opacity))",
     "--glass-highlight": highlight,
     "--glass-shadow": `inset 0 1px 0 ${highlight}, 0 10px 32px oklch(0 0 0 / ${dark ? "24%" : "7%"}), 0 2px 8px oklch(0 0 0 / 4%)`,
     "--grid-line": dark ? "oklch(1 0 0 / 3.5%)" : "oklch(0 0 0 / 3.5%)",
     "--card": card,
     "--card-foreground": fg,
-    "--popover": dark ? "oklch(0.22 0 0 / 64%)" : "oklch(1 0 0 / 64%)",
+    "--popover": card,
     "--popover-foreground": fg,
     "--primary": dark ? "oklch(0.9 0 0)" : "oklch(0.28 0 0)",
     "--primary-foreground": dark ? "oklch(0.18 0 0)" : "oklch(0.98 0 0)",
@@ -134,4 +135,23 @@ export function cachedBackgroundColor(): string | null {
   } catch {
     return null;
   }
+}
+
+export const DEFAULT_GLASS_OPACITY = 12;
+
+/** Opacity affects the material only, never its text or contents. */
+export function normalizeGlassOpacity(value: number | null | undefined) {
+  return value == null || !Number.isFinite(value)
+    ? DEFAULT_GLASS_OPACITY
+    : Math.min(100, Math.max(0, Math.round(value)));
+}
+
+export function glassOpacityVariables(value: number | null | undefined) {
+  const alpha = normalizeGlassOpacity(value) / 100;
+  return { "--glass-opacity": String(alpha), "--glass-blur": `${4 + alpha * 20}px`, "--glass-sheen": `${alpha * 12}%` };
+}
+
+export function applyGlassOpacity(value: number | null | undefined) {
+  if (typeof document === "undefined") return;
+  Object.entries(glassOpacityVariables(value)).forEach(([key, v]) => document.documentElement.style.setProperty(key, v));
 }

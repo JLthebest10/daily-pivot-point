@@ -1,0 +1,1 @@
+ALTER TABLE public.profiles ADD COLUMN glass_opacity integer NOT NULL DEFAULT 12 CHECK (glass_opacity BETWEEN 0 AND 100);

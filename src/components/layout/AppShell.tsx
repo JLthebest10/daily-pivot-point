@@ -27,6 +27,7 @@ import type { ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
 import {
   applyBackgroundColor,
+  applyGlassOpacity,
   applyPrimaryColor,
   cacheBackgroundColor,
   cachePrimaryColor,
@@ -103,6 +104,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     const bg = profile?.background_color ?? null;
     applyBackgroundColor(bg);
     cacheBackgroundColor(bg);
+    applyGlassOpacity(profile?.glass_opacity);
   }, [profile]);
   const [searchOpen, setSearchOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);

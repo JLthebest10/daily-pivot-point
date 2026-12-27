@@ -13,6 +13,7 @@ import { NAV, DEFAULT_TABS, LOCKED_MODULES, resolveTabs, visibleNav } from "@/co
 import { cn } from "@/lib/utils";
 import { ThemeColorPicker } from "@/components/ThemeColorPicker";
 import { SiriSettings } from "@/components/SiriSettings";
+import { GlassOpacitySettings } from "@/components/GlassOpacitySettings";
 
 export const Route = createFileRoute("/_authenticated/configuracoes")({
   head: () => ({
@@ -222,6 +223,9 @@ function SettingsPage() {
         </div>
         <div className="mt-3">
           <ThemeColorPicker />
+        </div>
+        <div className="mt-3">
+          <GlassOpacitySettings />
         </div>
       </section>
 

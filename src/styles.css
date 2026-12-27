@@ -62,13 +62,17 @@
   --radius: 1rem;
   --background: oklch(0.97 0 0);
   --foreground: oklch(0.22 0 0);
-  --glass-tint: oklch(1 0 0 / 54%);
+  --glass-opacity: 0.12;
+  --glass-blur: 6.4px;
+  --glass-sheen: 1.44%;
+  --glass-lightness: 1;
+  --glass-tint: oklch(var(--glass-lightness) 0 0 / var(--glass-opacity));
   --glass-highlight: oklch(1 0 0 / 85%);
   --glass-shadow: inset 0 1px 0 var(--glass-highlight), 0 8px 28px oklch(0 0 0 / 7%), 0 2px 6px oklch(0 0 0 / 3%);
   --grid-line: oklch(0 0 0 / 3.5%);
   --card: var(--glass-tint);
   --card-foreground: var(--foreground);
-  --popover: oklch(1 0 0 / 64%);
+  --popover: var(--glass-tint);
   --popover-foreground: var(--foreground);
   --primary: oklch(0.28 0 0);
   --primary-foreground: oklch(0.98 0 0);
@@ -106,11 +110,11 @@
 .dark {
   --background: oklch(0.15 0 0);
   --foreground: oklch(0.96 0 0);
-  --glass-tint: oklch(1 0 0 / 6%);
+  --glass-lightness: 0.5;
   --glass-highlight: oklch(1 0 0 / 19%);
   --glass-shadow: inset 0 1px 0 var(--glass-highlight), 0 10px 32px oklch(0 0 0 / 24%), 0 2px 8px oklch(0 0 0 / 12%);
   --grid-line: oklch(1 0 0 / 3.5%);
-  --popover: oklch(0.22 0 0 / 64%);
+  --popover: var(--glass-tint);
   --primary: oklch(0.9 0 0);
   --primary-foreground: oklch(0.18 0 0);
   --secondary: oklch(1 0 0 / 8%);
@@ -273,26 +277,26 @@
 @layer utilities {
   .surface, .glass, .bg-card {
     background-color: var(--glass-tint);
-    background-image: linear-gradient(180deg, color-mix(in oklab, var(--glass-highlight) 16%, transparent), transparent 36%);
+    background-image: linear-gradient(180deg, color-mix(in oklab, var(--glass-highlight) var(--glass-sheen), transparent), transparent 36%);
     border: 1px solid color-mix(in oklab, var(--glass-highlight) 65%, var(--border));
-    backdrop-filter: blur(28px) saturate(115%);
+    backdrop-filter: blur(var(--glass-blur)) saturate(115%);
     box-shadow: var(--glass-shadow);
   }
   .glass-control {
     background-color: var(--glass-tint);
-    backdrop-filter: blur(24px) saturate(110%);
+    backdrop-filter: blur(var(--glass-blur)) saturate(110%);
   }
   [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"],
   [data-radix-popper-content-wrapper] > div, [data-sonner-toast] {
     background-color: var(--popover);
-    background-image: linear-gradient(180deg, color-mix(in oklab, var(--glass-highlight) 16%, transparent), transparent 36%);
+    background-image: linear-gradient(180deg, color-mix(in oklab, var(--glass-highlight) var(--glass-sheen), transparent), transparent 36%);
     border-color: var(--glass-highlight);
-    backdrop-filter: blur(28px) saturate(115%);
+    backdrop-filter: blur(var(--glass-blur)) saturate(115%);
     box-shadow: var(--glass-shadow);
   }
   input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="file"]):not([type="range"]), textarea, select, [role="combobox"] {
     background-color: var(--glass-tint);
-    backdrop-filter: blur(24px) saturate(110%);
+    backdrop-filter: blur(var(--glass-blur)) saturate(110%);
   }
   .liquid-bar { overflow: visible; }
   .liquid-capsule {
