@@ -151,7 +151,7 @@ export function PersonalBackground() {
       aria-hidden="true"
       data-glass-skip=""
       data-testid="personal-background-layer"
-      className="pointer-events-none fixed inset-0 -z-10 h-[100lvh] w-full [transform:translateZ(0)]"
+      className="pointer-events-none fixed inset-0 -z-10"
       style={{ backgroundImage: fixedImage, backgroundSize: "cover", backgroundRepeat: "no-repeat", backgroundPosition: "center" }}
     />
   );

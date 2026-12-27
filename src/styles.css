@@ -139,6 +139,7 @@
     overflow-x: clip;
     /* No visible scrollbar anywhere: only the content moves. */
     scrollbar-width: none;
+    overscroll-behavior: none;
   }
 
   *::-webkit-scrollbar {

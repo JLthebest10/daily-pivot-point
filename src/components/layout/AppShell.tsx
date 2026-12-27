@@ -193,7 +193,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const isActive = (to: string) => pathname === to || pathname.startsWith(to + "/");
 
   return (
-    <div className="min-h-screen">
+    <div className="fixed inset-0 flex flex-col overflow-hidden">
       <PersonalBackground />
       <aside className="glass fixed inset-y-0 left-0 hidden w-60 flex-col border-r border-sidebar-border px-3 py-6 lg:flex">
         <div className="px-3">
@@ -259,7 +259,8 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </header>
 
-      <main className="pb-[calc(7rem+env(safe-area-inset-bottom))] lg:pb-10 lg:pl-60">
+      {/* Only this container scrolls; the wallpaper layer and header stay put. */}
+      <main className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-[calc(7rem+env(safe-area-inset-bottom))] [-webkit-overflow-scrolling:touch] lg:pb-10 lg:pl-60">
         <div className="mx-auto w-full max-w-4xl px-5 py-6 lg:px-10 lg:py-10">{children}</div>
       </main>
 
