@@ -16,10 +16,10 @@ import {
   CircularProgress,
   EmptyState,
   LoadingList,
-  PageHeader,
   SectionTitle,
 } from "@/components/ui-kit";
 import { useProfile } from "@/hooks/use-profile";
+import { ProfilePhoto } from "@/components/ProfilePhoto";
 import { AlarmButton } from "@/components/AlarmButton";
 
 export const Route = createFileRoute("/_authenticated/hoje")({
@@ -86,14 +86,16 @@ function TodayPage() {
 
   return (
     <>
-      <PageHeader
-        title={`Olá, ${profile?.name || "você"}`}
-        subtitle={now.toLocaleDateString("pt-BR", {
-          weekday: "long",
-          day: "2-digit",
-          month: "long",
-        })}
-      />
+      <div className="mb-6 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4" data-testid="today-greeting">
+        <div className="min-w-0">
+          <h1 className="text-[2.25rem] font-bold leading-tight tracking-tight sm:text-5xl">Olá, {profile?.name || "você"}</h1>
+          <div className="mt-2 flex items-center gap-3">
+            <p className="text-sm text-muted-foreground sm:text-base">{now.toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "long" })}</p>
+            <span aria-hidden="true" className="hidden h-px flex-1 bg-border sm:block" />
+          </div>
+        </div>
+        <ProfilePhoto />
+      </div>
 
       <div className="surface px-4 py-5" data-testid="productivity-card">
         <div className="flex items-center gap-5">

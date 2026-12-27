@@ -15,3 +15,8 @@
 - [x] Vidro realmente translúcido em superfícies e controles.
 - [x] Cápsula única com mola e ícones distintos.
 - [x] Conferir movimento, telas, contraste e compilação.
+
+## Cabeçalho pela referência
+- [x] Logo e nome soltos sobre o fundo, com busca, lua e saída em círculos finos.
+- [x] Espaço redondo para foto à direita da saudação, com seletor de imagem.
+- [x] Conferir transparência, busca, tema e seletor no navegador, sem alterar a foto da conta.

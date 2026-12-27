@@ -237,23 +237,21 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </aside>
 
-      <header className="glass sticky top-0 z-30 flex items-center justify-between border-b border-border px-5 py-3 lg:hidden">
-        <p className="text-sm font-semibold tracking-tight">Life Hub</p>
-        <div className="flex items-center gap-1">
-          <Button variant="ghost" size="icon" aria-label="Buscar" onClick={() => setSearchOpen(true)}>
-            <Search className="size-4" />
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label="Alternar tema"
-            onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-          >
-            {theme === "dark" ? <Sun className="size-4" /> : <Moon className="size-4" />}
-          </Button>
-          <Button variant="ghost" size="icon" aria-label="Sair da conta" onClick={() => void signOut()}>
-            <LogOut className="size-4" />
-          </Button>
+      <header className="relative z-30 flex items-center justify-between gap-3 px-5 pb-2 pt-[calc(1.5rem+env(safe-area-inset-top))] lg:hidden" data-testid="floating-header">
+        <Link to="/hoje" className="flex min-w-0 items-center gap-2.5 rounded-sm focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring">
+          <img src="/favicon.png" alt="" width={28} height={28} className="size-7 shrink-0 rounded-md grayscale" />
+          <span className="whitespace-nowrap text-xl font-medium tracking-tight">Life Hub</span>
+        </Link>
+        <div className="flex shrink-0 items-center gap-2">
+          <button className="flex size-10 items-center justify-center rounded-full border border-foreground/30 bg-transparent transition-colors hover:bg-foreground/5 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring" aria-label="Buscar" onClick={() => setSearchOpen(true)}>
+            <Search className="size-5" strokeWidth={1.5} />
+          </button>
+          <button className="flex size-10 items-center justify-center rounded-full border border-foreground/30 bg-transparent transition-colors hover:bg-foreground/5 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring" aria-label="Alternar tema" onClick={() => setTheme(theme === "dark" ? "light" : "dark")}>
+            <Moon className="size-5" strokeWidth={1.5} />
+          </button>
+          <button className="flex size-10 items-center justify-center rounded-full border border-foreground/30 bg-transparent transition-colors hover:bg-foreground/5 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring" aria-label="Sair da conta" onClick={() => void signOut()}>
+            <LogOut className="size-5" strokeWidth={1.5} />
+          </button>
         </div>
       </header>
 
