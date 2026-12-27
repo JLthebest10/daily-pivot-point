@@ -1,0 +1,974 @@
+{
+  "version": 1,
+  "sdk_version": "3.7.3",
+  "path": "/mcp",
+  "auth": {
+    "type": "oauth",
+    "issuer": "https://xcvrjjpzxnyhagkzmceu.supabase.co/auth/v1",
+    "accepted_audiences": [
+      "authenticated"
+    ]
+  },
+  "mcp": {
+    "server": {
+      "name": "life-hub-v1",
+      "version": "0.1.0",
+      "title": "Life Hub V1"
+    },
+    "tools": [
+      {
+        "name": "get_today",
+        "title": "Visão do dia",
+        "description": "Resumo único de hoje: tarefas do dia e atrasadas, compromissos, hábitos e seu estado, treino do dia, gastos de hoje e o percentual de produtividade. Comece por aqui.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "list_tasks",
+        "title": "Listar tarefas",
+        "description": "Lista as tarefas do usuário, com filtros opcionais por data, período, status, categoria e prioridade.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "data": {
+              "description": "Somente tarefas desta data (AAAA-MM-DD).",
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "de": {
+              "description": "Início do período (AAAA-MM-DD).",
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "ate": {
+              "description": "Fim do período (AAAA-MM-DD).",
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "status": {
+              "description": "Filtrar por status.",
+              "type": "string",
+              "enum": [
+                "pendente",
+                "concluida"
+              ]
+            },
+            "categoria": {
+              "description": "Nome exato da categoria.",
+              "type": "string",
+              "minLength": 1
+            },
+            "prioridade": {
+              "description": "baixa, media ou alta.",
+              "type": "string",
+              "enum": [
+                "baixa",
+                "media",
+                "média",
+                "alta"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "create_task",
+        "title": "Criar tarefa",
+        "description": "Cria uma tarefa com título, data, horário opcional, prioridade e categoria. Devolve a tarefa criada com o id.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "titulo": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "description": "Título da tarefa."
+            },
+            "data": {
+              "description": "Data da tarefa (AAAA-MM-DD). Sem data, a tarefa fica sem dia definido.",
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "horario": {
+              "description": "Horário opcional (HH:MM). Exige data.",
+              "type": "string",
+              "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+            },
+            "prioridade": {
+              "description": "baixa, media (padrão) ou alta.",
+              "type": "string",
+              "enum": [
+                "baixa",
+                "media",
+                "média",
+                "alta"
+              ]
+            },
+            "categoria": {
+              "description": "Categoria (padrão: Geral).",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 60
+            },
+            "observacao": {
+              "description": "Observação opcional.",
+              "type": "string",
+              "maxLength": 1000
+            }
+          },
+          "required": [
+            "titulo"
+          ],
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "update_task",
+        "title": "Editar tarefa",
+        "description": "Edita qualquer campo de uma tarefa pelo id. Só os campos enviados são alterados. Devolve a tarefa atualizada.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Id da tarefa."
+            },
+            "titulo": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "data": {
+              "description": "Nova data (AAAA-MM-DD) ou null para remover.",
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "horario": {
+              "description": "Novo horário (HH:MM) ou null para remover.",
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "prioridade": {
+              "type": "string",
+              "enum": [
+                "baixa",
+                "media",
+                "média",
+                "alta"
+              ]
+            },
+            "categoria": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 60
+            },
+            "observacao": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 1000
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "id"
+          ],
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "complete_task",
+        "title": "Concluir tarefa",
+        "description": "Marca uma tarefa como concluída. Devolve a tarefa atualizada.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Id da tarefa."
+            }
+          },
+          "required": [
+            "id"
+          ],
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "reopen_task",
+        "title": "Reabrir tarefa",
+        "description": "Desfaz a conclusão de uma tarefa, voltando para pendente. Devolve a tarefa atualizada.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Id da tarefa."
+            }
+          },
+          "required": [
+            "id"
+          ],
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "delete_task",
+        "title": "Excluir tarefa",
+        "description": "Exclui definitivamente uma tarefa pelo id. Devolve a tarefa que foi excluída.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Id da tarefa."
+            }
+          },
+          "required": [
+            "id"
+          ],
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "list_habits",
+        "title": "Listar hábitos",
+        "description": "Lista os hábitos ativos com o estado de hoje (feito ou não), se está programado para hoje e a sequência atual de dias.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "mark_habit",
+        "title": "Marcar hábito como feito",
+        "description": "Marca um hábito como feito em uma data (padrão: hoje). Marcar duas vezes o mesmo dia não duplica.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "habito_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Id do hábito (veja list_habits)."
+            },
+            "data": {
+              "description": "Data (AAAA-MM-DD). Padrão: hoje.",
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            }
+          },
+          "required": [
+            "habito_id"
+          ],
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "unmark_habit",
+        "title": "Desmarcar hábito",
+        "description": "Remove a marcação de feito de um hábito em uma data (padrão: hoje).",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "habito_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Id do hábito (veja list_habits)."
+            },
+            "data": {
+              "description": "Data (AAAA-MM-DD). Padrão: hoje.",
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            }
+          },
+          "required": [
+            "habito_id"
+          ],
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "habit_history",
+        "title": "Histórico de um hábito",
+        "description": "Mostra, dia a dia, se um hábito estava programado e se foi feito em um período (padrão: últimos 30 dias), com a taxa de conclusão.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "habito_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Id do hábito (veja list_habits)."
+            },
+            "de": {
+              "description": "Início (AAAA-MM-DD). Padrão: 29 dias antes do fim.",
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "ate": {
+              "description": "Fim (AAAA-MM-DD). Padrão: hoje.",
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            }
+          },
+          "required": [
+            "habito_id"
+          ],
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "list_transactions",
+        "title": "Listar lançamentos",
+        "description": "Lista lançamentos financeiros por período (padrão: mês atual), tipo (gasto ou recebimento) e categoria.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "de": {
+              "description": "Início (AAAA-MM-DD). Padrão: primeiro dia do mês atual.",
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "ate": {
+              "description": "Fim (AAAA-MM-DD). Padrão: último dia do mês atual.",
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "tipo": {
+              "description": "gasto ou recebimento.",
+              "type": "string",
+              "enum": [
+                "gasto",
+                "recebimento"
+              ]
+            },
+            "categoria": {
+              "description": "Nome exato da categoria.",
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "create_transaction",
+        "title": "Lançar gasto ou recebimento",
+        "description": "Registra um gasto ou recebimento com valor, descrição, categoria, data e forma de pagamento opcional. Devolve o lançamento criado com o id.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "tipo": {
+              "type": "string",
+              "enum": [
+                "gasto",
+                "recebimento"
+              ],
+              "description": "gasto ou recebimento."
+            },
+            "valor": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 100000000,
+              "description": "Valor em reais, positivo (ex.: 45.9)."
+            },
+            "descricao": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "description": "Descrição do lançamento."
+            },
+            "categoria": {
+              "description": "Categoria (padrão: Outros).",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 60
+            },
+            "data": {
+              "description": "Data (AAAA-MM-DD). Padrão: hoje.",
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "forma_pagamento": {
+              "description": "Ex.: Pix, Débito, Crédito, Dinheiro.",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 60
+            }
+          },
+          "required": [
+            "tipo",
+            "valor",
+            "descricao"
+          ],
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "update_transaction",
+        "title": "Editar lançamento",
+        "description": "Edita um lançamento financeiro pelo id. Só os campos enviados são alterados. Devolve o lançamento atualizado.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Id do lançamento."
+            },
+            "tipo": {
+              "type": "string",
+              "enum": [
+                "gasto",
+                "recebimento"
+              ]
+            },
+            "valor": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 100000000
+            },
+            "descricao": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "categoria": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 60
+            },
+            "data": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "forma_pagamento": {
+              "description": "Nova forma de pagamento ou null para remover.",
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 60
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "id"
+          ],
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "delete_transaction",
+        "title": "Excluir lançamento",
+        "description": "Exclui definitivamente um lançamento financeiro pelo id. Devolve o lançamento que foi excluído.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Id do lançamento."
+            }
+          },
+          "required": [
+            "id"
+          ],
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "finance_summary",
+        "title": "Resumo financeiro do mês",
+        "description": "Resumo de um mês (padrão: mês atual): total gasto, total recebido, saldo e totais por categoria.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "mes": {
+              "description": "Mês no formato AAAA-MM. Padrão: mês atual.",
+              "type": "string",
+              "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+            }
+          },
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "list_workouts",
+        "title": "Listar treinos registrados",
+        "description": "Lista os treinos registrados em um período (padrão: últimos 30 dias) e os treinos cadastrados com seus dias da semana.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "de": {
+              "description": "Início (AAAA-MM-DD). Padrão: 30 dias atrás.",
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "ate": {
+              "description": "Fim (AAAA-MM-DD). Padrão: hoje.",
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            }
+          },
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "log_workout",
+        "title": "Registrar treino feito",
+        "description": "Registra um treino já realizado (data, tipo, duração e observações). Se o tipo for o nome de um treino cadastrado, o registro é ligado a ele; senão, o tipo fica nas observações.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "data": {
+              "description": "Data do treino (AAAA-MM-DD). Padrão: hoje.",
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "tipo": {
+              "description": "Nome do treino cadastrado (ex.: Treino A) ou tipo livre (ex.: Corrida).",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "duracao_min": {
+              "description": "Duração em minutos.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 600
+            },
+            "observacoes": {
+              "description": "Observações.",
+              "type": "string",
+              "maxLength": 1000
+            }
+          },
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "mark_workout_done",
+        "title": "Marcar treino do dia como feito",
+        "description": "Marca como feito o treino programado para hoje. Se houver mais de um treino no dia, ou nenhum, informe treino_id (veja list_workouts).",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "treino_id": {
+              "description": "Id do treino cadastrado. Opcional quando há exatamente um treino programado para hoje.",
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "duracao_min": {
+              "description": "Duração em minutos.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 600
+            }
+          },
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "get_diet_day",
+        "title": "Dieta de um dia",
+        "description": "Mostra as refeições do plano de dieta (feitas ou não) e as calorias registradas em um dia (padrão: hoje).",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "data": {
+              "description": "Data (AAAA-MM-DD). Padrão: hoje.",
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            }
+          },
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "log_meal",
+        "title": "Registrar refeição",
+        "description": "Registra uma refeição no acompanhamento calórico (data, refeição, descrição e calorias estimadas). Devolve o registro criado com o id.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "refeicao": {
+              "type": "string",
+              "enum": [
+                "Café da manhã",
+                "Lanche da manhã",
+                "Almoço",
+                "Lanche da tarde",
+                "Jantar",
+                "Ceia",
+                "Livre",
+                "Outro"
+              ],
+              "description": "Qual refeição do dia."
+            },
+            "descricao": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "description": "O que foi consumido."
+            },
+            "calorias": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 20000,
+              "description": "Calorias estimadas (kcal)."
+            },
+            "data": {
+              "description": "Data (AAAA-MM-DD). Padrão: hoje.",
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "horario": {
+              "description": "Horário opcional (HH:MM).",
+              "type": "string",
+              "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+            }
+          },
+          "required": [
+            "refeicao",
+            "descricao",
+            "calorias"
+          ],
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "list_goals",
+        "title": "Listar metas",
+        "description": "Lista as metas com valor inicial, atual, alvo, prazo e percentual de progresso.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "update_goal_progress",
+        "title": "Atualizar progresso da meta",
+        "description": "Define o valor atual de uma meta, na mesma unidade da meta. Devolve a meta com o novo progresso.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Id da meta (veja list_goals)."
+            },
+            "valor_atual": {
+              "type": "number",
+              "minimum": -1000000000,
+              "maximum": 1000000000,
+              "description": "Novo valor atual, na unidade da meta."
+            }
+          },
+          "required": [
+            "id",
+            "valor_atual"
+          ],
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "list_shopping",
+        "title": "Listar compras",
+        "description": "Lista os itens da lista de compras, na ordem definida no app. Por padrão mostra só os que faltam comprar.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "incluir_comprados": {
+              "description": "true para incluir também os itens já comprados.",
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "add_shopping_item",
+        "title": "Adicionar item de compra",
+        "description": "Adiciona um item ao final da lista de compras. Devolve o item criado com o id.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "nome": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120,
+              "description": "Nome do item."
+            },
+            "observacao": {
+              "description": "Observação opcional (marca, quantidade...).",
+              "type": "string",
+              "maxLength": 300
+            }
+          },
+          "required": [
+            "nome"
+          ],
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "check_shopping_item",
+        "title": "Marcar item como comprado",
+        "description": "Marca um item da lista de compras como comprado (ou desfaz, com comprado=false). Devolve o item atualizado.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Id do item (veja list_shopping)."
+            },
+            "comprado": {
+              "description": "Padrão: true. Use false para voltar o item para a lista.",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "id"
+          ],
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      }
+    ]
+  }
+}
