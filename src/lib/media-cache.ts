@@ -16,12 +16,14 @@ export function readMediaCache(key: string): string | null {
   }
 }
 
-export function writeMediaCache(key: string, value: string | null) {
+export function writeMediaCache(key: string, value: string | null): boolean {
   try {
     if (value) localStorage.setItem(key, value);
     else localStorage.removeItem(key);
+    return true;
   } catch {
     /* storage full or unavailable: the cache is best-effort */
+    return false;
   }
 }
 
