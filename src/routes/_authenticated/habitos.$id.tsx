@@ -143,7 +143,7 @@ function HabitDetail() {
                   title={c.iso}
                   className={cn(
                     "size-3 rounded-[3px]",
-                    c.state === "done" && "bg-primary",
+                    c.state === "done" && "bg-success",
                     c.state === "missed" && "bg-destructive/25",
                     c.state === "off" && "bg-muted",
                     c.state === "future" && "bg-muted/50",

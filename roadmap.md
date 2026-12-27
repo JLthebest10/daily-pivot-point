@@ -4,3 +4,8 @@
 - [x] Tela de autorização e retorno ao pedido após login.
 - [x] Ativar a autorização OAuth e validar as ferramentas com registros temporários.
 - [ ] Publicar o app para o endereço público passar a servir o MCP (depende do usuário).
+
+## Redesign visual
+- [x] Aplicar vidro adaptável, grade sutil e cores monocromáticas em superfícies e controles.
+- [x] Atualizar a barra flutuante e os atalhos de hábitos/tarefas na produtividade.
+- [x] Conferir telas em celular e computador, contraste e compilação.

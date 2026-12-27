@@ -97,15 +97,20 @@ function TodayPage() {
         })}
       />
 
-      <Link
-        to="/produtividade"
-        className="surface flex items-center gap-5 px-4 py-5 transition-colors hover:bg-muted/40"
-      >
-        <CircularProgress value={productivity} label="do dia" />
+      <div className="surface flex items-center gap-5 px-4 py-5">
+        <div className="flex shrink-0 flex-col items-center gap-3">
+          <Link to="/produtividade" aria-label="Ver produtividade do dia" className="rounded-full focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring">
+            <CircularProgress value={productivity} label="do dia" />
+          </Link>
+          <div className="flex flex-col gap-1.5 text-[11px]">
+            <Link to="/habitos" className="glass-control rounded-full px-3 py-1.5 text-center hover:bg-accent">Hábitos <span className="num font-semibold">{habitsDone}/{todayHabits.length}</span></Link>
+            <Link to="/tarefas" className="glass-control rounded-full px-3 py-1.5 text-center hover:bg-accent">Tarefas <span className="num font-semibold">{doneTasks.length}/{todayTasks.length}</span></Link>
+          </div>
+        </div>
         <div className="min-w-0 flex-1">
-          <p className="flex items-center gap-1 text-sm font-medium">
+          <Link to="/produtividade" className="flex items-center gap-1 text-sm font-semibold">
             Produtividade de hoje <ChevronRight className="size-3.5 text-muted-foreground" />
-          </p>
+          </Link>
           <p className="mt-1 text-xs text-muted-foreground">
             {completedGoals} de {totalGoals || 0} objetivos concluídos
           </p>
@@ -130,7 +135,7 @@ function TodayPage() {
             </div>
           </div>
         </div>
-      </Link>
+      </div>
 
       <section className="mt-8">
         <SectionTitle>

@@ -1,10 +1,9 @@
 /**
- * User-chosen primary color. `null` means the factory green defined in styles.css
- * (light: oklch(0.46 0.062 152), dark: oklch(0.78 0.09 152)) — restored by removing overrides.
+ * Preserve the user-chosen color independently from the monochromatic interface.
  */
 const KEY = "lifehub-primary";
-const VARS = ["--primary", "--ring", "--sidebar-primary", "--sidebar-ring"];
-const FG_VARS = ["--primary-foreground", "--sidebar-primary-foreground"];
+const VARS = ["--personal-primary"];
+const FG_VARS = ["--personal-primary-foreground"];
 
 export function isValidHex(v: string) {
   return /^#[0-9a-fA-F]{6}$/.test(v);
@@ -56,6 +55,8 @@ const BG_VARS = [
   "--secondary", "--secondary-foreground", "--muted", "--muted-foreground", "--accent-foreground",
   "--border", "--input", "--sidebar", "--sidebar-foreground", "--sidebar-accent",
   "--sidebar-accent-foreground", "--sidebar-border", "--accent",
+  "--glass-tint", "--glass-highlight", "--glass-shadow", "--grid-line",
+  "--primary", "--primary-foreground", "--ring", "--success", "--success-foreground", "--overdue",
 ];
 
 export function luminance(hex: string) {
@@ -69,30 +70,42 @@ export function luminance(hex: string) {
 /** Derived surface palette for a background hex; keeps cards/fields distinguishable. */
 export function backgroundPalette(hex: string): Record<string, string> {
   const dark = luminance(hex) < 0.18;
-  const mix = (to: string, p: number) => `color-mix(in oklch, ${hex}, ${to} ${p}%)`;
-  const fg = dark ? "oklch(0.96 0.005 110)" : "oklch(0.22 0.012 145)";
-  const mutedFg = dark ? "oklch(0.96 0.005 110 / 0.65)" : "oklch(0.22 0.012 145 / 0.62)";
-  const card = dark ? mix("white", 6) : mix("white", 65);
+  const fg = dark ? "oklch(0.96 0 0)" : "oklch(0.22 0 0)";
+  const mutedFg = dark ? "oklch(0.78 0 0)" : "oklch(0.38 0 0)";
+  const card = dark ? "oklch(1 0 0 / 6%)" : "oklch(1 0 0 / 54%)";
+  const border = dark ? "oklch(1 0 0 / 13%)" : "oklch(0 0 0 / 10%)";
+  const accent = dark ? "oklch(1 0 0 / 13%)" : "oklch(1 0 0 / 68%)";
+  const highlight = dark ? "oklch(1 0 0 / 19%)" : "oklch(1 0 0 / 85%)";
   return {
     "--background": hex,
     "--foreground": fg,
+    "--glass-tint": card,
+    "--glass-highlight": highlight,
+    "--glass-shadow": `inset 0 1px 0 ${highlight}, 0 10px 32px oklch(0 0 0 / ${dark ? "24%" : "7%"}), 0 2px 8px oklch(0 0 0 / 4%)`,
+    "--grid-line": dark ? "oklch(1 0 0 / 3.5%)" : "oklch(0 0 0 / 3.5%)",
     "--card": card,
     "--card-foreground": fg,
-    "--popover": card,
+    "--popover": `color-mix(in oklab, ${hex} 85%, white 15%)`,
     "--popover-foreground": fg,
-    "--secondary": dark ? mix("white", 10) : mix("black", 5),
+    "--primary": dark ? "oklch(0.9 0 0)" : "oklch(0.28 0 0)",
+    "--primary-foreground": dark ? "oklch(0.18 0 0)" : "oklch(0.98 0 0)",
+    "--ring": fg,
+    "--success": dark ? "oklch(0.78 0.12 152)" : "oklch(0.46 0.12 152)",
+    "--success-foreground": dark ? "oklch(0.18 0 0)" : "oklch(0.98 0 0)",
+    "--overdue": dark ? "oklch(0.76 0.14 25)" : "oklch(0.52 0.18 25)",
+    "--secondary": dark ? "oklch(1 0 0 / 8%)" : "oklch(0 0 0 / 5%)",
     "--secondary-foreground": fg,
-    "--muted": dark ? mix("white", 9) : mix("black", 4),
+    "--muted": dark ? "oklch(1 0 0 / 7%)" : "oklch(0 0 0 / 5%)",
     "--muted-foreground": mutedFg,
-    "--accent": dark ? mix("white", 12) : mix("black", 7),
+    "--accent": accent,
     "--accent-foreground": fg,
-    "--border": dark ? "oklch(1 0 0 / 11%)" : "oklch(0 0 0 / 9%)",
-    "--input": dark ? "oklch(1 0 0 / 15%)" : "oklch(0 0 0 / 12%)",
-    "--sidebar": dark ? mix("white", 3) : mix("black", 2),
+    "--border": border,
+    "--input": dark ? "oklch(1 0 0 / 17%)" : "oklch(0 0 0 / 13%)",
+    "--sidebar": card,
     "--sidebar-foreground": fg,
-    "--sidebar-accent": dark ? mix("white", 10) : mix("black", 6),
+    "--sidebar-accent": accent,
     "--sidebar-accent-foreground": fg,
-    "--sidebar-border": dark ? "oklch(1 0 0 / 11%)" : "oklch(0 0 0 / 9%)",
+    "--sidebar-border": border,
   };
 }
 

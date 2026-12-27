@@ -105,13 +105,15 @@ function TaskRow({
 }) {
   return (
     <li className="surface flex items-center gap-3 px-4 py-3">
-      <input
-        type="checkbox"
-        checked={task.done}
+      <button
+        type="button"
+        aria-pressed={task.done}
         aria-label={`Concluir ${task.title}`}
-        onChange={() => onToggle.mutate({ id: task.id, done: !task.done })}
-        className="size-5 shrink-0 accent-[var(--color-primary)]"
-      />
+        onClick={() => onToggle.mutate({ id: task.id, done: !task.done })}
+        className={cn("glass-control flex size-7 shrink-0 items-center justify-center rounded-full", task.done ? "border-success/40 bg-success/15 text-success" : "text-transparent")}
+      >
+        <span aria-hidden="true">✓</span>
+      </button>
       <div className="min-w-0 flex-1">
         <p className={cn("truncate text-sm", task.done && "text-muted-foreground line-through")}>
           {task.title}

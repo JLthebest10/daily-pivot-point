@@ -27,9 +27,9 @@ export const IMPORTANCE: {
   {
     value: "muito",
     label: "Muito importante",
-    dot: "bg-destructive",
-    border: "border-destructive",
-    text: "text-destructive",
+    dot: "bg-foreground",
+    border: "border-foreground",
+    text: "text-foreground",
     rank: 3,
   },
 ];

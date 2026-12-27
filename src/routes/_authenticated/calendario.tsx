@@ -231,7 +231,7 @@ function CalendarPage() {
                   )}
                 >
                   <span
-                    className={cn("num", holidaysOn(iso).length > 0 && "text-destructive")}
+                    className={cn("num", holidaysOn(iso).length > 0 && "text-overdue")}
                     title={holidaysOn(iso)
                       .map((h) => h.name)
                       .join(" · ")}
@@ -308,7 +308,7 @@ function DayBlock({
           {holidaysOn(toISODate(date)).map((h) => (
             <span
               key={h.name}
-              className="rounded-full bg-destructive/10 px-2 py-0.5 text-[11px] font-medium text-destructive"
+              className="rounded-full bg-overdue/10 px-2 py-0.5 text-[11px] font-medium text-overdue"
             >
               {h.name}
             </span>
@@ -456,7 +456,7 @@ function YearView({
                       iso === today
                         ? "bg-primary font-semibold text-primary-foreground"
                         : holiday
-                          ? "font-semibold text-destructive"
+                          ? "font-semibold text-overdue"
                           : tone
                             ? `font-semibold ${tone}`
                             : "text-foreground",

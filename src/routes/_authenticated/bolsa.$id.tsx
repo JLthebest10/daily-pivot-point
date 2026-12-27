@@ -148,8 +148,8 @@ function BagListPage() {
                   >
                     <span
                       className={cn(
-                        "flex size-8 shrink-0 items-center justify-center rounded-lg border-2 transition-all",
-                        r.checked ? "animate-pop border-primary bg-primary text-primary-foreground" : "border-border",
+                        "flex size-8 shrink-0 items-center justify-center rounded-full border-2 transition-all",
+                        r.checked ? "animate-pop border-success/40 bg-success/15 text-success" : "border-border",
                       )}
                     >
                       {r.checked && <Check className="size-5" />}

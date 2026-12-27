@@ -120,8 +120,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   const isActive = (to: string) => pathname === to || pathname.startsWith(to + "/");
 
   return (
-    <div className="min-h-screen bg-background">
-      <aside className="fixed inset-y-0 left-0 hidden w-60 flex-col border-r border-sidebar-border bg-sidebar px-3 py-6 lg:flex">
+    <div className="min-h-screen">
+      <aside className="glass fixed inset-y-0 left-0 hidden w-60 flex-col border-r border-sidebar-border px-3 py-6 lg:flex">
         <div className="px-3">
           <p className="text-base font-semibold tracking-tight">Life Hub</p>
           <p className="truncate text-xs text-muted-foreground">{profile?.name || "..."}</p>
@@ -167,7 +167,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </aside>
 
-      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-border bg-background/85 px-5 py-3 backdrop-blur lg:hidden">
+      <header className="glass sticky top-0 z-30 flex items-center justify-between border-b border-border px-5 py-3 lg:hidden">
         <p className="text-sm font-semibold tracking-tight">Life Hub</p>
         <div className="flex items-center gap-1">
           <Button variant="ghost" size="icon" aria-label="Buscar" onClick={() => setSearchOpen(true)}>
@@ -187,18 +187,18 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </header>
 
-      <main className="pb-24 lg:pb-10 lg:pl-60">
+      <main className="pb-[calc(7rem+env(safe-area-inset-bottom))] lg:pb-10 lg:pl-60">
         <div className="mx-auto w-full max-w-4xl px-5 py-6 lg:px-10 lg:py-10">{children}</div>
       </main>
 
-      <nav className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden">
+      <nav aria-label="Abas principais" className="glass fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 mx-auto grid max-w-lg grid-cols-5 gap-1 rounded-full p-1.5 lg:hidden">
         {mobileNav.map((item) => (
           <Link
             key={item.to}
             to={item.to}
             className={cn(
-              "flex flex-col items-center gap-1 py-2.5 text-[11px]",
-              isActive(item.to) ? "text-primary" : "text-muted-foreground",
+              "flex min-w-0 flex-col items-center gap-1 rounded-full border border-transparent py-2.5 text-[11px] transition-colors",
+              isActive(item.to) ? "glass-active font-semibold text-foreground" : "text-muted-foreground hover:bg-accent",
             )}
           >
             <item.icon className="size-5" />
@@ -206,7 +206,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </Link>
         ))}
         <Sheet open={moreOpen} onOpenChange={setMoreOpen}>
-          <SheetTrigger className="flex flex-col items-center gap-1 py-2.5 text-[11px] text-muted-foreground">
+          <SheetTrigger className="flex min-w-0 flex-col items-center gap-1 rounded-full py-2.5 text-[11px] text-muted-foreground transition-colors hover:bg-accent">
             <LayoutGrid className="size-5" />
             Mais
           </SheetTrigger>

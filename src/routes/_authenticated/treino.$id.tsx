@@ -626,7 +626,7 @@ function WorkoutDetail() {
                             key={idx}
                             className={cn(
                               "grid grid-cols-[1.75rem_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_2.5rem] items-center gap-2 rounded-lg px-1 py-0.5 transition-colors",
-                              r.done && "bg-primary/10",
+                              r.done && "bg-success/10",
                             )}
                           >
                             <span className="num text-center text-sm font-medium">{idx + 1}</span>

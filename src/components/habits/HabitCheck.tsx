@@ -99,9 +99,9 @@ export function HabitCheck({
         onToggle();
       }}
       className={cn(
-        "flex size-7 shrink-0 items-center justify-center rounded-full border transition-colors",
+        "glass-control flex size-7 shrink-0 items-center justify-center rounded-full border transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
         checked
-          ? "border-primary bg-primary text-primary-foreground"
+          ? "border-success/40 bg-success/15 text-success"
           : "border-border text-transparent hover:border-primary/60",
         pop && "animate-pop",
       )}

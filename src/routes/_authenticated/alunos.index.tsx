@@ -59,7 +59,7 @@ const EMPTY = {
 };
 
 const TONE: Record<string, string> = {
-  late: "bg-destructive/10 text-destructive",
+  late: "bg-overdue/10 text-overdue",
   soon: "bg-primary/10 text-primary",
   ok: "bg-muted text-muted-foreground",
   none: "bg-muted text-muted-foreground",

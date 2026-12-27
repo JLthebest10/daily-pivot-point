@@ -113,7 +113,7 @@ export function GoalCard({
               <CalendarDays className="size-3" />
               {new Date(`${item.date}T00:00:00`).toLocaleDateString("pt-BR", { day: "2-digit", month: "short", year: "numeric" })}
               {!item.done && days !== null && (
-                <span className={cn(days < 0 && "text-destructive")}>
+                <span className={cn(days < 0 && "text-overdue")}>
                   {" · "}
                   {days === 0 ? "hoje" : days > 0 ? `faltam ${days} dia(s)` : `passou há ${-days} dia(s)`}
                 </span>

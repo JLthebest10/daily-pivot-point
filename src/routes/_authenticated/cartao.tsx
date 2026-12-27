@@ -198,7 +198,7 @@ function CardPage() {
           <div
             className={cn(
               "h-full rounded-full transition-all duration-500",
-              usedPct >= 100 ? "bg-destructive" : usedPct >= 80 ? "bg-amber-500" : "bg-primary",
+              usedPct >= 100 ? "bg-destructive" : usedPct >= 80 ? "bg-muted-foreground" : "bg-primary",
             )}
             style={{ width: `${usedPct}%` }}
           />
@@ -219,7 +219,7 @@ function CardPage() {
           dueSoon && "ring-2 ring-amber-500/60",
         )}
       >
-        <CalendarClock className={cn("size-5", dueSoon ? "text-amber-500" : "text-muted-foreground")} />
+        <CalendarClock className={cn("size-5", dueSoon ? "text-foreground" : "text-muted-foreground")} />
         <div>
           <p className="text-xs text-muted-foreground">Próximo vencimento</p>
           <p className="num text-base font-semibold">{formatBR(current.due)}</p>

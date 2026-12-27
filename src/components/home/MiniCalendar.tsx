@@ -69,7 +69,7 @@ export function MiniCalendar({ events, tasks }: { events: Item[]; tasks: Item[] 
               <span
                 className={cn(
                   "num",
-                  holidaysOn(iso).length > 0 && !isToday && "text-destructive",
+                  holidaysOn(iso).length > 0 && "text-overdue",
                 )}
                 title={holidaysOn(iso).map((h) => h.name).join(" · ")}
               >
