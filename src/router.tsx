@@ -24,9 +24,9 @@ export const getRouter = () => {
     context: { queryClient },
     scrollRestoration: true,
     // Pré-carrega o módulo ao passar o mouse/tocar, para abrir instantaneamente.
-    defaultPreload: "intent",
+    defaultPreload: "render",
     defaultPreloadDelay: 0,
-    defaultPreloadStaleTime: 0,
+    defaultPreloadStaleTime: 10 * 60_000,
   });
 
   return router;
