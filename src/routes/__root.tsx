@@ -15,7 +15,7 @@ import { supabase } from "@/integrations/supabase/client";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
-const themeScript = `try{var t=localStorage.getItem('lifehub-theme')||'system';var d=t==='dark'||(t==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',d);var w=localStorage.getItem('lifehub-wallpaper-cache');if(w){var s=document.documentElement.style;s.setProperty('--cached-wallpaper',w);s.setProperty('--cached-wallpaper-size','cover');s.setProperty('--cached-wallpaper-repeat','no-repeat')}}catch(e){}`;
+const themeScript = `try{var t=localStorage.getItem('lifehub-theme')||'system';var d=t==='dark'||(t==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',d);var b=localStorage.getItem('lifehub-background');document.documentElement.style.backgroundColor=b||(d?'#18181b':'#faf9f6');var w=localStorage.getItem('lifehub-wallpaper-cache');if(w){var s=document.documentElement.style;s.setProperty('--cached-wallpaper',w);s.setProperty('--cached-wallpaper-size','cover');s.setProperty('--cached-wallpaper-repeat','no-repeat')}}catch(e){}`;
 
 function NotFoundComponent() {
   return (
