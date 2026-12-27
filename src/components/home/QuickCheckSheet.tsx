@@ -86,16 +86,17 @@ export function QuickCheckSheet({
                     </span>
                     <button
                       type="button"
+                      data-vaul-no-drag
                       aria-pressed={item.checked}
                       aria-label={`${item.checked ? "Desmarcar" : "Concluir"} ${item.name}`}
                       onClick={() => onToggle(item.id)}
-                      className="flex size-11 shrink-0 items-center justify-center rounded-full border-0 bg-transparent shadow-none backdrop-filter-none focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+                      className="quick-check-hit flex size-11 shrink-0 items-center justify-center rounded-full border-0 bg-transparent shadow-none backdrop-filter-none focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       <span
                         data-checked={item.checked}
-                        className={`quick-check-button flex size-8 items-center justify-center rounded-full border ${item.checked ? "scale-100 border-success/50 bg-success/15 text-success" : "border-foreground/35 text-transparent"}`}
+                        className="quick-check-button relative flex size-8 items-center justify-center rounded-full border text-success"
                       >
-                        <svg viewBox="0 0 24 24" className="size-[18px]" fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" className="quick-check-icon size-[18px]" fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                           <path d="M5 12.5l4.5 4.5L19 7.5" pathLength={1} className="quick-check-mark" />
                         </svg>
                       </span>

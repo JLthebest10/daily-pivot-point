@@ -336,16 +336,52 @@
   animation-duration: 0.34s;
   animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.4);
 }
+/* Keep the draw easing bounded: a spring on dashoffset overshoots zero and
+   makes the dashed stroke erase/reappear. Spring motion belongs on scale. */
 .quick-check-mark {
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
-  transition: stroke-dashoffset 0.34s cubic-bezier(0.3, 1.4, 0.5, 1);
+  transition: stroke-dashoffset 280ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 [data-checked="true"] .quick-check-mark { stroke-dashoffset: 0; }
 .quick-check-button {
-  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.25s ease, background-color 0.25s ease;
+  border-color: color-mix(in oklab, var(--foreground) 35%, transparent);
+  background: transparent;
+  transform: scale(0.96);
+  transition: transform 360ms cubic-bezier(0.34, 1.4, 0.64, 1), border-color 220ms ease, background-color 220ms ease;
 }
-button:active > .quick-check-button { transform: scale(0.86); }
+.quick-check-button[data-checked="true"] {
+  border-color: color-mix(in oklab, var(--success) 65%, transparent);
+  background: color-mix(in oklab, var(--success) 15%, transparent);
+  transform: scale(1);
+}
+.quick-check-icon {
+  opacity: 0;
+  transform: scale(0.75);
+  transform-origin: center;
+  transition: opacity 160ms ease, transform 360ms cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+[data-checked="true"] .quick-check-icon { opacity: 1; transform: scale(1); }
+.quick-check-hit:active > .quick-check-button { transform: scale(0.9); }
+.quick-check-button::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border: 1px solid var(--success);
+  border-radius: inherit;
+  opacity: 0;
+  pointer-events: none;
+}
+.quick-check-button[data-checked="true"]::after { animation: quick-check-ripple 480ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes quick-check-ripple {
+  from { transform: scale(1); opacity: 0.28; }
+  to { transform: scale(1.4); opacity: 0; }
+}
+.productivity-number {
+  font-family: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  font-size: 2.5rem;
+  letter-spacing: -0.06em;
+}
 .quick-check-name { transition: color 0.3s ease, opacity 0.3s ease; }
 .quick-check-name::after {
   content: "";

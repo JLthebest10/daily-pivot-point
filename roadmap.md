@@ -36,3 +36,8 @@
 - [x] Retirar fundos dos dias do calendário e círculos das ações de tarefas.
 - [x] Corrigir colisões de campos de data e horário nos formulários.
 - [x] Conferir navegação, visual e formulários no navegador (320–1280px), incluindo Lojinha, sem alterar dados.
+
+## Tipografia e movimento da produtividade
+- [x] Aumentar porcentagem e “do dia” com tipografia tecnológica na roda de Hoje.
+- [x] Corrigir desenho e resposta ao toque dos checks nos dois painéis.
+- [x] Conferir animação, marcação/desmarcação, reversão de falha e telas de 320/440/1280px no navegador sem alterar registros reais; 61 testes passaram.

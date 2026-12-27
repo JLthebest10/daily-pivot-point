@@ -109,7 +109,7 @@ function TodayPage() {
       <div className="surface px-4 py-5" data-testid="productivity-card">
         <div className="flex items-center gap-5">
           <Link to="/hoje" search={{ history: true }} aria-label="Ver produtividade do dia" className="shrink-0 rounded-full focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring">
-            <CircularProgress value={productivity} label="do dia" />
+            <CircularProgress value={productivity} label="do dia" prominent />
           </Link>
           <div className="min-w-0 flex-1">
             <Link to="/hoje" search={{ history: true }} className="flex items-center gap-1 text-sm font-semibold">

@@ -198,11 +198,13 @@ export function CircularProgress({
   label,
   hint,
   size = 132,
+  prominent = false,
 }: {
   value: number;
   label?: string;
   hint?: string;
   size?: number;
+  prominent?: boolean;
 }) {
   const v = Math.min(100, Math.max(0, useSpringNumber(Math.min(100, Math.max(0, value)))));
   const stroke = 10;
@@ -232,8 +234,8 @@ export function CircularProgress({
         />
       </svg>
       <div className="absolute flex flex-col items-center">
-        <span className="num text-2xl font-semibold tracking-tight">{Math.round(v)}%</span>
-        {label && <span className="text-[11px] text-muted-foreground">{label}</span>}
+        <span className={prominent ? "productivity-number num font-bold leading-none" : "num text-2xl font-semibold tracking-tight"}>{Math.round(v)}%</span>
+        {label && <span className={prominent ? "mt-1.5 text-base font-medium leading-tight text-muted-foreground" : "text-[11px] text-muted-foreground"}>{label}</span>}
         {hint && <span className="text-[11px] text-muted-foreground">{hint}</span>}
       </div>
     </div>
