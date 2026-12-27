@@ -13,6 +13,7 @@ import { NAV, DEFAULT_TABS, LOCKED_MODULES, resolveTabs, visibleNav } from "@/co
 import { cn } from "@/lib/utils";
 import { ThemeColorPicker } from "@/components/ThemeColorPicker";
 import { SiriSettings } from "@/components/SiriSettings";
+import { BackgroundSettings } from "@/components/BackgroundSettings";
 import { GlassOpacitySettings } from "@/components/GlassOpacitySettings";
 
 import { Surface } from "@/components/Surface";
@@ -23,6 +24,8 @@ export const Route = createFileRoute("/_authenticated/configuracoes")({
       { name: "description", content: "Ajuste seu nome, tema e metas pessoais no Life Hub." },
       { property: "og:title", content: "Configurações — Life Hub" },
       { property: "og:description", content: "Preferências e metas do seu Life Hub." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: SettingsPage,
@@ -225,6 +228,9 @@ function SettingsPage() {
         </div>
         <div className="mt-3">
           <ThemeColorPicker />
+        </div>
+        <div className="mt-3">
+          <BackgroundSettings />
         </div>
         <div className="mt-3">
           <GlassOpacitySettings />

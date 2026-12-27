@@ -1,0 +1,11 @@
+ALTER TABLE public.profiles ADD COLUMN background_settings jsonb NOT NULL DEFAULT '{"kind":"grid","image_path":null,"brightness":100,"luminosity":0,"opacity":100}'::jsonb;
+CREATE TABLE public.background_presets (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), user_id uuid NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE, name text NOT NULL, settings jsonb NOT NULL, created_at timestamptz NOT NULL DEFAULT now());
+CREATE INDEX background_presets_user_created_idx ON public.background_presets(user_id, created_at DESC);
+GRANT SELECT,INSERT,UPDATE,DELETE ON public.background_presets TO authenticated;
+GRANT ALL ON public.background_presets TO service_role;
+ALTER TABLE public.background_presets ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Own background presets read" ON public.background_presets FOR SELECT TO authenticated USING (user_id = (select auth.uid()));
+CREATE POLICY "Own background presets insert" ON public.background_presets FOR INSERT TO authenticated WITH CHECK (user_id = (select auth.uid()));
+CREATE POLICY "Own background presets update" ON public.background_presets FOR UPDATE TO authenticated USING (user_id = (select auth.uid())) WITH CHECK (user_id = (select auth.uid()));
+CREATE POLICY "Own background presets delete" ON public.background_presets FOR DELETE TO authenticated USING (user_id = (select auth.uid()));
+INSERT INTO public.background_presets(user_id,name,settings) SELECT id,'Grade fina original',jsonb_build_object('kind','grid','image_path',null,'brightness',100,'luminosity',0,'opacity',100,'color',background_color) FROM public.profiles;

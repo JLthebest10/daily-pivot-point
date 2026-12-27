@@ -15,6 +15,7 @@ export type Profile = {
   primary_color: string | null;
   background_color: string | null;
   glass_opacity: number;
+  background_settings: import("@/lib/background").BackgroundSettings;
   onboarded: boolean;
 };
 

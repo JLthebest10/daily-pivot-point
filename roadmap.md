@@ -46,3 +46,8 @@
 - [x] Trocar o fundo dos cards pelo GlassCard (liquid nos principais, hybrid nos demais), mantendo layout e funções.
 - [x] Conferir fundos claros/escuros/coloridos, opacidade, interações e telas de 440/1280px no navegador, sem gravar dados.
 - [ ] Painéis (diálogos, "Mais", painel rápido), barra inferior e barra fixa do treino seguem no vidro anterior; decidir com o usuário.
+
+## Fundos pessoais e presets
+- [x] Salvar imagens e presets privados da conta, incluindo a grade original.
+- [x] Adicionar galeria, prévia e ajustes de brilho, luminosidade e opacidade em Configurações.
+- [x] Aplicar o fundo em todas as telas e conferir controles, persistência simulada, exclusão de presets e contraste claro/escuro no navegador; sem alterar preferências reais.

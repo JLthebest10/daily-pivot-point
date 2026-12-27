@@ -40,6 +40,7 @@ import { useProfile } from "@/hooks/use-profile";
 import { useTheme } from "@/hooks/use-theme";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { PersonalBackground } from "@/components/PersonalBackground";
 import { GlobalSearch } from "@/components/GlobalSearch";
 import {
   Sheet,
@@ -193,6 +194,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-screen">
+      <PersonalBackground />
       <aside className="glass fixed inset-y-0 left-0 hidden w-60 flex-col border-r border-sidebar-border px-3 py-6 lg:flex">
         <div className="px-3">
           <p className="text-base font-semibold tracking-tight">Life Hub</p>

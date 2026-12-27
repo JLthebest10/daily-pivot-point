@@ -1,0 +1,94 @@
+import { useEffect, useSyncExternalStore } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { useProfile } from "@/hooks/use-profile";
+import { applyBackgroundColor, backgroundPalette } from "@/lib/theme-color";
+import { backgroundOverlay, getBackgroundPreview, normalizeBackground, subscribeBackgroundPreview } from "@/lib/background";
+
+export function useBackgroundImage(path: string | null) {
+  return useQuery({ queryKey: ["background-image", path], enabled: !!path, staleTime: 50 * 60 * 1000, refetchInterval: 50 * 60 * 1000,
+    queryFn: async () => {
+      const { data, error } = await supabase.storage.from("media").createSignedUrl(path!, 3600);
+      if (error) throw error;
+      return data.signedUrl;
+    } });
+}
+const serverPreview = () => null;
+export function PersonalBackground() {
+  const { data: profile } = useProfile();
+  const preview = useSyncExternalStore(subscribeBackgroundPreview, getBackgroundPreview, serverPreview);
+  const settings = preview ?? normalizeBackground(profile?.background_settings);
+  const { data: url } = useBackgroundImage(settings.kind === "image" ? settings.image_path : null);
+  useEffect(() => {
+    let cancelled = false;
+    const body = document.body;
+    const reset = () => { applyBackgroundColor(profile?.background_color); body.style.removeProperty("background-image"); body.style.removeProperty("background-size"); body.style.removeProperty("background-repeat"); window.dispatchEvent(new Event("resize")); };
+    // Bake adjustments once, rather than applying a live full-screen filter on every frame.
+    const adaptContrast = (red: number, green: number, blue: number) => {
+      const hex = "#" + [red, green, blue].map((v) => Math.round(Math.min(255, Math.max(0, v))).toString(16).padStart(2, "0")).join("");
+      Object.entries(backgroundPalette(hex)).forEach(([key, value]) => {
+        if (key !== "--background") document.documentElement.style.setProperty(key, value);
+      });
+    };
+    const base = profile?.background_color ?? (document.documentElement.classList.contains("dark") ? "#18181b" : "#faf9f6");
+    const baseRgb = [1, 3, 5].map((offset) => parseInt(base.slice(offset, offset + 2), 16));
+    const image = new Image();
+    image.crossOrigin = "anonymous";
+    image.onload = () => {
+      if (cancelled) return;
+      const canvas = document.createElement("canvas");
+      const scale = Math.min(1, 1920 / Math.max(image.naturalWidth, image.naturalHeight));
+      canvas.width = Math.max(1, Math.round(image.naturalWidth * scale)); canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+      const ctx = canvas.getContext("2d"); if (!ctx) return;
+      ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+      // Pixel adjustment also works in Safari versions without CanvasRenderingContext2D.filter.
+      const frame = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      const gain = settings.brightness / 100;
+      for (let i = 0; i < frame.data.length; i += 4) {
+        frame.data[i] = frame.data[i]! * gain;
+        frame.data[i + 1] = frame.data[i + 1]! * gain;
+        frame.data[i + 2] = frame.data[i + 2]! * gain;
+      }
+      ctx.putImageData(frame, 0, 0);
+      const overlay = backgroundOverlay(settings);
+      ctx.globalAlpha = overlay.alpha; ctx.fillStyle = overlay.color; ctx.fillRect(0, 0, canvas.width, canvas.height);
+      try {
+        const sample = document.createElement("canvas"); sample.width = 16; sample.height = 16;
+        const sampleCtx = sample.getContext("2d");
+        if (sampleCtx) {
+          sampleCtx.drawImage(canvas, 0, 0, 16, 16);
+          const pixels = sampleCtx.getImageData(0, 0, 16, 16).data;
+          const sums = [0, 0, 0];
+          for (let i = 0; i < pixels.length; i += 4) { sums[0] += pixels[i]!; sums[1] += pixels[i + 1]!; sums[2] += pixels[i + 2]!; }
+          const alpha = settings.opacity / 100;
+          const rgb = sums.map((sum, index) => sum / 256 * alpha + baseRgb[index]! * (1 - alpha));
+          adaptContrast(rgb[0]!, rgb[1]!, rgb[2]!);
+        }
+        const src = canvas.toDataURL("image/jpeg", 0.9);
+        const veil = 1 - settings.opacity / 100;
+        body.style.backgroundImage = `linear-gradient(color-mix(in srgb, var(--background) ${veil * 100}%, transparent), color-mix(in srgb, var(--background) ${veil * 100}%, transparent)), url("${src}")`;
+        body.style.backgroundSize = "100% 100%, auto max(100vh, 900px)";
+        body.style.backgroundRepeat = "no-repeat, repeat";
+        window.dispatchEvent(new Event("resize"));
+      } catch { reset(); }
+    };
+    image.onerror = reset;
+    if (settings.kind === "image" && url) image.src = url;
+    else {
+      const strength = settings.opacity / 100 * settings.brightness / 100;
+      const line = `color-mix(in srgb, var(--grid-line) ${Math.min(100, strength * 100)}%, transparent)`;
+      body.style.backgroundImage = `linear-gradient(${line} 1px, transparent 1px), linear-gradient(90deg, ${line} 1px, transparent 1px)`;
+      body.style.backgroundSize = "28px 28px"; body.style.backgroundRepeat = "repeat";
+      const gridOverlay = backgroundOverlay({ ...settings, luminosity: settings.luminosity * settings.opacity / 100 });
+      const gridRgb = baseRgb.map((channel) => channel * (1 - gridOverlay.alpha) + (gridOverlay.color === "white" ? 255 : 0) * gridOverlay.alpha);
+      adaptContrast(gridRgb[0]!, gridRgb[1]!, gridRgb[2]!);
+      if (settings.luminosity !== 0) {
+        const overlay = gridOverlay;
+        body.style.backgroundImage = `linear-gradient(rgb(${overlay.color === "white" ? "255 255 255" : "0 0 0"} / ${overlay.alpha}), rgb(${overlay.color === "white" ? "255 255 255" : "0 0 0"} / ${overlay.alpha})), ${body.style.backgroundImage}`;
+      }
+      window.dispatchEvent(new Event("resize"));
+    }
+    return () => { cancelled = true; image.onload = null; image.onerror = null; reset(); };
+  }, [settings.kind, settings.image_path, settings.brightness, settings.luminosity, settings.opacity, url, profile?.background_color]);
+  return null;
+}

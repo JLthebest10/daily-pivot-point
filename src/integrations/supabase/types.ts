@@ -45,6 +45,39 @@ export type Database = {
         }
         Relationships: []
       }
+      background_presets: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          settings: NonNullable<Json>
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          settings: NonNullable<Json>
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          settings?: NonNullable<Json>
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "background_presets_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       bag_items: {
         Row: {
           active: boolean
@@ -1460,6 +1493,7 @@ export type Database = {
         Row: {
           avatar_url: string | null
           background_color: string | null
+          background_settings: NonNullable<Json>
           created_at: string
           glass_opacity: number
           hidden_modules: string[]
@@ -1477,6 +1511,7 @@ export type Database = {
         Insert: {
           avatar_url?: string | null
           background_color?: string | null
+          background_settings?: NonNullable<Json>
           created_at?: string
           glass_opacity?: number
           hidden_modules?: string[]
@@ -1493,6 +1528,7 @@ export type Database = {
         Update: {
           avatar_url?: string | null
           background_color?: string | null
+          background_settings?: NonNullable<Json>
           created_at?: string
           glass_opacity?: number
           hidden_modules?: string[]
