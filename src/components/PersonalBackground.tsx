@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useProfile } from "@/hooks/use-profile";
 import { applyBackgroundColor, backgroundPalette } from "@/lib/theme-color";
 import { backgroundOverlay, getBackgroundPreview, normalizeBackground, subscribeBackgroundPreview } from "@/lib/background";
+import { WALLPAPER_CACHE_KEY, canvasToCacheUrl, writeMediaCache } from "@/lib/media-cache";
 
 export function useBackgroundImage(path: string | null) {
   return useQuery({ queryKey: ["background-image", path], enabled: !!path, staleTime: 50 * 60 * 1000, refetchInterval: 50 * 60 * 1000,
@@ -82,6 +83,14 @@ export function PersonalBackground() {
         body.style.backgroundRepeat = "no-repeat";
         body.style.backgroundPosition = "center";
         body.style.backgroundAttachment = "fixed";
+        // Keep a small copy so the next cold open paints the wallpaper immediately.
+        const cachedSrc = canvasToCacheUrl(canvas, 1080);
+        if (cachedSrc) {
+          writeMediaCache(
+            WALLPAPER_CACHE_KEY,
+            `linear-gradient(color-mix(in srgb, var(--background) ${veil * 100}%, transparent), color-mix(in srgb, var(--background) ${veil * 100}%, transparent)), url("${cachedSrc}")`,
+          );
+        }
         setFixedImage(bgImage);
         window.dispatchEvent(new Event("resize"));
       } catch { reset(); }
@@ -90,6 +99,12 @@ export function PersonalBackground() {
     if (settings.kind === "image" && url) image.src = url;
     else {
       setFixedImage(null);
+      if (settings.kind !== "image") {
+        writeMediaCache(WALLPAPER_CACHE_KEY, null);
+        document.documentElement.style.removeProperty("--cached-wallpaper");
+        document.documentElement.style.removeProperty("--cached-wallpaper-size");
+        document.documentElement.style.removeProperty("--cached-wallpaper-repeat");
+      }
       const strength = settings.opacity / 100 * settings.brightness / 100;
       const line = `color-mix(in srgb, var(--grid-line) ${Math.min(100, strength * 100)}%, transparent)`;
       body.style.backgroundImage = `linear-gradient(${line} 1px, transparent 1px), linear-gradient(90deg, ${line} 1px, transparent 1px)`;

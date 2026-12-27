@@ -1,9 +1,10 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Camera, LoaderCircle } from "lucide-react";
 import { toast } from "sonner";
 import { useProfile, useUpdateProfile } from "@/hooks/use-profile";
 import { supabase } from "@/integrations/supabase/client";
+import { PHOTO_CACHE_KEY, cacheImageUrl, readMediaCache, writeMediaCache } from "@/lib/media-cache";
 
 export function ProfilePhoto() {
   const { data: profile } = useProfile();
@@ -20,7 +21,15 @@ export function ProfilePhoto() {
       return data.signedUrl;
     },
   });
-  const url = remote ? path : photo.data;
+  const freshUrl = remote ? path : photo.data;
+  // Show the locally cached copy on the first paint, while the profile and the
+  // signed URL are still loading; the fresh photo replaces it when it arrives.
+  const [cachedUrl] = useState(() => readMediaCache(PHOTO_CACHE_KEY));
+  const url = freshUrl ?? (profile && !path ? undefined : cachedUrl ?? undefined);
+  useEffect(() => {
+    if (freshUrl) cacheImageUrl(PHOTO_CACHE_KEY, freshUrl, 256);
+    else if (profile && !path) writeMediaCache(PHOTO_CACHE_KEY, null);
+  }, [freshUrl, profile, path]);
   async function upload(file: File) {
     if (!profile || uploading) return;
     if (!file.type.startsWith("image/")) { toast.error("Escolha uma imagem para sua foto."); return; }

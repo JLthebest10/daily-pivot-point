@@ -147,8 +147,12 @@
 
   body {
     background-color: var(--color-background);
-    background-image: linear-gradient(var(--grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
-    background-size: 28px 28px;
+    /* Cached wallpaper paints on the very first frame (set by the inline script in
+       __root.tsx); PersonalBackground replaces it with the fresh copy once loaded. */
+    background-image: var(--cached-wallpaper, linear-gradient(var(--grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--grid-line) 1px, transparent 1px));
+    background-size: var(--cached-wallpaper-size, 28px 28px);
+    background-repeat: var(--cached-wallpaper-repeat, repeat);
+    background-position: center;
     /* The grid travels with the page (as iOS already draws it): glass cards then keep one
        picture of what is behind them instead of taking a new one on every scroll frame. */
     color: var(--color-foreground);
