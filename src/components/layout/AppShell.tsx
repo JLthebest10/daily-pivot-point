@@ -290,7 +290,6 @@ export function AppShell({ children }: { children: ReactNode }) {
           <Link
             key={item.to}
             to={item.to}
-            viewTransition
             preload="render"
             data-nav-index={index}
             aria-current={isActive(item.to) ? "page" : undefined}
@@ -314,8 +313,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <Link
                   key={item.to}
                   to={item.to}
-                  viewTransition
-                  onClick={() => setMoreOpen(false)}
+                        onClick={() => setMoreOpen(false)}
                   className="surface-plain flex flex-col items-center gap-2 px-2 py-4 text-xs"
                 >
                   <item.icon className="size-5 text-primary" />
