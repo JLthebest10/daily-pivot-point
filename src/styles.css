@@ -375,15 +375,29 @@
   @media (prefers-reduced-motion: reduce) {
     ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
   }
-  /* Screen enter: live DOM, so the glass texture is already applied. */
+  /* Screen enter without transform/opacity on an ancestor: either one creates
+     a backdrop root and kills the glass blur until the animation ends.
+     Movement is margin, fade is a separate veil above the content. */
   .page-enter { animation: page-enter 0.42s cubic-bezier(0.22, 1, 0.36, 1) both; }
   @keyframes page-enter {
-    from { opacity: 0; transform: translateY(22px) scale(0.985); }
-    60% { opacity: 1; }
-    to { opacity: 1; transform: translateY(0) scale(1); }
+    from { margin-top: 22px; }
+    to { margin-top: 0; }
+  }
+  .page-veil {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    pointer-events: none;
+    background: #000;
+    animation: page-veil 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  @keyframes page-veil {
+    from { opacity: 0.55; }
+    to { opacity: 0; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .page-enter { animation: none; }
+    .page-enter, .page-veil { animation: none; }
+    .page-veil { display: none; }
   }
   .liquid-capsule {
     position: absolute;
