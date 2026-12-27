@@ -18,6 +18,29 @@ export type ListOptions = {
 
 type CacheKey = Omit<ListOptions, "enabled">;
 
+async function fetchList<T = Row>(table: string, opts: ListOptions, cacheKey: string): Promise<T[]> {
+  let q = db.from(table).select("*");
+  for (const [col, val] of Object.entries(opts.eq ?? {})) q = q.eq(col, val);
+  if (opts.gte) q = q.gte(opts.gte[0], opts.gte[1]);
+  if (opts.lte) q = q.lte(opts.lte[0], opts.lte[1]);
+  if (opts.order) q = q.order(opts.order.column, { ascending: opts.order.ascending ?? true });
+  const { data, error } = await q;
+  if (error) throw error;
+  const rows = (data ?? []) as T[];
+  try {
+    const serialized = JSON.stringify(rows);
+    if (serialized.length < 300_000) localStorage.setItem(cacheKey, serialized);
+  } catch { /* best-effort cache */ }
+  return rows;
+}
+
+/** Warm a list in the background so its screen opens instantly on tap. */
+export function prefetchList(qc: QueryClient, table: string, opts: ListOptions = {}) {
+  const { enabled: _enabled, ...key } = opts;
+  const cacheKey = `lifehub-list-${table}-${JSON.stringify(key)}`;
+  void qc.prefetchQuery({ queryKey: [table, key], queryFn: () => fetchList(table, opts, cacheKey), staleTime: 60_000 });
+}
+
 export function useList<T = Row>(table: string, opts: ListOptions = {}) {
   const { enabled = true, ...key } = opts;
   const cacheKey = `lifehub-list-${table}-${JSON.stringify(key)}`;
@@ -35,21 +58,7 @@ export function useList<T = Row>(table: string, opts: ListOptions = {}) {
       }
     },
     initialDataUpdatedAt: 0,
-    queryFn: async (): Promise<T[]> => {
-      let q = db.from(table).select("*");
-      for (const [col, val] of Object.entries(opts.eq ?? {})) q = q.eq(col, val);
-      if (opts.gte) q = q.gte(opts.gte[0], opts.gte[1]);
-      if (opts.lte) q = q.lte(opts.lte[0], opts.lte[1]);
-      if (opts.order) q = q.order(opts.order.column, { ascending: opts.order.ascending ?? true });
-      const { data, error } = await q;
-      if (error) throw error;
-      const rows = (data ?? []) as T[];
-      try {
-        const serialized = JSON.stringify(rows);
-        if (serialized.length < 300_000) localStorage.setItem(cacheKey, serialized);
-      } catch { /* best-effort cache */ }
-      return rows;
-    },
+    queryFn: () => fetchList<T>(table, opts, cacheKey),
   });
 }
 
