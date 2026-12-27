@@ -22,6 +22,7 @@ import { EmptyState, ErrorNote, FormModal, LoadingList, PageHeader } from "@/com
 import { TopicForm, selectCls } from "@/components/flashcards/TopicForm";
 import { cn } from "@/lib/utils";
 
+import { Surface } from "@/components/Surface";
 export const Route = createFileRoute("/_authenticated/flashcards/")({
   head: () => ({
     meta: [
@@ -87,10 +88,10 @@ function FlashcardsPage() {
               ["Andamento", stats.andamento],
               ["Concluídos", stats.concluido],
             ].map(([label, n]) => (
-              <div key={label} className="surface px-2 py-2.5 text-center">
+              <Surface key={label} className="px-2 py-2.5 text-center">
                 <p className="num text-lg font-semibold">{n}</p>
                 <p className="truncate text-[10px] text-muted-foreground">{label}</p>
-              </div>
+              </Surface>
             ))}
           </div>
 
@@ -146,8 +147,8 @@ function FlashcardsPage() {
                     <Link
                       to="/flashcards/$id"
                       params={{ id: t.id }}
-                      className="surface flex items-center gap-3 px-4 py-3 transition-colors hover:bg-muted/40"
-                    >
+                      className="block rounded-xl"
+                    ><Surface className="flex items-center gap-3 px-4 py-3">
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2">
                           <p className="truncate text-sm font-semibold">{t.name}</p>
@@ -170,7 +171,7 @@ function FlashcardsPage() {
                       <span className="flex shrink-0 items-center gap-0.5 text-xs font-medium text-primary">
                         Abrir <ChevronRight className="size-4" />
                       </span>
-                    </Link>
+                    </Surface></Link>
                   </li>
                 );
               })}

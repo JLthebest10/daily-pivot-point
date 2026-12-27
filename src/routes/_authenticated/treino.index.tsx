@@ -18,6 +18,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 
+import { Surface } from "@/components/Surface";
 export const Route = createFileRoute("/_authenticated/treino/")({
   head: () => ({
     meta: [
@@ -101,7 +102,7 @@ function WorkoutsPage() {
           {(workouts.data ?? []).map((w) => {
             const last = lastFor(w.id);
             return (
-              <li key={w.id} className="surface flex items-center gap-3 px-4 py-4">
+              <li key={w.id} ><Surface glass="liquid" className="flex items-center gap-3 px-4 py-4">
                 <span className="flex size-10 items-center justify-center rounded-xl bg-accent text-accent-foreground">
                   <Dumbbell className="size-5" />
                 </span>
@@ -137,7 +138,7 @@ function WorkoutsPage() {
                   <Trash2 className="size-4 text-muted-foreground" />
                 </Button>
                 <ChevronRight className="size-4 text-muted-foreground" />
-              </li>
+              </Surface></li>
             );
           })}
         </ul>

@@ -22,6 +22,7 @@ import { useProfile } from "@/hooks/use-profile";
 import { ProfilePhoto } from "@/components/ProfilePhoto";
 import { AlarmButton } from "@/components/AlarmButton";
 
+import { Surface } from "@/components/Surface";
 export const Route = createFileRoute("/_authenticated/hoje")({
   validateSearch: z.object({ history: z.boolean().optional() }),
   head: () => ({
@@ -106,7 +107,7 @@ function TodayPage() {
         <ProfilePhoto />
       </div>
 
-      <div className="surface px-4 py-5" data-testid="productivity-card">
+      <Surface glass="liquid" className="px-4 py-5" data-testid="productivity-card">
         <div className="flex items-center gap-5">
           <Link to="/hoje" search={{ history: true }} aria-label="Ver produtividade do dia" className="shrink-0 rounded-full focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring">
             <CircularProgress value={productivity} label="do dia" prominent />
@@ -144,7 +145,7 @@ function TodayPage() {
             </span>
           </button>
         </div>
-      </div>
+      </Surface>
 
       <section className="mt-8">
         <SectionTitle>
@@ -157,7 +158,7 @@ function TodayPage() {
         ) : (
           <ul className="space-y-2">
             {todayEvents.map((e) => (
-              <li key={e.id} className="surface flex items-center gap-1 py-3.5 pl-4 pr-2">
+              <li key={e.id} ><Surface glass="liquid" className="flex items-center gap-1 py-3.5 pl-4 pr-2">
                 <span className="num w-12 shrink-0 text-xs text-muted-foreground">
                   {e.start_time ?? "—"}
                 </span>
@@ -173,10 +174,10 @@ function TodayPage() {
                   <Pencil className="size-[18px]" />
                 </button>
                 <AlarmButton floating date={e.date} time={e.start_time} title={e.title} />
-              </li>
+              </Surface></li>
             ))}
             {todayTasks.map((t) => (
-              <li key={t.id} className="surface flex items-center gap-1 py-3.5 pl-4 pr-2">
+              <li key={t.id} ><Surface glass="liquid" className="flex items-center gap-1 py-3.5 pl-4 pr-2">
                 <HabitCheck
                   checked={t.done}
                   label={t.title}
@@ -200,7 +201,7 @@ function TodayPage() {
                 >
                   <Pencil className="size-[18px]" />
                 </button>
-              </li>
+              </Surface></li>
             ))}
           </ul>
         )}

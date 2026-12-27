@@ -21,6 +21,7 @@ import { useCustomChords } from "@/components/violao/ChordPicker";
 import { OfflineVideoPanel } from "@/components/violao/OfflineVideoPanel";
 import { cn } from "@/lib/utils";
 
+import { Surface } from "@/components/Surface";
 export const Route = createFileRoute("/_authenticated/violao/$id")({
   head: () => ({
     meta: [
@@ -42,14 +43,14 @@ function Chords({ names }: { names: string[] }) {
       {names.map((n, i) => {
         const v = resolveChord(n, custom);
         return v ? (
-          <div key={n + i} className="surface px-2 py-3">
+          <Surface key={n + i} className="px-2 py-3">
             <ChordDiagram voicing={v} size="fluid" />
-          </div>
+          </Surface>
         ) : (
-          <div key={n + i} className="surface flex flex-col items-center justify-center px-2 py-6 text-center">
+          <Surface key={n + i} className="flex flex-col items-center justify-center px-2 py-6 text-center">
             <p className="text-base font-semibold">{chordLabel(n, custom)}</p>
             <p className="mt-1 text-[10px] text-muted-foreground">Sem diagrama na biblioteca</p>
-          </div>
+          </Surface>
         );
       })}
     </div>
@@ -135,7 +136,7 @@ function SongPage() {
                 <div key={s.id}>
                   <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-primary">{s.name}</h3>
                   {s.chords.length > 0 && <Chords names={s.chords} />}
-                  {s.text && <pre className="surface mt-2 whitespace-pre-wrap px-4 py-3 font-mono text-xs leading-relaxed">{s.text}</pre>}
+                  {s.text && <Surface className="mt-2 px-4 py-3"><pre className="whitespace-pre-wrap font-mono text-xs leading-relaxed">{s.text}</pre></Surface>}
                 </div>
               ))}
             </div>
@@ -146,14 +147,14 @@ function SongPage() {
       {song.lyrics && (
         <section className="mb-8">
           <SectionTitle>Letra</SectionTitle>
-          <pre className="surface whitespace-pre-wrap px-4 py-3 font-sans text-sm leading-relaxed">{song.lyrics}</pre>
+          <Surface className="px-4 py-3"><pre className="whitespace-pre-wrap font-sans text-sm leading-relaxed">{song.lyrics}</pre></Surface>
         </section>
       )}
 
       {song.notes && (
         <section className="mb-8">
           <SectionTitle>Observações</SectionTitle>
-          <p className="surface whitespace-pre-wrap px-4 py-3 text-sm">{song.notes}</p>
+          <Surface className="whitespace-pre-wrap px-4 py-3 text-sm">{song.notes}</Surface>
         </section>
       )}
 

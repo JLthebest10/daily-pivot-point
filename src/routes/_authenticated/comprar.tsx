@@ -9,6 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { EmptyState, ErrorNote, Field, FormModal, LoadingList, PageHeader } from "@/components/ui-kit";
 import { cn } from "@/lib/utils";
 
+import { Surface } from "@/components/Surface";
 export const Route = createFileRoute("/_authenticated/comprar")({
   head: () => ({
     meta: [
@@ -144,11 +145,8 @@ function ShoppingPage() {
                   if (el) rowRefs.current.set(item.id, el);
                   else rowRefs.current.delete(item.id);
                 }}
-                className={cn(
-                  "surface flex items-center gap-2 px-3 py-3 transition-shadow",
-                  dragId === item.id && "ring-2 ring-primary/50",
-                )}
-              >
+                className={cn("rounded-xl transition-shadow", dragId === item.id && "ring-2 ring-primary/50")}
+              ><Surface className="flex items-center gap-2 px-3 py-3">
                 <button
                   type="button"
                   aria-label={`Reordenar ${item.name}`}
@@ -178,7 +176,7 @@ function ShoppingPage() {
                 >
                   <Trash2 className="size-4 text-muted-foreground" />
                 </Button>
-              </li>
+              </Surface></li>
             ))}
           </ul>
 
@@ -189,7 +187,7 @@ function ShoppingPage() {
               </h2>
               <ul className="space-y-2">
                 {bought.map((item) => (
-                  <li key={item.id} className="surface flex items-center gap-3 px-4 py-3">
+                  <li key={item.id} ><Surface className="flex items-center gap-3 px-4 py-3">
                     <input
                       type="checkbox"
                       checked
@@ -208,7 +206,7 @@ function ShoppingPage() {
                     >
                       <Trash2 className="size-4 text-muted-foreground" />
                     </Button>
-                  </li>
+                  </Surface></li>
                 ))}
               </ul>
             </div>

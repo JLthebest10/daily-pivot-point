@@ -23,6 +23,7 @@ import { IMPORTANCE, importanceOf } from "@/lib/importance";
 import { holidaysOn } from "@/lib/holidays";
 import { AlarmButton } from "@/components/AlarmButton";
 
+import { Surface } from "@/components/Surface";
 export const Route = createFileRoute("/_authenticated/calendario")({
   validateSearch: z.object({
     date: z.string().optional(),
@@ -203,7 +204,7 @@ function CalendarPage() {
           }}
         />
       ) : view === "month" ? (
-        <div className="surface p-3">
+        <Surface glass="liquid" className="p-3">
           <div className="grid grid-cols-7 text-center text-[11px] text-muted-foreground">
             {WEEKDAYS.map((d) => (
               <span key={d} className="py-1">
@@ -254,7 +255,7 @@ function CalendarPage() {
               );
             })}
           </div>
-        </div>
+        </Surface>
       ) : view === "week" ? (
         <div className="space-y-3">
           {weekDays.map((d) => (
@@ -302,7 +303,7 @@ function DayBlock({
   onEditTask: (task: Task) => void;
 }) {
   return (
-    <div className="surface p-4">
+    <Surface glass="liquid" className="p-4">
       <h2 className="text-sm font-medium capitalize">{longDate(date)}</h2>
       {holidaysOn(toISODate(date)).length > 0 && (
         <div className="mt-1.5 flex flex-wrap gap-1.5">
@@ -398,7 +399,7 @@ function DayBlock({
           ))}
         </ul>
       )}
-    </div>
+    </Surface>
   );
 }
 

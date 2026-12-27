@@ -7,6 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useSave } from "@/lib/db";
 import { money, toISODate } from "@/lib/format";
 
+import { Surface } from "@/components/Surface";
 const CATEGORIES = [
   "Alimentação",
   "Compras",
@@ -42,7 +43,7 @@ export function QuickMoney({ balance }: { balance: number }) {
   };
 
   return (
-    <div className="surface space-y-3 px-4 py-4">
+    <Surface className="space-y-3 px-4 py-4">
       <div className="flex gap-2">
         <Input
           inputMode="decimal"
@@ -95,6 +96,6 @@ export function QuickMoney({ balance }: { balance: number }) {
           Ver finanças
         </Link>
       </div>
-    </div>
+    </Surface>
   );
 }

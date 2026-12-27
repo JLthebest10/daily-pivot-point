@@ -40,6 +40,7 @@ import {
 } from "@/components/ui-kit";
 import { cn } from "@/lib/utils";
 
+import { Surface } from "@/components/Surface";
 export const Route = createFileRoute("/_authenticated/alunos/$id")({
   head: () => ({
     meta: [
@@ -150,7 +151,7 @@ function StudentPage() {
         />
       </div>
 
-      <div className="surface mb-6 flex items-center justify-between px-4 py-3.5">
+      <Surface className="mb-6 flex items-center justify-between px-4 py-3.5">
         <div>
           <p className="text-sm font-medium">Aluno ativo</p>
           <p className="text-xs text-muted-foreground">Desde {shortDate(student.start_date)}</p>
@@ -159,7 +160,7 @@ function StudentPage() {
           checked={student.active}
           onCheckedChange={(v) => saveStudent.mutate({ id: student.id, active: v })}
         />
-      </div>
+      </Surface>
 
       <div className="mb-6 flex justify-end">
         <Button
@@ -173,7 +174,7 @@ function StudentPage() {
       </div>
 
       {student.notes && (
-        <p className="surface mb-6 px-4 py-3.5 text-sm text-muted-foreground">{student.notes}</p>
+        <Surface className="mb-6 px-4 py-3.5 text-sm text-muted-foreground">{student.notes}</Surface>
       )}
 
       <SectionTitle
@@ -201,13 +202,13 @@ function StudentPage() {
       </SectionTitle>
 
       {aList.length === 0 ? (
-        <p className="surface mb-6 px-4 py-4 text-sm text-muted-foreground">
+        <Surface className="mb-6 px-4 py-4 text-sm text-muted-foreground">
           Nenhuma avaliação registrada.
-        </p>
+        </Surface>
       ) : (
         <ul className="mb-6 space-y-2">
           {aList.map((a) => (
-            <li key={a.id} className="surface flex items-center gap-3 px-4 py-3.5">
+            <li key={a.id} ><Surface className="flex items-center gap-3 px-4 py-3.5">
               <div className="min-w-0 flex-1">
                 <p className="num text-sm font-medium">{shortDate(a.date)}</p>
                 <p className="num text-xs text-muted-foreground">
@@ -229,7 +230,7 @@ function StudentPage() {
               >
                 <Trash2 className="size-4 text-muted-foreground" />
               </Button>
-            </li>
+            </Surface></li>
           ))}
         </ul>
       )}
@@ -258,13 +259,13 @@ function StudentPage() {
       </SectionTitle>
 
       {pList.length === 0 ? (
-        <p className="surface px-4 py-4 text-sm text-muted-foreground">
+        <Surface className="px-4 py-4 text-sm text-muted-foreground">
           Nenhum pagamento registrado.
-        </p>
+        </Surface>
       ) : (
         <ul className="space-y-2">
           {pList.map((p) => (
-            <li key={p.id} className="surface flex items-center gap-3 px-4 py-3.5">
+            <li key={p.id} ><Surface className="flex items-center gap-3 px-4 py-3.5">
               <div className="min-w-0 flex-1">
                 <p className="num text-sm font-medium">{brl(Number(p.amount))}</p>
                 <p className="num text-xs text-muted-foreground">
@@ -281,7 +282,7 @@ function StudentPage() {
               >
                 <Trash2 className="size-4 text-muted-foreground" />
               </Button>
-            </li>
+            </Surface></li>
           ))}
         </ul>
       )}

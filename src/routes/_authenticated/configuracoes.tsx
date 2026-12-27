@@ -15,6 +15,7 @@ import { ThemeColorPicker } from "@/components/ThemeColorPicker";
 import { SiriSettings } from "@/components/SiriSettings";
 import { GlassOpacitySettings } from "@/components/GlassOpacitySettings";
 
+import { Surface } from "@/components/Surface";
 export const Route = createFileRoute("/_authenticated/configuracoes")({
   head: () => ({
     meta: [
@@ -72,7 +73,7 @@ function SettingsPage() {
       <PageHeader title="Configurações" subtitle="Sua conta, preferências e metas." />
 
       <form
-        className="surface space-y-4 px-4 py-5"
+        
         onSubmit={async (e) => {
           e.preventDefault();
           await update.mutateAsync({
@@ -82,7 +83,7 @@ function SettingsPage() {
           });
           toast.success("Preferências salvas");
         }}
-      >
+      >      <Surface className="space-y-4 px-4 py-5">
         <Field label="Seu nome">
           <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Seu nome" />
         </Field>
@@ -106,22 +107,23 @@ function SettingsPage() {
         <Button type="submit" disabled={update.isPending}>
           Salvar
         </Button>
+      </Surface>
       </form>
 
       <section className="mt-8">
         <SectionTitle>Registros</SectionTitle>
-        <Link to="/retroativo" className="surface block px-4 py-4">
+        <Link to="/retroativo" className="block rounded-xl"><Surface className="px-4 py-4">
           <p className="text-sm font-medium">Marcar retroativo</p>
           <p className="mt-1 text-xs text-muted-foreground">
             Terminou o dia depois da meia-noite? Marque hábitos e tarefas de dias anteriores e
             atualize o histórico de produtividade.
           </p>
-        </Link>
+        </Surface></Link>
       </section>
 
       <section className="mt-8">
         <SectionTitle>Abas do menu inferior</SectionTitle>
-        <div className="surface px-4 py-4">
+        <Surface className="px-4 py-4">
           <p className="text-xs text-muted-foreground">
             Escolha até 4 módulos para aparecerem como abas ({tabs.length}/4).
           </p>
@@ -138,7 +140,7 @@ function SettingsPage() {
                     else setTabs([...tabs, item.to]);
                   }}
                   className={cn(
-                    "surface flex items-center gap-2 px-3 py-2 text-sm",
+                    "surface-plain flex items-center gap-2 px-3 py-2 text-sm",
                     selected && "border-primary text-primary",
                   )}
                 >
@@ -158,12 +160,12 @@ function SettingsPage() {
           >
             Salvar abas
           </Button>
-        </div>
+        </Surface>
       </section>
 
       <section className="mt-8">
         <SectionTitle>Módulos</SectionTitle>
-        <div className="surface px-4 py-4">
+        <Surface className="px-4 py-4">
           <p className="text-xs text-muted-foreground">
             Desative os módulos que não fazem sentido pra você. Eles somem do menu, mas seus dados
             continuam salvos e voltam se você reativar.
@@ -201,7 +203,7 @@ function SettingsPage() {
           >
             Salvar módulos
           </Button>
-        </div>
+        </Surface>
       </section>
 
       <section className="mt-8">
@@ -233,7 +235,7 @@ function SettingsPage() {
 
       <section className="mt-8">
         <SectionTitle>Conta</SectionTitle>
-        <div className="surface px-4 py-4">
+        <Surface className="px-4 py-4">
           <p className="text-sm">{account ?? "..."}</p>
           <p className="mt-1 text-xs text-muted-foreground">
             Seus dados ficam salvos na nuvem e acompanham você em qualquer dispositivo.
@@ -241,7 +243,7 @@ function SettingsPage() {
           <Button variant="outline" className="mt-4" onClick={() => void signOut()}>
             Sair da conta
           </Button>
-        </div>
+        </Surface>
       </section>
     </>
   );

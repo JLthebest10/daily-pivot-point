@@ -11,6 +11,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 
+import { Surface } from "@/components/Surface";
 export function PageHeader({
   title,
   subtitle,
@@ -52,7 +53,7 @@ export function EmptyState({
   onAction?: () => void;
 }) {
   return (
-    <div className="surface flex flex-col items-center px-6 py-12 text-center">
+    <Surface className="flex flex-col items-center px-6 py-12 text-center">
       <p className="text-sm font-medium">{title}</p>
       {description && <p className="mt-1 max-w-xs text-sm text-muted-foreground">{description}</p>}
       {actionLabel && onAction && (
@@ -60,7 +61,7 @@ export function EmptyState({
           <Plus className="size-4" /> {actionLabel}
         </Button>
       )}
-    </div>
+    </Surface>
   );
 }
 
@@ -77,9 +78,9 @@ export function LoadingList({ rows = 3 }: { rows?: number }) {
 export function ErrorNote({ error }: { error: unknown }) {
   if (!error) return null;
   return (
-    <p className="surface border-destructive/30 px-4 py-3 text-sm text-destructive">
+    <Surface className="px-4 py-3 text-sm text-destructive">
       Não foi possível carregar. {(error as Error).message}
-    </p>
+    </Surface>
   );
 }
 
@@ -97,7 +98,7 @@ export function StatCard({
   className?: string;
 }) {
   return (
-    <div className={cn("surface px-4 py-3.5", className)}>
+    <Surface className={cn("px-4 py-3.5", className)}>
       <p className="text-xs text-muted-foreground">{label}</p>
       <p
         className={cn(
@@ -109,7 +110,7 @@ export function StatCard({
         {value}
       </p>
       {hint && <p className="mt-0.5 text-xs text-muted-foreground">{hint}</p>}
-    </div>
+    </Surface>
   );
 }
 

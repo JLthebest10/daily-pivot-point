@@ -17,6 +17,7 @@ import { MONTHS, addDays, fromISODate, toISODate } from "@/lib/format";
 import { EmptyState, LoadingList, StatCard } from "@/components/ui-kit";
 import { cn } from "@/lib/utils";
 
+import { Surface } from "@/components/Surface";
 export const Route = createFileRoute("/_authenticated/habitos/$id")({
   head: () => ({
     meta: [
@@ -132,7 +133,7 @@ function HabitDetail() {
         <StatCard label="Total histórico" value={String(s.total)} />
       </div>
 
-      <div className="surface mt-4 p-4">
+      <Surface glass="liquid" className="mt-4 p-4">
         <h2 className="text-sm font-medium">Calendário de consistência</h2>
         <div className="mt-3 flex gap-[3px] overflow-x-auto pb-1">
           {Array.from({ length: Math.ceil(cells.length / 7) }).map((_, w) => (
@@ -158,9 +159,9 @@ function HabitDetail() {
           {Math.round(thisMonth.rate)}% de consistência ({MONTHS[prevDate.getMonth()]}:{" "}
           {Math.round(prevMonth.rate)}%)
         </p>
-      </div>
+      </Surface>
 
-      <div className="surface mt-4 p-4">
+      <Surface glass="liquid" className="mt-4 p-4">
         <h2 className="text-sm font-medium">Consistência por mês</h2>
         <div className="mt-4 h-48">
           <ResponsiveContainer width="100%" height="100%">
@@ -173,9 +174,9 @@ function HabitDetail() {
             </BarChart>
           </ResponsiveContainer>
         </div>
-      </div>
+      </Surface>
 
-      <div className="surface mt-4 p-4">
+      <Surface glass="liquid" className="mt-4 p-4">
         <h2 className="text-sm font-medium">Últimos registros</h2>
         {hc.length === 0 ? (
           <p className="mt-3 text-sm text-muted-foreground">Nenhum registro ainda.</p>
@@ -192,7 +193,7 @@ function HabitDetail() {
               ))}
           </ul>
         )}
-      </div>
+      </Surface>
     </>
   );
 }

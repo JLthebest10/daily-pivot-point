@@ -27,6 +27,7 @@ import {
 } from "@/components/ui-kit";
 import { cn } from "@/lib/utils";
 
+import { Surface } from "@/components/Surface";
 export const Route = createFileRoute("/_authenticated/alunos/")({
   head: () => ({
     meta: [
@@ -123,7 +124,7 @@ function StudentsPage() {
       </div>
 
       {alerts.length > 0 && (
-        <div className="surface mb-6 space-y-2 px-4 py-3.5">
+        <Surface glass="liquid" className="mb-6 space-y-2 px-4 py-3.5">
           <p className="flex items-center gap-2 text-sm font-medium">
             <AlertTriangle className="size-4 text-primary" /> Precisa de atenção
           </p>
@@ -142,7 +143,7 @@ function StudentsPage() {
               </span>
             </Link>
           ))}
-        </div>
+        </Surface>
       )}
 
       {students.isLoading ? (
@@ -161,8 +162,8 @@ function StudentsPage() {
               <Link
                 to="/alunos/$id"
                 params={{ id: s.id }}
-                className="surface flex items-center gap-3 px-4 py-3.5"
-              >
+                className="block rounded-xl"
+              ><Surface className="flex items-center gap-3 px-4 py-3.5">
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-medium">{s.name}</p>
                   <p className="num mt-0.5 text-xs text-muted-foreground">
@@ -189,7 +190,7 @@ function StudentsPage() {
                   </div>
                 </div>
                 <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
-              </Link>
+              </Surface></Link>
             </li>
           ))}
           {list
@@ -199,11 +200,11 @@ function StudentsPage() {
                 <Link
                   to="/alunos/$id"
                   params={{ id: s.id }}
-                  className="surface flex items-center gap-3 px-4 py-3 opacity-60"
-                >
+                  className="block rounded-xl opacity-60"
+                ><Surface className="flex items-center gap-3 px-4 py-3">
                   <p className="flex-1 truncate text-sm">{s.name}</p>
                   <span className="text-xs text-muted-foreground">Inativo</span>
-                </Link>
+                </Surface></Link>
               </li>
             ))}
         </ul>

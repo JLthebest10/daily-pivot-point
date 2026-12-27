@@ -41,3 +41,8 @@
 - [x] Aumentar porcentagem e “do dia” com tipografia tecnológica na roda de Hoje.
 - [x] Corrigir desenho e resposta ao toque dos checks nos dois painéis.
 - [x] Conferir animação, marcação/desmarcação, reversão de falha e telas de 320/440/1280px no navegador sem alterar registros reais; 61 testes passaram.
+
+## GlassCard nos cards
+- [x] Trocar o fundo dos cards pelo GlassCard (liquid nos principais, hybrid nos demais), mantendo layout e funções.
+- [x] Conferir fundos claros/escuros/coloridos, opacidade, interações e telas de 440/1280px no navegador, sem gravar dados.
+- [ ] Painéis (diálogos, "Mais", painel rápido), barra inferior e barra fixa do treino seguem no vidro anterior; decidir com o usuário.

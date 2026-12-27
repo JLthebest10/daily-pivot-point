@@ -76,7 +76,7 @@ export function ChordBrowser({
               key={v.name + v.frets.join() + i}
               type="button"
               onClick={() => onSelect(v)}
-              className="surface flex justify-center px-1 py-2 transition-colors hover:bg-muted/50"
+              className="surface-plain flex justify-center px-1 py-2 transition-colors hover:bg-muted/50"
             >
               <ChordDiagram voicing={v} size={size} />
             </button>

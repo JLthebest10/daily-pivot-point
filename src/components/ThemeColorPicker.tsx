@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
+import { Surface } from "@/components/Surface";
 const PRIMARY_PRESETS = ["#4f7a5e", "#2563eb", "#0ea5a4", "#7c3aed", "#db2777", "#ea580c", "#ca8a04", "#334155"];
 const BG_PRESETS = ["#faf9f6", "#ffffff", "#f1f5f9", "#fdf2f8", "#eef2ff", "#1e293b", "#18181b", "#0b1220"];
 /** Approximate hexes of the factory colors, used only as the pickers' starting point. */
@@ -117,7 +118,7 @@ export function ThemeColorPicker() {
   const dirty = !invalid && (nextP !== savedP || nextB !== savedB);
 
   return (
-    <div className="surface space-y-5 px-4 py-4">
+    <Surface className="space-y-5 px-4 py-4">
       <ColorRow
         label="Cor principal"
         saved={savedP}
@@ -174,6 +175,6 @@ export function ThemeColorPicker() {
           <RotateCcw className="size-4" /> Voltar pra cor original do sistema
         </Button>
       </div>
-    </div>
+    </Surface>
   );
 }

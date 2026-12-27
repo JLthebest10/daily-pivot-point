@@ -13,6 +13,7 @@ import {
   type BankConnection,
 } from "@/lib/banking.functions";
 
+import { Surface } from "@/components/Surface";
 const WIDGET_SRC = "https://cdn.pluggy.ai/pluggy-connect/v2.9.2/pluggy-connect.js";
 
 type PluggyConnectCtor = new (options: {
@@ -185,7 +186,7 @@ export function BankConnections() {
       ) : (
         <ul className="space-y-2">
           {rows.map((c) => (
-            <li key={c.id} className="surface flex items-center gap-3 px-4 py-3">
+            <li key={c.id} ><Surface className="flex items-center gap-3 px-4 py-3">
               <span className="grid size-9 shrink-0 place-items-center rounded-full bg-secondary">
                 <Building2 className="size-4 text-muted-foreground" />
               </span>
@@ -219,7 +220,7 @@ export function BankConnections() {
               >
                 <Trash2 className="size-4 text-muted-foreground" />
               </Button>
-            </li>
+            </Surface></li>
           ))}
         </ul>
       )}

@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Bar, EmptyState, ErrorNote, Field, FormModal, LoadingList, PageHeader } from "@/components/ui-kit";
 
+import { Surface } from "@/components/Surface";
 export const Route = createFileRoute("/_authenticated/metas")({
   head: () => ({
     meta: [
@@ -96,7 +97,7 @@ function GoalsPage() {
           {(goals.data ?? []).map((g) => {
             const p = goalProgress(g);
             return (
-              <li key={g.id} className="surface px-4 py-4">
+              <li key={g.id} ><Surface glass="liquid" className="px-4 py-4">
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <p className="text-sm font-medium">{g.name}</p>
@@ -137,7 +138,7 @@ function GoalsPage() {
                     de {g.target_value} {g.unit ?? ""}
                   </span>
                 </div>
-              </li>
+              </Surface></li>
             );
           })}
         </ul>

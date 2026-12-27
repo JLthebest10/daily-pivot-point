@@ -23,6 +23,7 @@ import { EmptyState, ErrorNote, FormModal, LoadingList, PageHeader } from "@/com
 import { SongForm } from "@/components/violao/SongForm";
 import { cn } from "@/lib/utils";
 
+import { Surface } from "@/components/Surface";
 export const Route = createFileRoute("/_authenticated/violao/")({
   head: () => ({
     meta: [
@@ -111,7 +112,7 @@ function RepertoirePage() {
               {list.map((s) => {
                 const chords = songChords(s).map((c) => chordLabel(c, custom));
                 return (
-                  <li key={s.id} className="surface relative flex items-center gap-3 px-4 py-3 transition-colors hover:bg-muted/40">
+                  <li key={s.id} ><Surface className="relative flex items-center gap-3 px-4 py-3 transition-colors hover:bg-muted/40">
                     <Link to="/violao/$id" params={{ id: s.id }} className="min-w-0 flex-1 after:absolute after:inset-0">
                       <div className="flex items-center gap-1.5">
                         {s.favorite && <Star className="size-3.5 shrink-0 fill-primary text-primary" />}
@@ -143,7 +144,7 @@ function RepertoirePage() {
                         <Play className="size-5 fill-current" />
                       </a>
                     )}
-                  </li>
+                  </Surface></li>
                 );
               })}
             </ul>

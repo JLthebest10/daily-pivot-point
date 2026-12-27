@@ -10,6 +10,7 @@ import { ChordBrowser, useCustomChords } from "@/components/violao/ChordPicker";
 import { ChordDiagram } from "@/components/violao/ChordDiagram";
 import { ChordEditor } from "@/components/violao/ChordEditor";
 
+import { Surface } from "@/components/Surface";
 export const Route = createFileRoute("/_authenticated/violao/acordes")({
   head: () => ({
     meta: [
@@ -52,7 +53,7 @@ function ChordDetail({
         {v.baseFret > 1 && ` · começa na ${v.baseFret}ª casa`}
         {v.barre && ` · pestana na ${v.barre.fret}ª casa`}
       </p>
-      {v.note && <p className="surface px-4 py-2 text-sm">{v.note}</p>}
+      {v.note && <Surface className="px-4 py-2 text-sm">{v.note}</Surface>}
       {all.length > 1 && (
         <div className="flex flex-wrap justify-center gap-1.5">
           {all.map((_, i) => (
@@ -66,7 +67,7 @@ function ChordDetail({
           ))}
         </div>
       )}
-      <ul className="surface divide-y divide-border text-sm">
+      <Surface><ul className="divide-y divide-border text-sm">
         {v.frets.map((f, i) => (
           <li key={i} className="flex justify-between px-4 py-2">
             <span className="text-muted-foreground">Corda {STRING[i]}</span>
@@ -75,7 +76,7 @@ function ChordDetail({
             </span>
           </li>
         ))}
-      </ul>
+      </ul></Surface>
       {chord.id && (
         <div className="grid grid-cols-2 gap-2">
           <Button variant="outline" onClick={onEdit}>

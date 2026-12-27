@@ -18,6 +18,7 @@ import {
   DayTrack,
 } from "@/components/ui-kit";
 
+import { Surface } from "@/components/Surface";
 export const Route = createFileRoute("/_authenticated/habitos/")({
   head: () => ({
     meta: [
@@ -56,8 +57,8 @@ function HabitsPage() {
     return (
       <li
         key={habit.id}
-        className={cn("surface flex items-center gap-3 px-4 py-3.5", muted && "opacity-60")}
-      >
+        
+      ><Surface className={cn("flex items-center gap-3 px-4 py-3.5", muted && "opacity-60")}>
         {!muted ? (
           <HabitCheck
             checked={!!done}
@@ -118,7 +119,7 @@ function HabitsPage() {
         >
           <Trash2 className="size-4 text-muted-foreground" />
         </Button>
-      </li>
+      </Surface></li>
     );
   }
 
@@ -141,7 +142,7 @@ function HabitsPage() {
 
       <ErrorNote error={habits.error} />
       {todayList.length > 0 && (
-        <section className="surface mb-6 px-4 py-4">
+        <Surface glass="liquid" className="mb-6 px-4 py-4">
           <div className="mb-2 flex items-baseline justify-between">
             <p className="text-sm font-medium">Progresso de hoje</p>
             <span className="num text-sm text-muted-foreground">
@@ -152,7 +153,7 @@ function HabitsPage() {
           <p className="mt-2 text-xs text-muted-foreground">
             Os hábitos reiniciam automaticamente todo dia.
           </p>
-        </section>
+        </Surface>
       )}
       {habits.isLoading ? (
         <LoadingList />

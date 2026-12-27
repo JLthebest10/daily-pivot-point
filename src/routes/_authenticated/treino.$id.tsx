@@ -54,6 +54,7 @@ import { AddExerciseModal } from "@/components/treino/AddExerciseModal";
 import { Bar, Field, FormModal, LoadingList, PageHeader, SectionTitle } from "@/components/ui-kit";
 import { cn } from "@/lib/utils";
 
+import { Surface } from "@/components/Surface";
 export const Route = createFileRoute("/_authenticated/treino/$id")({
   head: () => ({
     meta: [
@@ -513,8 +514,9 @@ function WorkoutDetail() {
         }
       />
 
+      {/* Stays pinned while the page scrolls under it: real glass would re-picture the page on every frame. */}
       {active && (
-        <section className="surface sticky top-2 z-20 mb-5 px-4 py-3 shadow-sm">
+        <div className="surface sticky top-2 z-20 mb-5 px-4 py-3 shadow-sm">
           <div className="flex items-center gap-3">
             <div className="min-w-0 flex-1">
               <p className="text-[11px] uppercase tracking-wide text-muted-foreground">
@@ -542,7 +544,7 @@ function WorkoutDetail() {
               {doneSets}/{totalSets} séries
             </span>
           </div>
-        </section>
+        </div>
       )}
 
       <SectionTitle
@@ -571,12 +573,8 @@ function WorkoutDetail() {
             return (
               <li
                 key={ex.id}
-                className={cn(
-                  "surface overflow-hidden p-3 transition-shadow sm:p-4",
-                  isCurrent && "ring-2 ring-primary/60",
-                  allDone && "opacity-80",
-                )}
-              >
+                className={cn("rounded-xl transition-shadow", isCurrent && "ring-2 ring-primary/60", allDone && "opacity-80")}
+              ><Surface glass="liquid" className="overflow-hidden p-3 sm:p-4">
                 <div className="flex items-stretch gap-3">
                   <div className="flex min-w-0 flex-1 flex-col">
                     <p className="flex items-start gap-1.5 text-base font-semibold leading-snug">
@@ -745,7 +743,7 @@ function WorkoutDetail() {
                     <ExerciseHistory history={history} />
                   </div>
                 )}
-              </li>
+              </Surface></li>
             );
           })}
         </ul>
@@ -770,13 +768,13 @@ function WorkoutDetail() {
               const ss = allSets.filter((x) => x.session_id === s.id && x.done);
               const vol = ss.reduce((a, x) => a + Number(x.weight) * x.reps, 0);
               return (
-                <li key={s.id} className="surface flex items-center justify-between px-4 py-3 text-sm">
+                <li key={s.id} ><Surface className="flex items-center justify-between px-4 py-3 text-sm">
                   <span className="num">{shortDate(s.date)}</span>
                   <span className="num text-xs text-muted-foreground">
                     {ss.length} séries · {formatDecimal(Math.round(vol))} kg vol.
                     {s.duration_min ? ` · ${s.duration_min} min` : ""}
                   </span>
-                </li>
+                </Surface></li>
               );
             })}
           </ul>

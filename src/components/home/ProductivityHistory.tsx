@@ -8,6 +8,7 @@ import { PageHeader, StatCard } from "@/components/ui-kit";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
+import { Surface } from "@/components/Surface";
 type Task = { id: string; title: string; due_date: string | null; done: boolean };
 
 function Ring({ value, day, muted }: { value: number; day: number; muted: boolean }) {
@@ -140,7 +141,7 @@ export function ProductivityHistory() {
         <StatCard label="Dias em 100%" value={String(perfect)} />
       </div>
 
-      <section className="surface mt-6 px-4 py-4">
+      <Surface glass="liquid" className="mt-6 px-4 py-4">
         <p className="mb-3 text-sm font-medium">
           {MONTHS[cursor.getMonth()]} de {cursor.getFullYear()}
         </p>
@@ -174,10 +175,10 @@ export function ProductivityHistory() {
             );
           })}
         </div>
-      </section>
+      </Surface>
 
       {selected && (
-        <section className="surface mt-4 px-4 py-4">
+        <Surface glass="liquid" className="mt-4 px-4 py-4">
           <p className="text-sm font-medium">
             {new Date(selected + "T00:00:00").toLocaleDateString("pt-BR", {
               weekday: "long",
@@ -193,7 +194,7 @@ export function ProductivityHistory() {
               {detail.tasks} tarefas
             </p>
           )}
-        </section>
+        </Surface>
       )}
     </>
   );

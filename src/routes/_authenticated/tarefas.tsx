@@ -11,6 +11,7 @@ import { EmptyState, ErrorNote, LoadingList, PageHeader } from "@/components/ui-
 import { cn } from "@/lib/utils";
 import { AlarmButton } from "@/components/AlarmButton";
 
+import { Surface } from "@/components/Surface";
 export const Route = createFileRoute("/_authenticated/tarefas")({
   head: () => ({
     meta: [
@@ -104,7 +105,7 @@ function TaskRow({
   onRemove: ReturnType<typeof useRemove>;
 }) {
   return (
-    <li className="surface flex items-center gap-1 px-3 py-3 sm:gap-3 sm:px-4">
+    <li ><Surface className="flex items-center gap-1 px-3 py-3 sm:gap-3 sm:px-4">
       <button
         type="button"
         aria-pressed={task.done}
@@ -152,6 +153,6 @@ function TaskRow({
       >
         <Trash2 className="size-4 text-muted-foreground" />
       </Button>
-    </li>
+    </Surface></li>
   );
 }

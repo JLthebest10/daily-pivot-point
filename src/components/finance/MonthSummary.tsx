@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { StatCard } from "@/components/ui-kit";
 
+import { Surface } from "@/components/Surface";
 export type SummaryTx = { id: string; type: string; description: string; amount: number; category: string; date: string };
 
 const PIE = ["var(--color-chart-1)", "var(--color-chart-2)", "var(--color-chart-3)", "var(--color-chart-4)", "var(--color-chart-5)"];
@@ -62,7 +63,7 @@ export function MonthSummary({ rows }: { rows: SummaryTx[] }) {
 
   return (
     <div className="space-y-4">
-      <div className="surface flex items-center gap-2 px-2 py-2">
+      <Surface className="flex items-center gap-2 px-2 py-2">
         <Button variant="ghost" size="icon" aria-label="Mês anterior" onClick={() => shift(-1)}>
           <ChevronLeft className="size-4" />
         </Button>
@@ -86,7 +87,7 @@ export function MonthSummary({ rows }: { rows: SummaryTx[] }) {
         <Button variant="ghost" size="icon" aria-label="Próximo mês" disabled={isCurrent} onClick={() => shift(1)}>
           <ChevronRight className="size-4" />
         </Button>
-      </div>
+      </Surface>
 
       <div className="grid grid-cols-2 gap-2">
         <StatCard label="Receitas" value={money(income)} tone="positive" />
@@ -94,7 +95,7 @@ export function MonthSummary({ rows }: { rows: SummaryTx[] }) {
         <StatCard className="col-span-2" label="Saldo do mês" value={money(balance)} tone={balance >= 0 ? "positive" : "negative"} />
       </div>
 
-      <div className="surface p-4">
+      <Surface glass="liquid" className="p-4">
         <h2 className="text-sm font-medium">Gastos por categoria</h2>
         {byCategory.length === 0 ? (
           <p className="mt-2 text-sm text-muted-foreground">Sem despesas em {MONTHS[ym.m]?.toLowerCase()}.</p>
@@ -146,10 +147,10 @@ export function MonthSummary({ rows }: { rows: SummaryTx[] }) {
             </ul>
           </>
         )}
-      </div>
+      </Surface>
 
       {selected && (
-        <div className="surface animate-in fade-in-0 slide-in-from-top-1 p-4 duration-200">
+        <Surface className="animate-in fade-in-0 slide-in-from-top-1 p-4 duration-200">
           <div className="flex items-start justify-between gap-2">
             <div>
               <h3 className="text-sm font-semibold">{selected}</h3>
@@ -178,10 +179,10 @@ export function MonthSummary({ rows }: { rows: SummaryTx[] }) {
               ))}
             </ul>
           )}
-        </div>
+        </Surface>
       )}
 
-      <div className="surface p-4">
+      <Surface glass="liquid" className="p-4">
         <h2 className="text-sm font-medium">Receitas x despesas · 6 meses</h2>
         <div className="mt-4 h-52">
           <ResponsiveContainer width="100%" height="100%">
@@ -195,7 +196,7 @@ export function MonthSummary({ rows }: { rows: SummaryTx[] }) {
             </LineChart>
           </ResponsiveContainer>
         </div>
-      </div>
+      </Surface>
     </div>
   );
 }

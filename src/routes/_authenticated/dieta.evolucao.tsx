@@ -9,6 +9,7 @@ import { toISODate, fromISODate } from "@/lib/format";
 import { Button } from "@/components/ui/button";
 import { EmptyState, LoadingList, PageHeader } from "@/components/ui-kit";
 
+import { Surface } from "@/components/Surface";
 export const Route = createFileRoute("/_authenticated/dieta/evolucao")({
   head: () => ({
     meta: [
@@ -129,7 +130,7 @@ function EvolutionPage() {
       ) : (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           {list.map((p) => (
-            <figure key={p.id} className="surface overflow-hidden p-0">
+            <Surface glass="liquid" key={p.id} className="overflow-hidden p-0">
               <div className="aspect-[3/4] w-full bg-muted">
                 {urls[p.id] ? (
                   <img
@@ -156,7 +157,7 @@ function EvolutionPage() {
                   <Trash2 className="size-4" />
                 </button>
               </figcaption>
-            </figure>
+            </Surface>
           ))}
         </div>
       )}

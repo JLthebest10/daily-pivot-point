@@ -4,6 +4,7 @@ import { money, toISODate, startOfMonth } from "@/lib/format";
 import { habitStats, type Completion, type Habit } from "@/lib/habits";
 import { PageHeader, SectionTitle, StatCard, Bar } from "@/components/ui-kit";
 
+import { Surface } from "@/components/Surface";
 export const Route = createFileRoute("/_authenticated/insights")({
   head: () => ({
     meta: [
@@ -76,7 +77,7 @@ function InsightsPage() {
             {perHabit
               .sort((a, b) => b.stats.rate - a.stats.rate)
               .map(({ habit, stats }) => (
-                <li key={habit.id} className="surface px-4 py-3.5">
+                <li key={habit.id} ><Surface glass="liquid" className="px-4 py-3.5">
                   <div className="mb-2 flex items-center justify-between text-sm">
                     <span className="truncate font-medium">{habit.name}</span>
                     <span className="num text-muted-foreground">{Math.round(stats.rate)}%</span>
@@ -85,7 +86,7 @@ function InsightsPage() {
                   <p className="mt-1.5 text-xs text-muted-foreground">
                     {stats.completed} de {stats.scheduled} dias previstos
                   </p>
-                </li>
+                </Surface></li>
               ))}
           </ul>
         )}

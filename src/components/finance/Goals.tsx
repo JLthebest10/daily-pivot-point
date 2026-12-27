@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Field, FormModal } from "@/components/ui-kit";
 import { MoneyInput } from "./MoneyInput";
 
+import { Surface } from "@/components/Surface";
 /* ---------------- storage ---------------- */
 
 const MAX_BYTES = 10 * 1024 * 1024;
@@ -90,7 +91,7 @@ export function GoalCard({
   const p = goalProgress(item.saved, item.target);
   const days = item.date ? daysUntil(item.date) : null;
   return (
-    <li className={cn("surface animate-in fade-in-0 slide-in-from-bottom-1 p-3 duration-300", item.done && "opacity-60")}>
+    <li ><Surface className={cn("animate-in fade-in-0 slide-in-from-bottom-1 p-3 duration-300", item.done && "opacity-60")}>
       <div className="flex gap-3">
         <Cover path={item.photo_path} className="size-20 shrink-0" />
         <div className="min-w-0 flex-1">
@@ -141,7 +142,7 @@ export function GoalCard({
           </Button>
         </div>
       </div>
-    </li>
+    </Surface></li>
   );
 }
 

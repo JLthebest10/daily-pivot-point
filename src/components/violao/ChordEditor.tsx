@@ -11,6 +11,7 @@ import { selectCls } from "@/components/flashcards/TopicForm";
 import { ChordDiagram } from "./ChordDiagram";
 import { cn } from "@/lib/utils";
 
+import { Surface } from "@/components/Surface";
 const ROWS = 5;
 const STRING_NAMES = ["6ª", "5ª", "4ª", "3ª", "2ª", "1ª"];
 const FINGER_NAMES = ["", "Indicador", "Médio", "Anelar", "Mínimo"];
@@ -177,10 +178,10 @@ export function ChordEditor({ initial, onDone }: { initial?: CustomChordRow | un
         {pressedOut && <p className="mt-1 text-center text-xs text-destructive">Há dedos fora das casas visíveis. Ajuste a casa inicial.</p>}
       </div>
 
-      <div className="surface flex flex-col items-center py-3">
+      <Surface className="flex flex-col items-center py-3">
         <p className="mb-1 text-xs text-muted-foreground">Como vai ficar na biblioteca</p>
         <ChordDiagram voicing={preview} size="md" />
-      </div>
+      </Surface>
 
       <Field label="Nome do acorde">
         <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex.: F fácil, Am, G7" maxLength={30} required />

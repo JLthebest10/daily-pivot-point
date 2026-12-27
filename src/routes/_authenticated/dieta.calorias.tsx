@@ -40,6 +40,7 @@ import { Switch } from "@/components/ui/switch";
 import { Bar, EmptyState, Field, FormModal, PageHeader, SectionTitle, StatCard } from "@/components/ui-kit";
 import { cn } from "@/lib/utils";
 
+import { Surface } from "@/components/Surface";
 export const Route = createFileRoute("/_authenticated/dieta/calorias")({
   head: () => ({
     meta: [
@@ -152,10 +153,10 @@ function CaloriesPage() {
       </div>
 
       {!profiles.isLoading && !profile?.bmr && tab !== "perfil" && (
-        <div className="surface mb-5 flex items-center justify-between gap-3 px-4 py-3">
+        <Surface className="mb-5 flex items-center justify-between gap-3 px-4 py-3">
           <p className="text-sm">Preencha seu perfil para calcular o gasto diário.</p>
           <Button size="sm" onClick={() => setTab("perfil")}>Preencher</Button>
-        </div>
+        </Surface>
       )}
 
       {tab === "hoje" && <DayView paramsFor={paramsFor} profile={profile} />}
@@ -261,7 +262,7 @@ function DayView({ paramsFor, profile }: { paramsFor: ParamsFor; profile: Profil
         </Button>
       </div>
 
-      <section className="surface px-4 py-4">
+      <Surface glass="liquid" className="px-4 py-4">
         <p className="text-xs text-muted-foreground">{isToday ? "Saldo de hoje" : `Saldo de ${shortDate(date)}`}</p>
         <p className={cn("num mt-1 text-3xl font-semibold tracking-tight", d.balance >= 0 ? "text-primary" : "text-destructive")}>
           {d.balance >= 0 ? "Déficit" : "Superávit"} de {kcal(Math.abs(d.balance))}
@@ -276,7 +277,7 @@ function DayView({ paramsFor, profile }: { paramsFor: ParamsFor; profile: Profil
           <p className="mt-2 text-xs text-muted-foreground">Refeição livre hoje: {kcal(freeKcal)} (já incluída no consumo).</p>
         )}
         {weights.data?.[0] && <p className="mt-1 text-xs text-muted-foreground">Peso registrado: {weights.data[0].weight_kg} kg</p>}
-      </section>
+      </Surface>
 
       <section>
         <SectionTitle
@@ -306,7 +307,7 @@ function DayView({ paramsFor, profile }: { paramsFor: ParamsFor; profile: Profil
         ) : (
           <ul className="space-y-2">
             {meals.map((m) => (
-              <li key={m.id} className="surface flex items-center gap-2 px-4 py-3">
+              <li key={m.id} ><Surface className="flex items-center gap-2 px-4 py-3">
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-medium">
                     {m.name || m.category}
@@ -331,7 +332,7 @@ function DayView({ paramsFor, profile }: { paramsFor: ParamsFor; profile: Profil
                 <Button variant="ghost" size="icon" aria-label="Excluir" onClick={() => remove.mutate(m.id)}>
                   <Trash2 className="size-4 text-muted-foreground" />
                 </Button>
-              </li>
+              </Surface></li>
             ))}
           </ul>
         )}
@@ -353,7 +354,7 @@ function DayView({ paramsFor, profile }: { paramsFor: ParamsFor; profile: Profil
         ) : (
           <ul className="space-y-2">
             {exercises.map((x) => (
-              <li key={x.id} className="surface flex items-center gap-2 px-4 py-3">
+              <li key={x.id} ><Surface className="flex items-center gap-2 px-4 py-3">
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-medium">{x.name || x.category}</p>
                   <p className="truncate text-xs text-muted-foreground">
@@ -371,7 +372,7 @@ function DayView({ paramsFor, profile }: { paramsFor: ParamsFor; profile: Profil
                 <Button variant="ghost" size="icon" aria-label="Excluir" onClick={() => remove.mutate(x.id)}>
                   <Trash2 className="size-4 text-muted-foreground" />
                 </Button>
-              </li>
+              </Surface></li>
             ))}
           </ul>
         )}
@@ -607,7 +608,7 @@ function WeekView({ paramsFor }: { paramsFor: ParamsFor }) {
         <StatCard label="Refeições livres" value={kcal(freeKcal)} hint="já incluídas no consumo" />
       </div>
 
-      <section className="surface px-2 py-4">
+      <Surface glass="liquid" className="px-2 py-4">
         <p className="mb-2 px-2 text-sm font-medium">Saldo por dia <span className="text-xs text-muted-foreground">(acima = déficit)</span></p>
         <div className="h-56">
           <ResponsiveContainer width="100%" height="100%">
@@ -623,11 +624,11 @@ function WeekView({ paramsFor }: { paramsFor: ParamsFor }) {
             </BarChart>
           </ResponsiveContainer>
         </div>
-      </section>
+      </Surface>
 
       <ul className="space-y-2">
         {[...days].reverse().map(({ date, d }) => (
-          <li key={date} className="surface grid grid-cols-4 gap-2 px-4 py-3 text-xs">
+          <li key={date} ><Surface className="grid grid-cols-4 gap-2 px-4 py-3 text-xs">
             <div>
               <p className="font-medium text-foreground">{WEEKDAYS[fromISODate(date).getDay()]}</p>
               <p className="text-muted-foreground">{shortDate(date)}</p>
@@ -640,7 +641,7 @@ function WeekView({ paramsFor }: { paramsFor: ParamsFor }) {
                 {d.consumed === 0 ? "—" : `${d.balance >= 0 ? "−" : "+"}${Math.abs(Math.round(d.balance))}`}
               </p>
             </div>
-          </li>
+          </Surface></li>
         ))}
       </ul>
     </div>
@@ -682,7 +683,7 @@ function WeightView({ profile }: { profile: Profile | null }) {
       </div>
 
       {goalW > 0 && (
-        <section className="surface space-y-3 px-4 py-4">
+        <Surface className="space-y-3 px-4 py-4">
           <div>
             <div className="mb-1 flex justify-between text-sm"><span>Peso</span><span className="num">{startW} → {goalW} kg</span></div>
             <Bar value={wProgress} />
@@ -695,7 +696,7 @@ function WeightView({ profile }: { profile: Profile | null }) {
               <p className="mt-1 text-xs text-muted-foreground">Atual: {lastBf ?? "—"}%</p>
             </div>
           )}
-        </section>
+        </Surface>
       )}
 
       <section>
@@ -706,7 +707,7 @@ function WeightView({ profile }: { profile: Profile | null }) {
           <EmptyState title="Nenhum peso registrado." description="Registre seu peso para ver a evolução e a média móvel de 7 registros." />
         ) : (
           <>
-            <div className="surface h-56 px-2 py-3">
+            <Surface className="h-56 px-2 py-3">
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={chart}>
                   <CartesianGrid vertical={false} stroke="var(--border)" />
@@ -717,7 +718,7 @@ function WeightView({ profile }: { profile: Profile | null }) {
                   <Line dataKey="media" name="Média 7" stroke="var(--primary)" strokeWidth={2} dot={false} />
                 </LineChart>
               </ResponsiveContainer>
-            </div>
+            </Surface>
             <ul className="mt-3 space-y-1.5">
               {[...list].reverse().map((w) => (
                 <li key={w.id} className="flex items-center gap-2 text-sm">
@@ -811,7 +812,7 @@ function ProfileView({ profile }: { profile: Profile | null }) {
         qc.invalidateQueries({ queryKey: ["calorie_days"] });
       }
     }}>
-      <section className="surface space-y-4 px-4 py-4">
+      <Surface className="space-y-4 px-4 py-4">
         <Field label="Nome"><Input value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></Field>
         <Field label="Sexo">
           <div className="flex gap-1.5">
@@ -827,9 +828,9 @@ function ProfileView({ profile }: { profile: Profile | null }) {
           <Field label="Altura (cm)"><Input inputMode="decimal" value={f.height_cm} onChange={(e) => setF({ ...f, height_cm: e.target.value })} /></Field>
           <Field label="% gordura (opcional)"><Input inputMode="decimal" value={f.body_fat} onChange={(e) => setF({ ...f, body_fat: e.target.value })} /></Field>
         </div>
-      </section>
+      </Surface>
 
-      <section className="surface space-y-4 px-4 py-4">
+      <Surface className="space-y-4 px-4 py-4">
         <label className="flex items-center justify-between text-sm">
           Informar BMR manualmente <Switch checked={f.bmr_manual} onCheckedChange={(v) => setF({ ...f, bmr_manual: v, bmr: v ? f.bmr || String(autoBmr || "") : f.bmr })} />
         </label>
@@ -856,9 +857,9 @@ function ProfileView({ profile }: { profile: Profile | null }) {
           <div className="flex justify-between"><span className="text-muted-foreground">BMR (basal, não é o gasto total)</span><span className="num">{kcal(bmr)}</span></div>
           <div className="flex justify-between font-semibold"><span>Gasto diário estimado (TDEE)</span><span className="num">{kcal(tdee)}</span></div>
         </div>
-      </section>
+      </Surface>
 
-      <section className="surface space-y-4 px-4 py-4">
+      <Surface className="space-y-4 px-4 py-4">
         <p className="text-sm font-medium">Metas</p>
         <div className="grid grid-cols-2 gap-3">
           <Field label="Peso objetivo (kg)"><Input inputMode="decimal" value={f.goal_weight} onChange={(e) => setF({ ...f, goal_weight: e.target.value })} /></Field>
@@ -867,7 +868,7 @@ function ProfileView({ profile }: { profile: Profile | null }) {
           <Field label="Déficit diário desejado"><Input inputMode="decimal" value={f.desired_deficit} onChange={(e) => setF({ ...f, desired_deficit: e.target.value })} /></Field>
         </div>
         <p className="text-xs text-muted-foreground">Alterar o perfil só muda os cálculos a partir de hoje; dias anteriores mantêm os valores usados na época.</p>
-      </section>
+      </Surface>
 
       <Button type="submit" className="w-full" disabled={save.isPending}>Salvar perfil</Button>
     </form>

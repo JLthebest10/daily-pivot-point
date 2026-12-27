@@ -6,6 +6,7 @@ import { LocalVideo, removeOfflineVideo, useOnline } from "@/components/violao/O
 import { ChordDiagram } from "@/components/violao/ChordDiagram";
 import { Button } from "@/components/ui/button";
 
+import { Surface } from "@/components/Surface";
 /** Public on purpose: works with no internet and no sign-in, reading only this device's storage. */
 export const Route = createFileRoute("/offline")({
   head: () => ({
@@ -39,9 +40,9 @@ function Song({ rec, onBack }: { rec: OfflineRecord; onBack: () => void }) {
       {list.map((r, i) => {
         const v = s.voicings[r];
         return (
-          <div key={i} className="surface px-2 py-3">
+          <Surface key={i} className="px-2 py-3">
             {v ? <ChordDiagram voicing={v} size="fluid" /> : <p className="py-6 text-center font-semibold">{r}</p>}
-          </div>
+          </Surface>
         );
       })}
     </div>
@@ -65,11 +66,11 @@ function Song({ rec, onBack }: { rec: OfflineRecord; onBack: () => void }) {
           <section key={sec.id} className="mb-6">
             <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-primary">{sec.name}</h3>
             {sec.chords.length > 0 && <Diagrams list={sec.chords} />}
-            {sec.text && <pre className="surface mt-2 whitespace-pre-wrap px-4 py-3 font-mono text-xs">{sec.text}</pre>}
+            {sec.text && <Surface className="mt-2 px-4 py-3"><pre className="whitespace-pre-wrap font-mono text-xs">{sec.text}</pre></Surface>}
           </section>
         ))}
-      {s.lyrics && <pre className="surface mb-6 whitespace-pre-wrap px-4 py-3 font-sans text-sm leading-relaxed">{s.lyrics}</pre>}
-      {s.notes && <p className="surface whitespace-pre-wrap px-4 py-3 text-sm">{s.notes}</p>}
+      {s.lyrics && <Surface className="mb-6 px-4 py-3"><pre className="whitespace-pre-wrap font-sans text-sm leading-relaxed">{s.lyrics}</pre></Surface>}
+      {s.notes && <Surface className="whitespace-pre-wrap px-4 py-3 text-sm">{s.notes}</Surface>}
     </>
   );
 }
@@ -103,18 +104,18 @@ function OfflinePage() {
               {usage?.quota ? ` · ${formatBytes(Math.max(0, usage.quota - usage.usage))} livres` : ""}
             </p>
             {!online && (
-              <p className="surface mt-4 flex items-center gap-2 px-4 py-3 text-sm">
+              <Surface className="mt-4 flex items-center gap-2 px-4 py-3 text-sm">
                 <WifiOff className="size-4 shrink-0" /> Você está sem internet. Os vídeos abaixo funcionam mesmo assim.
-              </p>
+              </Surface>
             )}
             <ul className="mt-6 space-y-2">
               {recs === null ? null : recs.length === 0 ? (
-                <li className="surface px-4 py-10 text-center text-sm text-muted-foreground">
+                <li ><Surface className="px-4 py-10 text-center text-sm text-muted-foreground">
                   Nenhum vídeo salvo neste aparelho. Abra uma música no Violão e toque em “Importar arquivo”.
-                </li>
+                </Surface></li>
               ) : (
                 recs.map((r) => (
-                  <li key={r.songId} className="surface flex items-center gap-3 px-4 py-3">
+                  <li key={r.songId} ><Surface className="flex items-center gap-3 px-4 py-3">
                     <button className="min-w-0 flex-1 text-left" disabled={r.status !== "done"} onClick={() => setOpen(r.songId)}>
                       <p className="truncate text-sm font-semibold">{r.snapshot.title}</p>
                       <p className="flex items-center gap-1 truncate text-xs text-muted-foreground">
@@ -133,7 +134,7 @@ function OfflinePage() {
                     <Button variant="ghost" size="icon" aria-label={`Remover vídeo de ${r.snapshot.title}`} onClick={() => void removeOfflineVideo({ id: r.songId })}>
                       <Trash2 className="size-4" />
                     </Button>
-                  </li>
+                  </Surface></li>
                 ))
               )}
             </ul>

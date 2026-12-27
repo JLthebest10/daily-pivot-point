@@ -2,6 +2,7 @@ import { useEffect, useRef, type PointerEvent, type ReactNode } from "react";
 import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
+import { Surface } from "@/components/Surface";
 const HOLD_TIME_MS = 550;
 const MOVE_TOLERANCE_PX = 12;
 
@@ -73,11 +74,10 @@ export function LongPressCard({
         }
       }}
       className={cn(
-        "surface relative flex select-none items-center gap-3 px-4 py-3 outline-none transition-[border-color,background-color,box-shadow,transform] [-webkit-touch-callout:none] focus-visible:ring-2 focus-visible:ring-ring",
-        active && "border-destructive/60 bg-destructive/5 ring-2 ring-destructive/20",
-        className,
+        "rounded-xl outline-none transition-[box-shadow,transform] focus-visible:ring-2 focus-visible:ring-ring",
+        active && "ring-2 ring-destructive/60",
       )}
-    >
+    ><Surface className={cn("relative flex select-none items-center gap-3 px-4 py-3 [-webkit-touch-callout:none]", className)}>
       {active && (
         <button
           type="button"
@@ -92,6 +92,6 @@ export function LongPressCard({
         </button>
       )}
       {children}
-    </li>
+    </Surface></li>
   );
 }

@@ -5,6 +5,7 @@ import { addDays, startOfWeek, toISODate, WEEKDAYS, shortDate, relativeDays } fr
 import { importanceOf } from "@/lib/importance";
 import { holidaysOn } from "@/lib/holidays";
 
+import { Surface } from "@/components/Surface";
 type Item = {
   id: string;
   title: string;
@@ -44,7 +45,7 @@ export function MiniCalendar({ events, tasks }: { events: Item[]; tasks: Item[] 
   );
 
   return (
-    <div className="surface px-4 py-4">
+    <Surface glass="liquid" className="px-4 py-4">
       <div className="mb-2 grid grid-cols-7 gap-1 text-center text-[10px] text-muted-foreground">
         {WEEKDAYS.map((w) => (
           <span key={w}>{w}</span>
@@ -124,6 +125,6 @@ export function MiniCalendar({ events, tasks }: { events: Item[]; tasks: Item[] 
           </ul>
         )}
       </div>
-    </div>
+    </Surface>
   );
 }

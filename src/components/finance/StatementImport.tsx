@@ -17,6 +17,7 @@ import { importStatement } from "@/lib/banking.functions";
 import { parseStatement, type ParsedTx } from "@/lib/statement-import";
 import { cn } from "@/lib/utils";
 
+import { Surface } from "@/components/Surface";
 const EXPENSE_CATS = ["Moradia", "Alimentação", "Transporte", "Saúde", "Lazer", "Educação", "Outros"];
 const INCOME_CATS = ["Salário", "Freelance", "Investimentos", "Outros"];
 
@@ -85,12 +86,12 @@ export function StatementImport() {
       />
 
       {rows.length === 0 ? (
-        <div className="surface px-4 py-4 text-sm text-muted-foreground">
+        <Surface className="px-4 py-4 text-sm text-muted-foreground">
           Exporte o extrato no app do banco (OFX ou CSV) e envie aqui. Os lançamentos entram
           categorizados e sem duplicar o que já foi importado antes.
-        </div>
+        </Surface>
       ) : (
-        <div className="surface space-y-3 px-4 py-4">
+        <Surface className="space-y-3 px-4 py-4">
           <div className="flex items-center justify-between gap-3">
             <div className="min-w-0">
               <p className="truncate text-sm font-medium">{fileName}</p>
@@ -163,7 +164,7 @@ export function StatementImport() {
             {importer.isPending ? <Loader2 className="size-4 animate-spin" /> : null}
             Importar {rows.length} lançamentos
           </Button>
-        </div>
+        </Surface>
       )}
     </div>
   );

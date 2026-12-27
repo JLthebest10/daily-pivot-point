@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { SectionTitle } from "@/components/ui-kit";
 
+import { Surface } from "@/components/Surface";
 const PUBLISHED = "https://lifehubb.lovable.app";
 
 async function copy(text: string, label: string) {
@@ -56,7 +57,7 @@ export function SiriSettings() {
   return (
     <section className="mt-8">
       <SectionTitle>Siri e Atalhos</SectionTitle>
-      <div className="surface space-y-4 px-4 py-4">
+      <Surface className="space-y-4 px-4 py-4">
         <p className="text-sm text-muted-foreground">
           Crie eventos falando com a Siri, sem abrir o Life Hub. Gere uma chave e cole no Atalho do iPhone.
           A chave só cria eventos na sua conta.
@@ -138,7 +139,7 @@ export function SiriSettings() {
             normal, alta) e add_alarm (true/false).
           </p>
         </details>
-      </div>
+      </Surface>
     </section>
   );
 }

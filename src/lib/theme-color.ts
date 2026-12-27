@@ -151,7 +151,27 @@ export function glassOpacityVariables(value: number | null | undefined) {
   return { "--glass-opacity": String(alpha), "--glass-blur": `${4 + alpha * 20}px`, "--glass-sheen": `${alpha * 12}%` };
 }
 
+let glassLevel = DEFAULT_GLASS_OPACITY / 100;
+const glassListeners = new Set<() => void>();
+
+/** Current glass opacity as a 0–1 share, for components that draw their own glass. */
+export function glassOpacityLevel() {
+  return glassLevel;
+}
+
+export function subscribeGlassOpacity(listener: () => void) {
+  glassListeners.add(listener);
+  return () => {
+    glassListeners.delete(listener);
+  };
+}
+
 export function applyGlassOpacity(value: number | null | undefined) {
   if (typeof document === "undefined") return;
+  const level = normalizeGlassOpacity(value) / 100;
+  if (level !== glassLevel) {
+    glassLevel = level;
+    glassListeners.forEach((listener) => listener());
+  }
   Object.entries(glassOpacityVariables(value)).forEach(([key, v]) => document.documentElement.style.setProperty(key, v));
 }

@@ -15,6 +15,7 @@ import { addDays, shortDate, toISODate } from "@/lib/format";
 import { LoadingList, PageHeader, StatCard } from "@/components/ui-kit";
 import { cn } from "@/lib/utils";
 
+import { Surface } from "@/components/Surface";
 export const Route = createFileRoute("/_authenticated/dieta/consistencia")({
   head: () => ({
     meta: [
@@ -89,7 +90,7 @@ function ConsistencyPage() {
         <LoadingList rows={3} />
       ) : (
         <>
-          <div className="surface px-2 py-4">
+          <Surface glass="liquid" className="px-2 py-4">
             <div className="h-56">
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={data} margin={{ top: 6, right: 8, left: -20, bottom: 0 }}>
@@ -132,10 +133,10 @@ function ConsistencyPage() {
                 </AreaChart>
               </ResponsiveContainer>
             </div>
-          </div>
+          </Surface>
 
           <p className="mt-6 mb-2 text-sm font-medium">Mapa diário</p>
-          <div className="surface grid grid-cols-10 gap-1.5 px-4 py-4">
+          <Surface glass="liquid" className="grid grid-cols-10 gap-1.5 px-4 py-4">
             {data.map((d) => (
               <span
                 key={d.iso}
@@ -154,7 +155,7 @@ function ConsistencyPage() {
                 )}
               />
             ))}
-          </div>
+          </Surface>
         </>
       )}
     </>

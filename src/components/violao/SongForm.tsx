@@ -21,6 +21,7 @@ import { ChordPickerDialog, useCustomChords } from "./ChordPicker";
 import { ChordDiagram } from "./ChordDiagram";
 import { cn } from "@/lib/utils";
 
+import { Surface } from "@/components/Surface";
 type PickTarget = { kind: "full"; index: number } | { kind: "section"; id: string };
 
 /** Ordered chord sequence with move / remove / insert-between controls. */
@@ -56,7 +57,7 @@ function FullSequence({
       {chords.map((ref, i) => {
         const v = resolveChord(ref, custom);
         return (
-          <div key={i} className="surface flex flex-col items-center gap-1 p-1.5">
+          <Surface key={i} className="flex flex-col items-center gap-1 p-1.5">
             <span className="self-start text-[10px] text-muted-foreground">{i + 1}</span>
             {v ? <ChordDiagram voicing={v} size="sm" /> : <p className="py-6 text-sm font-semibold">{chordLabel(ref, custom)}</p>}
             <div className="flex w-full justify-between">
@@ -73,7 +74,7 @@ function FullSequence({
             <button type="button" onClick={() => onInsert(i + 1)} className="w-full rounded-md border border-dashed border-border py-1 text-[11px] text-muted-foreground">
               + inserir depois
             </button>
-          </div>
+          </Surface>
         );
       })}
       <button
@@ -211,7 +212,7 @@ export function SongForm({ initial, onDone }: { initial?: Song; onDone: (id?: st
           <p className="text-xs text-muted-foreground">Opcional. Adicione partes e escolha os acordes de cada uma.</p>
         )}
         {mode === "parts" && sections.map((s, i) => (
-          <div key={s.id} className="surface space-y-2 p-3">
+          <Surface key={s.id} className="space-y-2 p-3">
             <div className="flex items-center gap-1">
               <Input
                 value={s.name}
@@ -259,7 +260,7 @@ export function SongForm({ initial, onDone }: { initial?: Song; onDone: (id?: st
               placeholder="Cifra/letra desta parte (opcional)"
               className="font-mono text-xs"
             />
-          </div>
+          </Surface>
         ))}
         <datalist id="section-presets">
           {SECTION_PRESETS.map((p) => <option key={p} value={p} />)}

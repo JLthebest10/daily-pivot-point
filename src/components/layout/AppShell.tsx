@@ -290,7 +290,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   key={item.to}
                   to={item.to}
                   onClick={() => setMoreOpen(false)}
-                  className="surface flex flex-col items-center gap-2 px-2 py-4 text-xs"
+                  className="surface-plain flex flex-col items-center gap-2 px-2 py-4 text-xs"
                 >
                   <item.icon className="size-5 text-primary" />
                   {item.label}

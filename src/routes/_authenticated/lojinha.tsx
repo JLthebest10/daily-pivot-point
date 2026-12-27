@@ -17,6 +17,7 @@ import {
 } from "@/components/ui-kit";
 import { cn } from "@/lib/utils";
 
+import { Surface } from "@/components/Surface";
 export const Route = createFileRoute("/_authenticated/lojinha")({
   head: () => ({
     meta: [
@@ -95,7 +96,7 @@ function StorePage() {
       ) : (
         <ul className="space-y-2">
           {list.map((d) => (
-            <li key={d.id} className="surface flex items-center gap-3 px-4 py-3.5">
+            <li key={d.id} ><Surface className="flex items-center gap-3 px-4 py-3.5">
               <HabitCheck
                 checked={d.paid}
                 label={d.item}
@@ -137,7 +138,7 @@ function StorePage() {
               >
                 <Trash2 className="size-4 text-muted-foreground" />
               </Button>
-            </li>
+            </Surface></li>
           ))}
         </ul>
       )}

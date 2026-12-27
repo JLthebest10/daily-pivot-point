@@ -30,6 +30,7 @@ import { ExerciseThumb, deleteExerciseMedia } from "@/components/treino/Exercise
 import { ExerciseHistory } from "@/components/treino/ExerciseHistory";
 import { cn } from "@/lib/utils";
 
+import { Surface } from "@/components/Surface";
 export const Route = createFileRoute("/_authenticated/treino/exercicios")({
   head: () => ({
     meta: [
@@ -125,7 +126,7 @@ function LibraryPage() {
           {filtered.map((l) => {
             const used = usage.get(l.id) ?? 0;
             return (
-              <li key={l.id} className="surface px-4 py-3">
+              <li key={l.id} ><Surface className="px-4 py-3">
                 <div className="flex items-center gap-3">
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-semibold">{l.name}</p>
@@ -165,7 +166,7 @@ function LibraryPage() {
                     />
                   </div>
                 )}
-              </li>
+              </Surface></li>
             );
           })}
         </ul>

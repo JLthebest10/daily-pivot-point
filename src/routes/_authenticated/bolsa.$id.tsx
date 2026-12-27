@@ -24,6 +24,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { cn } from "@/lib/utils";
 
+import { Surface } from "@/components/Surface";
 export const Route = createFileRoute("/_authenticated/bolsa/$id")({
   head: () => ({
     meta: [
@@ -110,7 +111,7 @@ function BagListPage() {
         </Button>
       </div>
 
-      <div className="surface mb-5 space-y-2 px-4 py-4">
+      <Surface glass="liquid" className="mb-5 space-y-2 px-4 py-4">
         <div className="flex items-baseline justify-between">
           <p className="num text-sm font-medium">
             {p.done} de {p.total} itens na bolsa
@@ -121,7 +122,7 @@ function BagListPage() {
         </div>
         <Bar value={p.pct} />
         {list.note && <p className="pt-1 text-sm text-muted-foreground">{list.note}</p>}
-      </div>
+      </Surface>
 
       <div className="mb-3 flex items-center justify-between">
         <label className="flex items-center gap-2 text-xs text-muted-foreground">
@@ -136,7 +137,7 @@ function BagListPage() {
         {groups.map(([cat, group]) => (
           <div key={cat}>
             {cat && <p className="mb-1.5 text-xs font-medium text-muted-foreground">{cat}</p>}
-            <div className="surface divide-y divide-border overflow-hidden">
+            <Surface className="divide-y divide-border overflow-hidden">
               {group.length === 0 && <p className="px-4 py-6 text-center text-sm text-muted-foreground">Lista vazia. Adicione itens abaixo.</p>}
               {group.map((r) => (
                 <div key={r.id} className="flex items-center gap-3 px-3 py-2">
@@ -164,7 +165,7 @@ function BagListPage() {
                   </Button>
                 </div>
               ))}
-            </div>
+            </Surface>
           </div>
         ))}
       </div>

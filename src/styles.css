@@ -135,13 +135,16 @@
 
   html {
     -webkit-tap-highlight-color: transparent;
+    /* Glass canvases reach a few px past their cards; the page must not pan sideways for them. */
+    overflow-x: clip;
   }
 
   body {
     background-color: var(--color-background);
     background-image: linear-gradient(var(--grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
     background-size: 28px 28px;
-    background-attachment: fixed;
+    /* The grid travels with the page (as iOS already draws it): glass cards then keep one
+       picture of what is behind them instead of taking a new one on every scroll frame. */
     color: var(--color-foreground);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
@@ -157,6 +160,13 @@
 
 @utility num {
   font-variant-numeric: tabular-nums;
+}
+
+/* A card inside a glass card: a quiet outline, never a second sheet of glass. */
+@utility surface-plain {
+  background-color: color-mix(in oklab, var(--foreground) 4%, transparent);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
 }
 
 @utility surface {

@@ -43,6 +43,7 @@ import { Field, FormModal, LoadingList, PageHeader, SectionTitle } from "@/compo
 import { TopicForm } from "@/components/flashcards/TopicForm";
 import { cn } from "@/lib/utils";
 
+import { Surface } from "@/components/Surface";
 export const Route = createFileRoute("/_authenticated/flashcards/$id")({
   head: () => ({
     meta: [
@@ -141,7 +142,7 @@ function TopicPage() {
         }
       />
 
-      <section className="surface mb-5 flex flex-wrap items-center gap-3 px-4 py-3">
+      <Surface glass="liquid" className="mb-5 flex flex-wrap items-center gap-3 px-4 py-3">
         <span className={cn("rounded-full px-2.5 py-1 text-xs font-medium", STATUS_STYLE[st])}>{STATUS_LABEL[st]}</span>
         <span className="num text-sm text-muted-foreground">
           {cards.length} {cards.length === 1 ? "cartão" : "cartões"}
@@ -157,10 +158,10 @@ function TopicPage() {
             </Button>
           )}
         </div>
-      </section>
+      </Surface>
 
       <SectionTitle>Anotações</SectionTitle>
-      <div className="surface mb-6 px-4 py-3">
+      <Surface className="mb-6 px-4 py-3">
         {topic.notes ? (
           <p className="whitespace-pre-wrap text-sm leading-relaxed">{topic.notes}</p>
         ) : (
@@ -171,7 +172,7 @@ function TopicPage() {
             </button>
           </p>
         )}
-      </div>
+      </Surface>
 
       <SectionTitle
         action={
@@ -192,13 +193,13 @@ function TopicPage() {
       </div>
 
       {cards.length === 0 ? (
-        <p className="surface px-4 py-6 text-center text-sm text-muted-foreground">
+        <Surface className="px-4 py-6 text-center text-sm text-muted-foreground">
           Nenhum cartão ainda. Crie o primeiro, importe um texto ou peça sugestões à IA.
-        </p>
+        </Surface>
       ) : (
         <ul className="space-y-2">
           {cards.map((c, i) => (
-            <li key={c.id} className="surface px-4 py-3">
+            <li key={c.id} ><Surface className="px-4 py-3">
               <div className="flex gap-2">
                 <span className="num mt-0.5 text-xs text-muted-foreground">{i + 1}</span>
                 <div className="min-w-0 flex-1 space-y-1.5">
@@ -214,7 +215,7 @@ function TopicPage() {
                   </Button>
                 </div>
               </div>
-            </li>
+            </Surface></li>
           ))}
         </ul>
       )}

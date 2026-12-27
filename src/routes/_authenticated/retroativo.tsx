@@ -27,6 +27,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { cn } from "@/lib/utils";
 
+import { Surface } from "@/components/Surface";
 export const Route = createFileRoute("/_authenticated/retroativo")({
   head: () => ({
     meta: [
@@ -131,7 +132,7 @@ function RetroPage() {
         subtitle="Complete o que ficou para trás. Toque e segure um item para removê-lo deste dia."
       />
 
-      <section className="surface flex items-center justify-between gap-3 px-4 py-4">
+      <Surface glass="liquid" className="flex items-center justify-between gap-3 px-4 py-4">
         <Button size="icon" variant="ghost" onClick={() => shift(-1)} aria-label="Dia anterior">
           <ChevronLeft className="size-4" />
         </Button>
@@ -154,9 +155,9 @@ function RetroPage() {
         >
           <ChevronRight className="size-4" />
         </Button>
-      </section>
+      </Surface>
 
-      <section className="surface mt-4 flex items-center gap-4 px-4 py-4">
+      <Surface glass="liquid" className="mt-4 flex items-center gap-4 px-4 py-4">
         <CircularProgress value={stats.value} />
         <div>
           <p className="text-sm font-medium">Produtividade do dia</p>
@@ -164,7 +165,7 @@ function RetroPage() {
             {stats.done} de {stats.total} objetivos concluídos
           </p>
         </div>
-      </section>
+      </Surface>
 
       <ErrorNote error={habits.error ?? tasks.error ?? completions.error ?? exclusions.error} />
 
@@ -253,8 +254,8 @@ function RetroPage() {
             {removedItems.map((item) => (
               <li
                 key={item.key}
-                className="surface flex items-center gap-3 px-4 py-3 text-muted-foreground"
-              >
+                
+              ><Surface className="flex items-center gap-3 px-4 py-3 text-muted-foreground">
                 <span aria-hidden="true">{item.icon}</span>
                 <span className="min-w-0 flex-1 truncate text-sm">{item.label}</span>
                 <Button
@@ -268,7 +269,7 @@ function RetroPage() {
                 >
                   <RotateCcw className="size-3.5" /> Restaurar
                 </Button>
-              </li>
+              </Surface></li>
             ))}
           </ul>
         </section>

@@ -24,6 +24,7 @@ import { Input } from "@/components/ui/input";
 import { Bar } from "@/components/ui-kit";
 import { useCustomChords } from "./ChordPicker";
 
+import { Surface } from "@/components/Surface";
 export function useOnline() {
   const [on, setOn] = useState(true);
   useEffect(() => {
@@ -64,7 +65,7 @@ export function LocalVideo({ blob }: { blob: Blob }) {
     return () => URL.revokeObjectURL(u);
   }, [blob]);
   if (failed)
-    return <p className="surface px-4 py-6 text-center text-sm text-destructive">Este aparelho não conseguiu reproduzir o arquivo salvo. Tente importar em MP4.</p>;
+    return <Surface className="px-4 py-6 text-center text-sm text-destructive">Este aparelho não conseguiu reproduzir o arquivo salvo. Tente importar em MP4.</Surface>;
   return url ? (
     <video src={url} controls playsInline preload="metadata" onError={() => setFailed(true)} className="aspect-video w-full rounded-xl bg-foreground/90" />
   ) : null;
@@ -230,13 +231,13 @@ export function OfflineVideoPanel({ song }: { song: Song }) {
           </button>
         )
       ) : song.video_url && !online ? (
-        <p className="surface flex items-center gap-2 px-4 py-4 text-sm text-muted-foreground">
+        <Surface className="flex items-center gap-2 px-4 py-4 text-sm text-muted-foreground">
           <WifiOff className="size-4 shrink-0" /> Sem internet e este vídeo não está salvo offline neste aparelho.
-        </p>
+        </Surface>
       ) : null}
 
       {/* Status + actions */}
-      <div className="surface space-y-3 px-4 py-3">
+      <Surface className="space-y-3 px-4 py-3">
         <div className="flex items-center justify-between gap-2">
           <p className="flex min-w-0 items-center gap-1.5 text-sm">
             {hasLocal ? (
@@ -318,7 +319,7 @@ export function OfflineVideoPanel({ song }: { song: Song }) {
         <p className="text-[11px] leading-relaxed text-muted-foreground">
           O YouTube não permite baixar vídeos por outros apps. Para assistir sem internet, importe um arquivo seu (da galeria ou de Arquivos) ou use um link direto de vídeo que permita download. O arquivo fica só neste aparelho.
         </p>
-      </div>
+      </Surface>
     </section>
   );
 }

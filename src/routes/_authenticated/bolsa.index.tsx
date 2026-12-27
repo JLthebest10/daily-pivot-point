@@ -21,6 +21,7 @@ import { Switch } from "@/components/ui/switch";
 import { Bar, EmptyState, ErrorNote, Field, FormModal, LoadingList, PageHeader, SectionTitle } from "@/components/ui-kit";
 import { cn } from "@/lib/utils";
 
+import { Surface } from "@/components/Surface";
 export const Route = createFileRoute("/_authenticated/bolsa/")({
   head: () => ({
     meta: [
@@ -62,9 +63,9 @@ function BagPage() {
       />
       <ErrorNote error={lists.error} />
 
-      <button
+      <Surface className="mb-6"><button
         onClick={() => setFixedOpen(true)}
-        className="surface mb-6 flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-muted/50"
+        className="plain-control flex w-full items-center gap-3 rounded-[inherit] px-4 py-3 text-left"
       >
         <Package className="size-5 text-primary" />
         <div className="flex-1">
@@ -74,7 +75,7 @@ function BagPage() {
           </p>
         </div>
         <ChevronRight className="size-4 text-muted-foreground" />
-      </button>
+      </button></Surface>
 
       {lists.isLoading ? (
         <LoadingList />
@@ -124,8 +125,8 @@ function ListCard({ list, p, highlight }: { list: BagList; p: ReturnType<typeof 
     <Link
       to="/bolsa/$id"
       params={{ id: list.id }}
-      className={cn("surface block px-4 py-3.5 transition-colors hover:bg-muted/40", highlight && "border-primary/40 py-5")}
-    >
+      className="block rounded-xl"
+    ><Surface glass={highlight ? "liquid" : "hybrid"} className={cn("px-4 py-3.5", highlight && "py-5")}>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className={cn("truncate font-medium", highlight && "text-lg")}>{list.title}</p>
@@ -145,7 +146,7 @@ function ListCard({ list, p, highlight }: { list: BagList; p: ReturnType<typeof 
           {p.done} de {p.total} itens na bolsa
         </p>
       </div>
-    </Link>
+    </Surface></Link>
   );
 }
 

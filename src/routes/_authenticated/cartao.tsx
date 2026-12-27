@@ -48,6 +48,7 @@ import {
   type CardSettings,
 } from "@/lib/card";
 
+import { Surface } from "@/components/Surface";
 export const Route = createFileRoute("/_authenticated/cartao")({
   head: () => ({
     meta: [
@@ -187,7 +188,7 @@ function CardPage() {
 
       <ErrorNote error={expenses.error ?? settingsList.error} />
 
-      <div className="surface mb-4 px-4 py-4">
+      <Surface glass="liquid" className="mb-4 px-4 py-4">
         <div className="flex items-center justify-between">
           <p className="flex items-center gap-2 text-sm text-muted-foreground">
             <CreditCard className="size-4" /> Limite {money(limit)}
@@ -211,14 +212,12 @@ function CardPage() {
             tone={availableCents < 0 ? "negative" : "positive"}
           />
         </div>
-      </div>
+      </Surface>
 
-      <div
-        className={cn(
-          "surface mb-6 flex items-center gap-3 px-4 py-3.5",
-          dueSoon && "ring-2 ring-amber-500/60",
-        )}
+      <Surface
+        className="mb-6 flex items-center gap-3 px-4 py-3.5"
       >
+        {dueSoon && <span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-[inherit] ring-2 ring-amber-500/60" />}
         <CalendarClock className={cn("size-5", dueSoon ? "text-foreground" : "text-muted-foreground")} />
         <div>
           <p className="text-xs text-muted-foreground">Próximo vencimento</p>
@@ -231,7 +230,7 @@ function CardPage() {
               ? `Faltam ${daysToDue} dia(s)`
               : `Venceu há ${Math.abs(daysToDue)} dia(s)`}
         </p>
-      </div>
+      </Surface>
 
       <SectionTitle
         action={
@@ -265,7 +264,7 @@ function CardPage() {
       ) : (
         <ul className="space-y-2">
           {cycleRows.map((e) => (
-            <li key={e.id} className="surface flex items-center gap-3 px-4 py-3">
+            <li key={e.id} ><Surface className="flex items-center gap-3 px-4 py-3">
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm">{e.description}</p>
                 <p className="mt-0.5 text-xs text-muted-foreground">
@@ -285,7 +284,7 @@ function CardPage() {
               >
                 <Trash2 className="size-4 text-muted-foreground" />
               </Button>
-            </li>
+            </Surface></li>
           ))}
         </ul>
       )}
@@ -299,10 +298,10 @@ function CardPage() {
             const total = sumCents(items);
             return (
               <li key={past.end}>
-                <button
+                <Surface><button
                   type="button"
                   onClick={() => setOffset(-i)}
-                  className="surface flex w-full items-center gap-3 px-4 py-3 text-left"
+                  className="plain-control flex w-full items-center gap-3 rounded-[inherit] px-4 py-3 text-left"
                 >
                   <div className="min-w-0 flex-1">
                     <p className="text-sm">Fatura {past.label}</p>
@@ -316,7 +315,7 @@ function CardPage() {
                       {items.length} gasto(s) · sobrou {money(fromCents(limitCents - total))}
                     </p>
                   </div>
-                </button>
+                </button></Surface>
               </li>
             );
           })}

@@ -33,6 +33,7 @@ import {
   type GoalItem,
 } from "@/components/finance/Goals";
 
+import { Surface } from "@/components/Surface";
 export const Route = createFileRoute("/_authenticated/financas")({
   head: () => ({
     meta: [
@@ -192,7 +193,7 @@ function FinancePage() {
         ) : (
           <ul className="space-y-2">
             {rows.map((r) => (
-              <li key={r.id} className="surface flex items-center gap-3 px-4 py-3">
+              <li key={r.id} ><Surface className="flex items-center gap-3 px-4 py-3">
                 <div className="min-w-0 flex-1">
                   <p className="flex items-center gap-1.5 truncate text-sm">
                     <span className="truncate">{r.description}</span>
@@ -214,7 +215,7 @@ function FinancePage() {
                 <Button variant="ghost" size="icon" aria-label="Excluir" onClick={() => removeTx.mutate(r.id)}>
                   <Trash2 className="size-4 text-muted-foreground" />
                 </Button>
-              </li>
+              </Surface></li>
             ))}
           </ul>
         ))}

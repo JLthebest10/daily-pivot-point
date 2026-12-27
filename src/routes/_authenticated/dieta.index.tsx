@@ -34,6 +34,7 @@ import {
 } from "@/components/ui-kit";
 import { cn } from "@/lib/utils";
 
+import { Surface } from "@/components/Surface";
 export const Route = createFileRoute("/_authenticated/dieta/")({
   head: () => ({
     meta: [
@@ -261,8 +262,8 @@ function DietPage() {
       <div className="mb-6 grid gap-3 sm:grid-cols-2">
         <Link
           to="/dieta/calorias"
-          className="surface flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-muted/40 sm:col-span-2"
-        >
+          className="block rounded-xl sm:col-span-2"
+        ><Surface className="flex items-center gap-3 px-4 py-3.5">
           <span className="flex size-10 items-center justify-center rounded-xl bg-primary text-primary-foreground">
             <Flame className="size-5" />
           </span>
@@ -270,11 +271,11 @@ function DietPage() {
             <p className="text-sm font-medium">Acompanhamento calórico</p>
             <p className="text-xs text-muted-foreground">Consumo, exercícios, déficit e peso.</p>
           </div>
-        </Link>
+        </Surface></Link>
         <Link
           to="/dieta/evolucao"
-          className="surface flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-muted/40"
-        >
+          className="block rounded-xl"
+        ><Surface className="flex h-full items-center gap-3 px-4 py-3.5">
           <span className="flex size-10 items-center justify-center rounded-xl bg-accent text-accent-foreground">
             <Camera className="size-5" />
           </span>
@@ -282,11 +283,11 @@ function DietPage() {
             <p className="text-sm font-medium">Evolução visual</p>
             <p className="text-xs text-muted-foreground">Uma foto por dia, lado a lado.</p>
           </div>
-        </Link>
+        </Surface></Link>
         <Link
           to="/dieta/consistencia"
-          className="surface flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-muted/40"
-        >
+          className="block rounded-xl"
+        ><Surface className="flex h-full items-center gap-3 px-4 py-3.5">
           <span className="flex size-10 items-center justify-center rounded-xl bg-accent text-accent-foreground">
             <Activity className="size-5" />
           </span>
@@ -294,13 +295,13 @@ function DietPage() {
             <p className="text-sm font-medium">Consistência</p>
             <p className="text-xs text-muted-foreground">Gráfico dos últimos 30 dias.</p>
           </div>
-        </Link>
+        </Surface></Link>
       </div>
 
       <ErrorNote error={meals.error} />
 
       {todayMeals.length > 0 && (
-        <section className="surface mb-6 px-4 py-4">
+        <Surface glass="liquid" className="mb-6 px-4 py-4">
           <div className="mb-2 flex items-baseline justify-between">
             <p className="text-sm font-medium">Conclusão de hoje</p>
             <span className="num text-sm text-muted-foreground">
@@ -312,7 +313,7 @@ function DietPage() {
             {kcalDone > 0 ? `${kcalDone} kcal registradas hoje · ` : ""}
             As refeições reiniciam automaticamente todo dia.
           </p>
-        </section>
+        </Surface>
       )}
 
       {meals.isLoading ? (
@@ -333,7 +334,7 @@ function DietPage() {
             const selected = log ? log.option_id : (picked[meal.id] ?? null);
             const selectedOpt = selected ? opts.find((o) => o.id === selected) : null;
             return (
-              <li key={meal.id} className="surface px-4 py-3.5">
+              <li key={meal.id} ><Surface className="px-4 py-3.5">
                 <div className="flex items-center gap-3">
                   {scheduled ? (
                     <HabitCheck
@@ -417,7 +418,7 @@ function DietPage() {
                     ))}
                   </div>
                 )}
-              </li>
+              </Surface></li>
             );
           })}
         </ul>
