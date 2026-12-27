@@ -11,7 +11,6 @@ import { EmptyState, ErrorNote, LoadingList, PageHeader } from "@/components/ui-
 import { cn } from "@/lib/utils";
 import { AlarmButton } from "@/components/AlarmButton";
 
-import { Surface } from "@/components/Surface";
 export const Route = createFileRoute("/_authenticated/tarefas")({
   head: () => ({
     meta: [
@@ -68,7 +67,7 @@ function TasksPage() {
         />
       ) : (
         <div className="space-y-6">
-          <ul className="space-y-2">
+          <ul className="space-y-7 pt-2">
             {pending.map((t) => (
               <TaskRow key={t.id} task={t} onToggle={save} onRemove={remove} onEdit={edit} />
             ))}
@@ -78,7 +77,7 @@ function TasksPage() {
               <h2 className="mb-3 text-sm font-medium text-muted-foreground">
                 Concluídas ({done.length})
               </h2>
-              <ul className="space-y-2">
+              <ul className="space-y-7 pt-2">
                 {done.map((t) => (
                   <TaskRow key={t.id} task={t} onToggle={save} onRemove={remove} onEdit={edit} />
                 ))}
@@ -105,54 +104,47 @@ function TaskRow({
   onRemove: ReturnType<typeof useRemove>;
 }) {
   return (
-    <li ><Surface className="flex items-center gap-1 px-3 py-3 sm:gap-3 sm:px-4">
+    <li className="flex items-start gap-3.5 px-1">
       <button
         type="button"
         aria-pressed={task.done}
         aria-label={`Concluir ${task.title}`}
         onClick={() => onToggle.mutate({ id: task.id, done: !task.done })}
-        className={cn("glass-control flex size-7 shrink-0 items-center justify-center rounded-full", task.done ? "border-success/40 bg-success/15 text-success" : "text-transparent")}
+        className={cn("mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full border transition-colors", task.done ? "border-success/50 bg-success/15 text-success" : "border-foreground/30 text-transparent hover:border-foreground/60")}
       >
         <span aria-hidden="true">✓</span>
       </button>
       <div className="min-w-0 flex-1">
-        <p className={cn("truncate text-sm", task.done && "text-muted-foreground line-through")}>
-          {task.title}
+        <p className={cn("flex items-center gap-2 text-base font-medium leading-snug", task.done && "text-muted-foreground line-through")}>
+          <span aria-hidden="true" className={cn("size-1.5 shrink-0 rounded-full", task.priority === "alta" ? "bg-destructive" : task.priority === "media" ? "bg-foreground/50" : "bg-foreground/25")} />
+          <span className="truncate">{task.title}</span>
         </p>
-        <p className="mt-0.5 text-xs text-muted-foreground">
+        <p className="mt-1 pl-3.5 text-[13px] text-muted-foreground">
           {task.due_date ? fromISODate(task.due_date).toLocaleDateString("pt-BR") : "sem data"}
           {task.due_time ? ` · ${task.due_time}` : ""} · {task.category}
         </p>
       </div>
-      <span
-        className={cn(
-          "rounded-full px-2 py-0.5 text-[11px]",
-          task.priority === "alta" && "bg-destructive/12 text-destructive",
-          task.priority === "media" && "bg-accent text-accent-foreground",
-          task.priority === "baixa" && "bg-muted text-muted-foreground",
-        )}
-      >
-        {task.priority}
-      </span>
-      <Button
-        variant="ghost"
-        className="plain-control shrink-0 text-muted-foreground hover:text-foreground"
-        size="icon"
-        aria-label={`Editar tarefa ${task.title}`}
-        onClick={() => onEdit(task)}
-      >
-        <Pencil className="size-4" />
-      </Button>
-      {!task.done && <AlarmButton floating date={task.due_date} time={task.due_time} title={task.title} />}
-      <Button
-        variant="ghost"
-        className="plain-control shrink-0 text-muted-foreground hover:text-foreground"
-        size="icon"
-        aria-label="Excluir"
-        onClick={() => onRemove.mutate(task.id)}
-      >
-        <Trash2 className="size-4 text-muted-foreground" />
-      </Button>
-    </Surface></li>
+      <div className="flex shrink-0 items-center opacity-45">
+        <Button
+          variant="ghost"
+          className="plain-control shrink-0 text-muted-foreground hover:text-foreground"
+          size="icon"
+          aria-label={`Editar tarefa ${task.title}`}
+          onClick={() => onEdit(task)}
+        >
+          <Pencil className="size-4" />
+        </Button>
+        {!task.done && <AlarmButton floating date={task.due_date} time={task.due_time} title={task.title} />}
+        <Button
+          variant="ghost"
+          className="plain-control shrink-0 text-muted-foreground hover:text-foreground"
+          size="icon"
+          aria-label="Excluir"
+          onClick={() => onRemove.mutate(task.id)}
+        >
+          <Trash2 className="size-4 text-muted-foreground" />
+        </Button>
+      </div>
+    </li>
   );
 }
