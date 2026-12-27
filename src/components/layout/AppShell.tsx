@@ -132,12 +132,17 @@ export function AppShell({ children }: { children: ReactNode }) {
     let frame = 0;
     let lastTime = 0;
     const leftOf = (item: HTMLElement) => item.getBoundingClientRect().left - bar.getBoundingClientRect().left - bar.clientLeft;
-    let destination = leftOf(target);
+    // Positions are measured once per layout, never per animation frame:
+    // reading layout 60x/s was dropping frames while the new screen mounted.
+    let positions = items.map((item) => ({ left: leftOf(item), width: Math.max(1, item.offsetWidth) }));
+    let destination = positions[activeIndex]?.left ?? leftOf(target);
     const paint = () => {
       const stretch = reduced.matches ? 0 : Math.min(0.065, Math.abs(motion.velocity) / 10000);
       capsule.style.transform = `translate3d(${motion.x}px, 0, 0) scaleX(${1 + stretch}) scaleY(${1 - stretch / 2})`;
-      items.forEach((item) => {
-        const arrival = Math.max(0, 1 - Math.abs(motion.x - leftOf(item)) / Math.max(1, item.offsetWidth));
+      items.forEach((item, index) => {
+        const pos = positions[index];
+        if (!pos) return;
+        const arrival = Math.max(0, 1 - Math.abs(motion.x - pos.left) / pos.width);
         item.style.setProperty("--tab-arrival", `${arrival * 100}%`);
       });
     };
@@ -158,7 +163,8 @@ export function AppShell({ children }: { children: ReactNode }) {
     };
     const measure = () => {
       cancelAnimationFrame(frame);
-      destination = leftOf(target);
+      positions = items.map((item) => ({ left: leftOf(item), width: Math.max(1, item.offsetWidth) }));
+      destination = positions[activeIndex]?.left ?? leftOf(target);
       capsule.style.width = `${target.getBoundingClientRect().width}px`;
       capsule.style.height = `${target.getBoundingClientRect().height}px`;
       capsule.style.top = `${target.offsetTop}px`;
@@ -270,6 +276,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             key={item.to}
             to={item.to}
             viewTransition
+            preload="render"
             data-nav-index={index}
             aria-current={isActive(item.to) ? "page" : undefined}
             className="liquid-tab flex min-w-0 flex-col items-center gap-1 rounded-full border border-transparent py-2.5 text-[11px]"
