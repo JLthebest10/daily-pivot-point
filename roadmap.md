@@ -25,3 +25,8 @@
 - [x] Retirar a lista de hábitos e terminar Hoje em Entrou / Saiu.
 - [x] Permitir ajustar e salvar a opacidade em Configurações, com prévia imediata em todas as superfícies.
 - [x] Conferir transparência, salvamento/recarga em simulação, outras telas e cálculos preservados, sem alterar preferências reais da conta.
+
+## Painel rápido na tela Hoje
+- [x] Ícones de relógio e lápis soltos em "Seu dia".
+- [x] Painel de vidro para marcar hábitos e tarefas sem sair de Hoje, com anel ao vivo.
+- [x] Conferir abertura, marcação, fechamento e rolagem no navegador, em simulação, sem alterar dados reais.

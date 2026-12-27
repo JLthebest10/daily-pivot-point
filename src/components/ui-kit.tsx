@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Plus } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -159,6 +159,40 @@ export function Field({ label, children }: { label: string; children: ReactNode 
   );
 }
 
+/** Follows `target` with a critically damped spring, so rings and numbers move together. */
+export function useSpringNumber(target: number) {
+  const [shown, setShown] = useState(target);
+  const state = useRef({ x: target, v: 0 });
+  useEffect(() => {
+    const s = state.current;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      s.x = target;
+      s.v = 0;
+      setShown(target);
+      return;
+    }
+    let frame = 0;
+    let last = performance.now();
+    const step = (now: number) => {
+      const dt = Math.min(0.032, (now - last) / 1000);
+      last = now;
+      s.v += ((target - s.x) * 190 - s.v * 27.5) * dt;
+      s.x += s.v * dt;
+      if (Math.abs(target - s.x) < 0.05 && Math.abs(s.v) < 0.05) {
+        s.x = target;
+        s.v = 0;
+        setShown(target);
+        return;
+      }
+      setShown(s.x);
+      frame = requestAnimationFrame(step);
+    };
+    frame = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(frame);
+  }, [target]);
+  return shown;
+}
+
 export function CircularProgress({
   value,
   label,
@@ -170,7 +204,7 @@ export function CircularProgress({
   hint?: string;
   size?: number;
 }) {
-  const v = Math.min(100, Math.max(0, value));
+  const v = Math.min(100, Math.max(0, useSpringNumber(Math.min(100, Math.max(0, value)))));
   const stroke = 10;
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
@@ -192,7 +226,7 @@ export function CircularProgress({
           fill="none"
           strokeWidth={stroke}
           strokeLinecap="round"
-          className="stroke-primary transition-all duration-700"
+          className="stroke-primary"
           strokeDasharray={c}
           strokeDashoffset={c - (c * v) / 100}
         />

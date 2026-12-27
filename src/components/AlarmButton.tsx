@@ -21,14 +21,28 @@ export function AlarmButton({
   date,
   time,
   title,
+  floating = false,
 }: {
   date: string | null;
   time: string | null;
   title: string;
+  /** Icon alone, without the glass circle around it. */
+  floating?: boolean;
 }) {
   if (!date || !time) return null;
   const text = buildReminderText(date, time, title);
   if (!text) return null;
+  if (floating) {
+    return (
+      <a
+        href={buildReminderUrl(text)}
+        aria-label={`Criar lembrete às ${time.slice(0, 5)}`}
+        className="inline-flex size-9 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-[color,transform] hover:text-foreground active:scale-90 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        <AlarmClock className="size-[18px]" />
+      </a>
+    );
+  }
   return (
     <Button variant="ghost" size="icon" asChild aria-label={`Criar lembrete às ${time.slice(0, 5)}`}>
       <a href={buildReminderUrl(text)}>
