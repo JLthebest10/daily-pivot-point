@@ -19,9 +19,24 @@ export type Profile = {
   onboarded: boolean;
 };
 
+const PROFILE_CACHE_KEY = "lifehub-profile-cache";
+
+function readCachedProfile(): Profile | undefined {
+  try {
+    const raw = localStorage.getItem(PROFILE_CACHE_KEY);
+    return raw ? (JSON.parse(raw) as Profile) : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 export function useProfile() {
   return useQuery({
     queryKey: ["profile"],
+    // Last known profile paints immediately on cold open (name, wallpaper settings,
+    // photo path); the query still refetches and replaces it silently.
+    initialData: readCachedProfile,
+    initialDataUpdatedAt: 0,
     queryFn: async (): Promise<Profile | null> => {
       const { data: auth } = await supabase.auth.getUser();
       if (!auth.user) return null;
@@ -31,7 +46,10 @@ export function useProfile() {
         .eq("id", auth.user.id)
         .maybeSingle();
       if (error) throw error;
-      if (data) return data as Profile;
+      if (data) {
+        try { localStorage.setItem(PROFILE_CACHE_KEY, JSON.stringify(data)); } catch { /* best-effort */ }
+        return data as Profile;
+      }
       const { data: created, error: insertError } = await db
         .from("profiles")
         .insert({ id: auth.user.id, name: auth.user.email?.split("@")[0] ?? "" })

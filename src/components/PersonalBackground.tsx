@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useProfile } from "@/hooks/use-profile";
 import { applyBackgroundColor, backgroundPalette } from "@/lib/theme-color";
 import { backgroundOverlay, getBackgroundPreview, normalizeBackground, subscribeBackgroundPreview } from "@/lib/background";
-import { WALLPAPER_CACHE_KEY, canvasToCacheUrl, writeMediaCache } from "@/lib/media-cache";
+import { WALLPAPER_CACHE_KEY, canvasToCacheUrl, readMediaCache, writeMediaCache } from "@/lib/media-cache";
 
 export function useBackgroundImage(path: string | null) {
   return useQuery({ queryKey: ["background-image", path], enabled: !!path, staleTime: 50 * 60 * 1000, refetchInterval: 50 * 60 * 1000,
@@ -20,8 +20,13 @@ export function PersonalBackground() {
   const preview = useSyncExternalStore(subscribeBackgroundPreview, getBackgroundPreview, serverPreview);
   const settings = preview ?? normalizeBackground(profile?.background_settings);
   const { data: url } = useBackgroundImage(settings.kind === "image" ? settings.image_path : null);
-  const [fixedImage, setFixedImage] = useState<string | null>(null);
+  const [fixedImage, setFixedImage] = useState<string | null>(() => readMediaCache(WALLPAPER_CACHE_KEY));
+  const profileLoaded = profile !== undefined;
   useEffect(() => {
+    // Before the profile arrives, settings fall back to the default grid. Acting on
+    // that fallback erased the cached wallpaper and caused the blink on cold open,
+    // so keep the cached paint untouched until the real settings are known.
+    if (!profileLoaded && !preview) return;
     let cancelled = false;
     const body = document.body;
     const reset = () => {
@@ -121,7 +126,7 @@ export function PersonalBackground() {
       window.dispatchEvent(new Event("resize"));
     }
     return () => { cancelled = true; image.onload = null; image.onerror = null; reset(); };
-  }, [settings.kind, settings.image_path, settings.brightness, settings.luminosity, settings.opacity, url, profile?.background_color]);
+  }, [profileLoaded, preview, settings.kind, settings.image_path, settings.brightness, settings.luminosity, settings.opacity, url, profile?.background_color]);
   if (!fixedImage) return null;
   return (
     <div
