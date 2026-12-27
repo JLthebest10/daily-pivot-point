@@ -1,6 +1,5 @@
 import { createContext, useContext, useEffect, useSyncExternalStore, type HTMLAttributes, type ReactNode } from "react";
 
-import { GlassCard } from "@/components/liquid-glass/glass-card";
 import { DEFAULT_GLASS_OPACITY, glassOpacityLevel, subscribeGlassOpacity } from "@/lib/theme-color";
 import { cn } from "@/lib/utils";
 
@@ -49,16 +48,12 @@ export function Surface({ glass = "hybrid", className, children, style, ...rest 
     );
   }
   return (
-    <GlassCard
-      surface={glass}
-      tint={opacity}
-      tintAmount={opacity}
-      className={cn("rounded-xl", className)}
-      // Inline, so the app's own text colour wins over the card's light/dark tone classes.
+    <div
+      className={cn("glass-simulated rounded-xl", className)}
       style={{ color: `var(--${TEXT_TONE.exec(className ?? "")?.[1] ?? "foreground"})`, ...style }}
       {...rest}
     >
       <InsideGlass.Provider value>{children}</InsideGlass.Provider>
-    </GlassCard>
+    </div>
   );
 }
