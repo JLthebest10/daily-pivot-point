@@ -6,8 +6,12 @@ import { lovable } from "@/integrations/lovable/index";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { oauthReturnPath } from "@/lib/oauth-return-path";
 
 export const Route = createFileRoute("/auth")({
+  // `next` brings the visitor back to where sign-in was requested (e.g. the MCP consent screen).
+  validateSearch: (s: Record<string, unknown>): { next?: string } =>
+    typeof s["next"] === "string" ? { next: s["next"] } : {},
   head: () => ({
     meta: [
       { title: "Entrar no Life Hub" },
@@ -23,6 +27,14 @@ type Mode = "login" | "signup" | "reset";
 
 function AuthPage() {
   const navigate = useNavigate();
+  const search = Route.useSearch();
+  // Validated same-origin path; "/" means no return target was requested.
+  const next = oauthReturnPath(search.next);
+  const hasNext = next !== "/";
+  const goAfterAuth = () => {
+    if (hasNext) window.location.replace(next);
+    else navigate({ to: "/hoje", replace: true });
+  };
   const [mode, setMode] = useState<Mode>("login");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -31,9 +43,10 @@ function AuthPage() {
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
-      if (data.session) navigate({ to: "/hoje", replace: true });
+      if (data.session) goAfterAuth();
     });
-  }, [navigate]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [navigate, next]);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -45,16 +58,16 @@ function AuthPage() {
           password,
           options: {
             data: { name },
-            emailRedirectTo: `${window.location.origin}/hoje`,
+            emailRedirectTo: new URL(hasNext ? next : "/hoje", window.location.origin).href,
           },
         });
         if (error) throw error;
         toast.success("Conta criada! Bem-vindo ao Life Hub.");
-        navigate({ to: "/hoje", replace: true });
+        goAfterAuth();
       } else if (mode === "login") {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
-        navigate({ to: "/hoje", replace: true });
+        goAfterAuth();
       } else {
         const { error } = await supabase.auth.resetPasswordForEmail(email, {
           redirectTo: `${window.location.origin}/redefinir-senha`,
@@ -73,7 +86,7 @@ function AuthPage() {
   async function google() {
     setLoading(true);
     const result = await lovable.auth.signInWithOAuth("google", {
-      redirect_uri: window.location.origin,
+      redirect_uri: hasNext ? new URL(next, window.location.origin).href : window.location.origin,
     });
     if (result.error) {
       setLoading(false);
@@ -81,7 +94,7 @@ function AuthPage() {
       return;
     }
     if (result.redirected) return;
-    navigate({ to: "/hoje", replace: true });
+    goAfterAuth();
   }
 
   return (

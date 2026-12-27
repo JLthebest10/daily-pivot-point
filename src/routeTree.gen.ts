@@ -12,8 +12,10 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as McpRouteImport } from './routes/mcp'
 import { Route as OfflineRouteImport } from './routes/offline'
 import { Route as RedefinirSenhaRouteImport } from './routes/redefinir-senha'
+import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
 import { Route as AuthenticatedCalendarioRouteImport } from './routes/_authenticated/calendario'
 import { Route as AuthenticatedCartaoRouteImport } from './routes/_authenticated/cartao'
 import { Route as AuthenticatedComprarRouteImport } from './routes/_authenticated/comprar'
@@ -26,6 +28,7 @@ import { Route as AuthenticatedMetasRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedProdutividadeRouteImport } from './routes/_authenticated/produtividade'
 import { Route as AuthenticatedRetroativoRouteImport } from './routes/_authenticated/retroativo'
 import { Route as AuthenticatedTarefasRouteImport } from './routes/_authenticated/tarefas'
+import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
 import { Route as AuthenticatedAlunosIndexRouteImport } from './routes/_authenticated/alunos.index'
 import { Route as AuthenticatedAlunosIdRouteImport } from './routes/_authenticated/alunos.$id'
 import { Route as AuthenticatedBolsaIndexRouteImport } from './routes/_authenticated/bolsa.index'
@@ -60,6 +63,11 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
+const McpRoute = McpRouteImport.update({
+  id: '/mcp',
+  path: '/mcp',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const OfflineRoute = OfflineRouteImport.update({
   id: '/offline',
   path: '/offline',
@@ -70,6 +78,12 @@ const RedefinirSenhaRoute = RedefinirSenhaRouteImport.update({
   path: '/redefinir-senha',
   getParentRoute: () => rootRouteImport,
 } as any)
+const Char91DotwellKnownChar93OauthProtectedResourceRoute =
+  Char91DotwellKnownChar93OauthProtectedResourceRouteImport.update({
+    id: '/.well-known/oauth-protected-resource',
+    path: '/.well-known/oauth-protected-resource',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const AuthenticatedCalendarioRoute = AuthenticatedCalendarioRouteImport.update({
   id: '/calendario',
   path: '/calendario',
@@ -131,6 +145,11 @@ const AuthenticatedTarefasRoute = AuthenticatedTarefasRouteImport.update({
   id: '/tarefas',
   path: '/tarefas',
   getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const DotlovableOauthConsentRoute = DotlovableOauthConsentRouteImport.update({
+  id: '/.lovable/oauth/consent',
+  path: '/.lovable/oauth/consent',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedAlunosIndexRoute =
   AuthenticatedAlunosIndexRouteImport.update({
@@ -242,8 +261,10 @@ const ApiPublicSiriEventsRoute = ApiPublicSiriEventsRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/mcp': typeof McpRoute
   '/offline': typeof OfflineRoute
   '/redefinir-senha': typeof RedefinirSenhaRoute
+  '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/calendario': typeof AuthenticatedCalendarioRoute
   '/cartao': typeof AuthenticatedCartaoRoute
   '/comprar': typeof AuthenticatedComprarRoute
@@ -256,6 +277,7 @@ export interface FileRoutesByFullPath {
   '/produtividade': typeof AuthenticatedProdutividadeRoute
   '/retroativo': typeof AuthenticatedRetroativoRoute
   '/tarefas': typeof AuthenticatedTarefasRoute
+  '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/alunos/$id': typeof AuthenticatedAlunosIdRoute
   '/bolsa/$id': typeof AuthenticatedBolsaIdRoute
   '/dieta/calorias': typeof AuthenticatedDietaCaloriasRoute
@@ -279,8 +301,10 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/mcp': typeof McpRoute
   '/offline': typeof OfflineRoute
   '/redefinir-senha': typeof RedefinirSenhaRoute
+  '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/calendario': typeof AuthenticatedCalendarioRoute
   '/cartao': typeof AuthenticatedCartaoRoute
   '/comprar': typeof AuthenticatedComprarRoute
@@ -293,6 +317,7 @@ export interface FileRoutesByTo {
   '/produtividade': typeof AuthenticatedProdutividadeRoute
   '/retroativo': typeof AuthenticatedRetroativoRoute
   '/tarefas': typeof AuthenticatedTarefasRoute
+  '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/alunos/$id': typeof AuthenticatedAlunosIdRoute
   '/bolsa/$id': typeof AuthenticatedBolsaIdRoute
   '/dieta/calorias': typeof AuthenticatedDietaCaloriasRoute
@@ -318,8 +343,10 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
+  '/mcp': typeof McpRoute
   '/offline': typeof OfflineRoute
   '/redefinir-senha': typeof RedefinirSenhaRoute
+  '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/_authenticated/calendario': typeof AuthenticatedCalendarioRoute
   '/_authenticated/cartao': typeof AuthenticatedCartaoRoute
   '/_authenticated/comprar': typeof AuthenticatedComprarRoute
@@ -332,6 +359,7 @@ export interface FileRoutesById {
   '/_authenticated/produtividade': typeof AuthenticatedProdutividadeRoute
   '/_authenticated/retroativo': typeof AuthenticatedRetroativoRoute
   '/_authenticated/tarefas': typeof AuthenticatedTarefasRoute
+  '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/_authenticated/alunos/$id': typeof AuthenticatedAlunosIdRoute
   '/_authenticated/bolsa/$id': typeof AuthenticatedBolsaIdRoute
   '/_authenticated/dieta/calorias': typeof AuthenticatedDietaCaloriasRoute
@@ -357,8 +385,10 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/auth'
+    | '/mcp'
     | '/offline'
     | '/redefinir-senha'
+    | '/.well-known/oauth-protected-resource'
     | '/calendario'
     | '/cartao'
     | '/comprar'
@@ -371,6 +401,7 @@ export interface FileRouteTypes {
     | '/produtividade'
     | '/retroativo'
     | '/tarefas'
+    | '/.lovable/oauth/consent'
     | '/alunos/$id'
     | '/bolsa/$id'
     | '/dieta/calorias'
@@ -394,8 +425,10 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/auth'
+    | '/mcp'
     | '/offline'
     | '/redefinir-senha'
+    | '/.well-known/oauth-protected-resource'
     | '/calendario'
     | '/cartao'
     | '/comprar'
@@ -408,6 +441,7 @@ export interface FileRouteTypes {
     | '/produtividade'
     | '/retroativo'
     | '/tarefas'
+    | '/.lovable/oauth/consent'
     | '/alunos/$id'
     | '/bolsa/$id'
     | '/dieta/calorias'
@@ -432,8 +466,10 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/auth'
+    | '/mcp'
     | '/offline'
     | '/redefinir-senha'
+    | '/.well-known/oauth-protected-resource'
     | '/_authenticated/calendario'
     | '/_authenticated/cartao'
     | '/_authenticated/comprar'
@@ -446,6 +482,7 @@ export interface FileRouteTypes {
     | '/_authenticated/produtividade'
     | '/_authenticated/retroativo'
     | '/_authenticated/tarefas'
+    | '/.lovable/oauth/consent'
     | '/_authenticated/alunos/$id'
     | '/_authenticated/bolsa/$id'
     | '/_authenticated/dieta/calorias'
@@ -471,8 +508,11 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
+  McpRoute: typeof McpRoute
   OfflineRoute: typeof OfflineRoute
   RedefinirSenhaRoute: typeof RedefinirSenhaRoute
+  Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
+  DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
   ApiPublicSiriEventsRoute: typeof ApiPublicSiriEventsRoute
 }
 
@@ -499,6 +539,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/mcp': {
+      id: '/mcp'
+      path: '/mcp'
+      fullPath: '/mcp'
+      preLoaderRoute: typeof McpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/offline': {
       id: '/offline'
       path: '/offline'
@@ -511,6 +558,13 @@ declare module '@tanstack/react-router' {
       path: '/redefinir-senha'
       fullPath: '/redefinir-senha'
       preLoaderRoute: typeof RedefinirSenhaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/.well-known/oauth-protected-resource': {
+      id: '/.well-known/oauth-protected-resource'
+      path: '/.well-known/oauth-protected-resource'
+      fullPath: '/.well-known/oauth-protected-resource'
+      preLoaderRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/calendario': {
@@ -596,6 +650,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/tarefas'
       preLoaderRoute: typeof AuthenticatedTarefasRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/.lovable/oauth/consent': {
+      id: '/.lovable/oauth/consent'
+      path: '/.lovable/oauth/consent'
+      fullPath: '/.lovable/oauth/consent'
+      preLoaderRoute: typeof DotlovableOauthConsentRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/_authenticated/alunos/': {
       id: '/_authenticated/alunos/'
@@ -806,8 +867,12 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
+  McpRoute: McpRoute,
   OfflineRoute: OfflineRoute,
   RedefinirSenhaRoute: RedefinirSenhaRoute,
+  Char91DotwellKnownChar93OauthProtectedResourceRoute:
+    Char91DotwellKnownChar93OauthProtectedResourceRoute,
+  DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
   ApiPublicSiriEventsRoute: ApiPublicSiriEventsRoute,
 }
 export const routeTree = rootRouteImport
