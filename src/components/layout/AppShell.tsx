@@ -269,6 +269,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <Link
             key={item.to}
             to={item.to}
+            viewTransition
             data-nav-index={index}
             aria-current={isActive(item.to) ? "page" : undefined}
             className="liquid-tab flex min-w-0 flex-col items-center gap-1 rounded-full border border-transparent py-2.5 text-[11px]"
@@ -291,6 +292,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <Link
                   key={item.to}
                   to={item.to}
+                  viewTransition
                   onClick={() => setMoreOpen(false)}
                   className="surface-plain flex flex-col items-center gap-2 px-2 py-4 text-xs"
                 >
