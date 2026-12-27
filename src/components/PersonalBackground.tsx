@@ -1,4 +1,4 @@
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useProfile } from "@/hooks/use-profile";
@@ -19,10 +19,20 @@ export function PersonalBackground() {
   const preview = useSyncExternalStore(subscribeBackgroundPreview, getBackgroundPreview, serverPreview);
   const settings = preview ?? normalizeBackground(profile?.background_settings);
   const { data: url } = useBackgroundImage(settings.kind === "image" ? settings.image_path : null);
+  const [fixedImage, setFixedImage] = useState<string | null>(null);
   useEffect(() => {
     let cancelled = false;
     const body = document.body;
-    const reset = () => { applyBackgroundColor(profile?.background_color); body.style.removeProperty("background-image"); body.style.removeProperty("background-size"); body.style.removeProperty("background-repeat"); window.dispatchEvent(new Event("resize")); };
+    const reset = () => {
+      setFixedImage(null);
+      applyBackgroundColor(profile?.background_color);
+      body.style.removeProperty("background-image");
+      body.style.removeProperty("background-size");
+      body.style.removeProperty("background-repeat");
+      body.style.removeProperty("background-position");
+      body.style.removeProperty("background-attachment");
+      window.dispatchEvent(new Event("resize"));
+    };
     // Bake adjustments once, rather than applying a live full-screen filter on every frame.
     const adaptContrast = (red: number, green: number, blue: number) => {
       const hex = "#" + [red, green, blue].map((v) => Math.round(Math.min(255, Math.max(0, v))).toString(16).padStart(2, "0")).join("");
@@ -66,19 +76,26 @@ export function PersonalBackground() {
         }
         const src = canvas.toDataURL("image/jpeg", 0.9);
         const veil = 1 - settings.opacity / 100;
-        body.style.backgroundImage = `linear-gradient(color-mix(in srgb, var(--background) ${veil * 100}%, transparent), color-mix(in srgb, var(--background) ${veil * 100}%, transparent)), url("${src}")`;
-        body.style.backgroundSize = "100% 100%, auto max(100vh, 900px)";
-        body.style.backgroundRepeat = "no-repeat, repeat";
+        const bgImage = `linear-gradient(color-mix(in srgb, var(--background) ${veil * 100}%, transparent), color-mix(in srgb, var(--background) ${veil * 100}%, transparent)), url("${src}")`;
+        body.style.backgroundImage = bgImage;
+        body.style.backgroundSize = "cover";
+        body.style.backgroundRepeat = "no-repeat";
+        body.style.backgroundPosition = "center";
+        body.style.backgroundAttachment = "fixed";
+        setFixedImage(bgImage);
         window.dispatchEvent(new Event("resize"));
       } catch { reset(); }
     };
     image.onerror = reset;
     if (settings.kind === "image" && url) image.src = url;
     else {
+      setFixedImage(null);
       const strength = settings.opacity / 100 * settings.brightness / 100;
       const line = `color-mix(in srgb, var(--grid-line) ${Math.min(100, strength * 100)}%, transparent)`;
       body.style.backgroundImage = `linear-gradient(${line} 1px, transparent 1px), linear-gradient(90deg, ${line} 1px, transparent 1px)`;
       body.style.backgroundSize = "28px 28px"; body.style.backgroundRepeat = "repeat";
+      body.style.removeProperty("background-position");
+      body.style.removeProperty("background-attachment");
       const gridOverlay = backgroundOverlay({ ...settings, luminosity: settings.luminosity * settings.opacity / 100 });
       const gridRgb = baseRgb.map((channel) => channel * (1 - gridOverlay.alpha) + (gridOverlay.color === "white" ? 255 : 0) * gridOverlay.alpha);
       adaptContrast(gridRgb[0]!, gridRgb[1]!, gridRgb[2]!);
@@ -90,5 +107,14 @@ export function PersonalBackground() {
     }
     return () => { cancelled = true; image.onload = null; image.onerror = null; reset(); };
   }, [settings.kind, settings.image_path, settings.brightness, settings.luminosity, settings.opacity, url, profile?.background_color]);
-  return null;
+  if (!fixedImage) return null;
+  return (
+    <div
+      aria-hidden="true"
+      data-glass-skip=""
+      data-testid="personal-background-layer"
+      className="pointer-events-none fixed inset-0 -z-10"
+      style={{ backgroundImage: fixedImage, backgroundSize: "cover", backgroundRepeat: "no-repeat", backgroundPosition: "center" }}
+    />
+  );
 }
