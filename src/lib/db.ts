@@ -20,9 +20,21 @@ type CacheKey = Omit<ListOptions, "enabled">;
 
 export function useList<T = Row>(table: string, opts: ListOptions = {}) {
   const { enabled = true, ...key } = opts;
+  const cacheKey = `lifehub-list-${table}-${JSON.stringify(key)}`;
   return useQuery({
     queryKey: [table, key],
     enabled,
+    // Last known rows paint immediately on cold open (no 0% / empty flash);
+    // the query still refetches and replaces them silently.
+    initialData: () => {
+      try {
+        const raw = localStorage.getItem(cacheKey);
+        return raw ? (JSON.parse(raw) as T[]) : undefined;
+      } catch {
+        return undefined;
+      }
+    },
+    initialDataUpdatedAt: 0,
     queryFn: async (): Promise<T[]> => {
       let q = db.from(table).select("*");
       for (const [col, val] of Object.entries(opts.eq ?? {})) q = q.eq(col, val);
@@ -31,7 +43,12 @@ export function useList<T = Row>(table: string, opts: ListOptions = {}) {
       if (opts.order) q = q.order(opts.order.column, { ascending: opts.order.ascending ?? true });
       const { data, error } = await q;
       if (error) throw error;
-      return (data ?? []) as T[];
+      const rows = (data ?? []) as T[];
+      try {
+        const serialized = JSON.stringify(rows);
+        if (serialized.length < 300_000) localStorage.setItem(cacheKey, serialized);
+      } catch { /* best-effort cache */ }
+      return rows;
     },
   });
 }

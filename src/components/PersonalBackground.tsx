@@ -20,7 +20,10 @@ export function PersonalBackground() {
   const preview = useSyncExternalStore(subscribeBackgroundPreview, getBackgroundPreview, serverPreview);
   const settings = preview ?? normalizeBackground(profile?.background_settings);
   const { data: url } = useBackgroundImage(settings.kind === "image" ? settings.image_path : null);
-  const [fixedImage, setFixedImage] = useState<string | null>(() => readMediaCache(WALLPAPER_CACHE_KEY));
+  const [fixedImage, setFixedImage] = useState<string | null>(() => {
+    const cached = readMediaCache(WALLPAPER_CACHE_KEY);
+    return cached ? `url("${cached}")` : null;
+  });
   const profileLoaded = profile !== undefined;
   useEffect(() => {
     // Before the profile arrives, settings fall back to the default grid. Acting on
@@ -37,7 +40,6 @@ export function PersonalBackground() {
       body.style.removeProperty("background-repeat");
       body.style.removeProperty("background-position");
       body.style.removeProperty("background-attachment");
-      window.dispatchEvent(new Event("resize"));
     };
     // Bake adjustments once, rather than applying a live full-screen filter on every frame.
     const adaptContrast = (red: number, green: number, blue: number) => {
@@ -53,19 +55,24 @@ export function PersonalBackground() {
     image.onload = () => {
       if (cancelled) return;
       const canvas = document.createElement("canvas");
-      const scale = Math.min(1, 1920 / Math.max(image.naturalWidth, image.naturalHeight));
+      const scale = Math.min(1, 1280 / Math.max(image.naturalWidth, image.naturalHeight));
       canvas.width = Math.max(1, Math.round(image.naturalWidth * scale)); canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
       const ctx = canvas.getContext("2d"); if (!ctx) return;
-      ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
-      // Pixel adjustment also works in Safari versions without CanvasRenderingContext2D.filter.
-      const frame = ctx.getImageData(0, 0, canvas.width, canvas.height);
       const gain = settings.brightness / 100;
-      for (let i = 0; i < frame.data.length; i += 4) {
-        frame.data[i] = frame.data[i]! * gain;
-        frame.data[i + 1] = frame.data[i + 1]! * gain;
-        frame.data[i + 2] = frame.data[i + 2]! * gain;
+      // GPU brightness when available; the per-pixel loop over a full-screen image
+      // was a visible hitch on cold open, so it is only the fallback.
+      if (gain !== 1 && "filter" in ctx) ctx.filter = `brightness(${gain})`;
+      ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+      ctx.filter = "none";
+      if (gain !== 1 && !("filter" in ctx)) {
+        const frame = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        for (let i = 0; i < frame.data.length; i += 4) {
+          frame.data[i] = frame.data[i]! * gain;
+          frame.data[i + 1] = frame.data[i + 1]! * gain;
+          frame.data[i + 2] = frame.data[i + 2]! * gain;
+        }
+        ctx.putImageData(frame, 0, 0);
       }
-      ctx.putImageData(frame, 0, 0);
       const overlay = backgroundOverlay(settings);
       ctx.globalAlpha = overlay.alpha; ctx.fillStyle = overlay.color; ctx.fillRect(0, 0, canvas.width, canvas.height);
       try {
@@ -89,12 +96,23 @@ export function PersonalBackground() {
         body.style.backgroundPosition = "center";
         body.style.backgroundAttachment = "fixed";
         // Keep a small copy so the next cold open paints the wallpaper immediately.
-        const cachedSrc = canvasToCacheUrl(canvas, 1080);
-        if (cachedSrc) {
-          writeMediaCache(
-            WALLPAPER_CACHE_KEY,
-            `linear-gradient(color-mix(in srgb, var(--background) ${veil * 100}%, transparent), color-mix(in srgb, var(--background) ${veil * 100}%, transparent)), url("${cachedSrc}")`,
-          );
+        // The veil is baked into the cache copy so the stored value is a plain data
+        // URL; retry smaller if localStorage refuses the first attempt.
+        const veilCanvas = document.createElement("canvas");
+        veilCanvas.width = canvas.width; veilCanvas.height = canvas.height;
+        const veilCtx = veilCanvas.getContext("2d");
+        if (veilCtx) {
+          veilCtx.drawImage(canvas, 0, 0);
+          if (veil > 0) {
+            veilCtx.globalAlpha = veil;
+            veilCtx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--background").trim() || base;
+            veilCtx.fillRect(0, 0, veilCanvas.width, veilCanvas.height);
+          }
+          const cachedSrc = canvasToCacheUrl(veilCanvas, 720, 0.7);
+          if (!cachedSrc || !writeMediaCache(WALLPAPER_CACHE_KEY, cachedSrc)) {
+            const smaller = canvasToCacheUrl(veilCanvas, 480, 0.65);
+            if (smaller) writeMediaCache(WALLPAPER_CACHE_KEY, smaller);
+          }
         }
         setFixedImage(bgImage);
         window.dispatchEvent(new Event("resize"));
