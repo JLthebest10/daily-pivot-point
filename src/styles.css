@@ -375,6 +375,16 @@
   @media (prefers-reduced-motion: reduce) {
     ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
   }
+  /* Screen enter: live DOM, so the glass texture is already applied. */
+  .page-enter { animation: page-enter 0.42s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  @keyframes page-enter {
+    from { opacity: 0; transform: translateY(22px) scale(0.985); }
+    60% { opacity: 1; }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .page-enter { animation: none; }
+  }
   .liquid-capsule {
     position: absolute;
     left: 0;
