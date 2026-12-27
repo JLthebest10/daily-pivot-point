@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useSyncExternalStore, type HTMLAttributes, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, useSyncExternalStore, type HTMLAttributes, type ReactNode } from "react";
 
 import { GlassCard } from "@/components/liquid-glass/glass-card";
 import { DEFAULT_GLASS_OPACITY, glassOpacityLevel, subscribeGlassOpacity } from "@/lib/theme-color";
@@ -37,10 +37,34 @@ const serverOpacity = () => DEFAULT_GLASS_OPACITY / 100;
 /** The app's card: a GlassCard that follows the user's opacity setting. */
 const TEXT_TONE = /(?:^|\s)text-(muted-foreground|destructive|primary|success|overdue)(?:\s|$)/;
 
+let glassQueue = 0;
+
 export function Surface({ glass = "hybrid", className, children, style, ...rest }: SurfaceProps) {
   const nested = useContext(InsideGlass);
   const opacity = useSyncExternalStore(subscribeGlassOpacity, glassOpacityLevel, serverOpacity);
   useEffect(watchPageColour, []);
+  // The glass engine photographs the page when a card mounts. A screen full of
+  // cards mounting on tap dropped frames during the tab transition, so cards
+  // paint as plain frosted glass first and switch the real glass on staggered,
+  // just after the transition settles.
+  const [glassOn, setGlassOn] = useState(false);
+  useEffect(() => {
+    if (nested) return;
+    const slot = glassQueue++;
+    const timer = window.setTimeout(() => setGlassOn(true), 280 + (slot % 12) * 45);
+    return () => window.clearTimeout(timer);
+  }, [nested]);
+  if (!nested && !glassOn) {
+    return (
+      <div
+        className={cn("surface-plain rounded-xl backdrop-blur-md", className)}
+        style={{ color: `var(--${TEXT_TONE.exec(className ?? "")?.[1] ?? "foreground"})`, ...style }}
+        {...rest}
+      >
+        <InsideGlass.Provider value>{children}</InsideGlass.Provider>
+      </div>
+    );
+  }
   if (nested) {
     return (
       <div className={cn("surface-plain", className)} {...rest}>
