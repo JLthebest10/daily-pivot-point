@@ -319,7 +319,17 @@
     background-color: var(--glass-tint);
     backdrop-filter: blur(var(--glass-blur)) saturate(110%);
   }
-  .liquid-bar { overflow: visible; }
+  .liquid-bar { overflow: visible; view-transition-name: tab-bar; }
+  /* Module switch: old screen fades/slides out as the new one comes in, in step
+     with the tab capsule, instead of the capsule moving first and the screen after. */
+  ::view-transition-old(root) { animation: page-out 0.22s cubic-bezier(0.32, 0.72, 0, 1) both; }
+  ::view-transition-new(root) { animation: page-in 0.28s cubic-bezier(0.32, 0.72, 0, 1) both; }
+  ::view-transition-old(tab-bar), ::view-transition-new(tab-bar) { animation: none; }
+  @keyframes page-out { to { opacity: 0; transform: translateY(-6px) scale(0.995); } }
+  @keyframes page-in { from { opacity: 0; transform: translateY(10px) scale(0.995); } }
+  @media (prefers-reduced-motion: reduce) {
+    ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+  }
   .liquid-capsule {
     position: absolute;
     left: 0;
