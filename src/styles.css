@@ -137,6 +137,12 @@
     -webkit-tap-highlight-color: transparent;
     /* Glass canvases reach a few px past their cards; the page must not pan sideways for them. */
     overflow-x: clip;
+    /* No visible scrollbar anywhere: only the content moves. */
+    scrollbar-width: none;
+  }
+
+  *::-webkit-scrollbar {
+    display: none;
   }
 
   body {
