@@ -8,7 +8,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { oauthReturnPath } from "@/lib/oauth-return-path";
 import { CEREBRUM_LOGO } from "@/lib/cerebrum-logo";
-import { CEREBRUM_ICON_180 } from "@/lib/cerebrum-icon";
 
 export const Route = createFileRoute("/auth")({
   // `next` brings the visitor back to where sign-in was requested (e.g. the MCP consent screen).
@@ -42,6 +41,7 @@ function AuthPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
@@ -101,44 +101,58 @@ function AuthPage() {
 
   return (
     <main className="relative flex min-h-screen flex-col overflow-hidden bg-black text-white">
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(255,255,255,0.14),transparent_55%)]" />
-      <section className="relative flex flex-1 flex-col items-center justify-center px-6 pt-[calc(2.5rem+env(safe-area-inset-top))] text-center">
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_60%_35%_at_50%_18%,rgba(255,255,255,0.22),transparent_70%)]" />
+      <section className="relative flex flex-1 flex-col items-center justify-center px-6 pb-8 pt-[calc(3rem+env(safe-area-inset-top))] text-center">
         <div className="relative">
-          <div className="absolute inset-0 scale-150 rounded-full bg-white/20 blur-3xl" />
-          <img src={CEREBRUM_ICON_180} alt="Cerebrum" className="relative size-36 rounded-[2rem] shadow-[0_0_80px_rgba(255,255,255,0.35)]" />
+          <div className="absolute inset-0 scale-125 rounded-full bg-white/25 blur-3xl" />
+          <img src={CEREBRUM_LOGO} alt="Cerebrum" className="relative h-20 w-auto drop-shadow-[0_0_35px_rgba(255,255,255,0.55)]" />
         </div>
-        <img src={CEREBRUM_LOGO} alt="Cerebrum" className="mt-7 h-10 w-auto" />
-        <h1 className="mt-5 text-3xl font-semibold tracking-tight">Sua mente, organizada.</h1>
-        <p className="mt-2 max-w-xs text-sm text-white/60">
-          {mode === "reset"
-            ? "Enviaremos um link para redefinir sua senha."
-            : "Seus dados ficam salvos e privados."}
-        </p>
+        <h1 className="mt-8 text-3xl font-semibold tracking-tight">Sua mente, organizada.</h1>
       </section>
 
-      <section className="relative rounded-t-[2.5rem] border-t border-white/15 bg-white/[0.06] px-6 pb-[calc(2rem+env(safe-area-inset-bottom))] pt-8 shadow-[0_-20px_60px_rgba(0,0,0,0.6)] backdrop-blur-2xl">
+      <section className="relative mx-3 mb-[calc(0.75rem+env(safe-area-inset-bottom))] rounded-[2.5rem] border border-white/20 bg-gradient-to-b from-white/[0.14] via-white/[0.06] to-white/[0.03] px-6 pb-8 pt-4 shadow-[0_-25px_80px_rgba(255,255,255,0.14),inset_0_1px_0_rgba(255,255,255,0.35)] backdrop-blur-2xl">
+        <div className="mx-auto mb-6 h-1.5 w-14 rounded-full bg-white/35" />
         <div className="mx-auto w-full max-w-sm">
-          <h2 className="text-xl font-semibold tracking-tight">
-            {mode === "signup" ? "Criar sua conta" : mode === "reset" ? "Recuperar senha" : "Entrar"}
+          <h2 className="text-3xl font-medium tracking-tight">
+            {mode === "signup" ? "Criar conta" : mode === "reset" ? "Recuperar senha" : "Entrar"}
           </h2>
-          <form onSubmit={submit} className="mt-6 space-y-4">
+          <p className="mt-1.5 text-sm text-white/55">
+            {mode === "reset" ? "Enviaremos um link para redefinir sua senha." : "Acesse sua conta para continuar."}
+          </p>
+          <form onSubmit={submit} className="mt-7 space-y-4">
             {mode === "signup" && (
               <div className="space-y-1.5">
-                <Label htmlFor="name" className="text-white/80">Nome</Label>
-                <Input id="name" value={name} onChange={(e) => setName(e.target.value)} required className="h-12 rounded-full border-white/15 bg-black/40 text-white placeholder:text-white/35" />
+                <Label htmlFor="name" className="text-white/85">Nome</Label>
+                <Input id="name" placeholder="Seu nome" value={name} onChange={(e) => setName(e.target.value)} required className="h-12 rounded-xl border-white/20 bg-black/30 text-white placeholder:text-white/35" />
               </div>
             )}
             <div className="space-y-1.5">
-              <Label htmlFor="email" className="text-white/80">E-mail</Label>
-              <Input id="email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required className="h-12 rounded-full border-white/15 bg-black/40 text-white placeholder:text-white/35" />
+              <Label htmlFor="email" className="text-white/85">E-mail</Label>
+              <div className="relative">
+                <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-white/55">✉</span>
+                <Input id="email" type="email" autoComplete="email" placeholder="seu@email.com" value={email} onChange={(e) => setEmail(e.target.value)} required className="h-12 rounded-xl border-white/20 bg-black/30 pl-11 text-white placeholder:text-white/35" />
+              </div>
             </div>
             {mode !== "reset" && (
               <div className="space-y-1.5">
-                <Label htmlFor="password" className="text-white/80">Senha</Label>
-                <Input id="password" type="password" autoComplete={mode === "signup" ? "new-password" : "current-password"} value={password} onChange={(e) => setPassword(e.target.value)} minLength={6} required className="h-12 rounded-full border-white/15 bg-black/40 text-white placeholder:text-white/35" />
+                <Label htmlFor="password" className="text-white/85">Senha</Label>
+                <div className="relative">
+                  <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-white/55">🔒</span>
+                  <Input id="password" type={showPassword ? "text" : "password"} autoComplete={mode === "signup" ? "new-password" : "current-password"} placeholder="••••••••••" value={password} onChange={(e) => setPassword(e.target.value)} minLength={6} required className="h-12 rounded-xl border-white/20 bg-black/30 pl-11 pr-11 text-white placeholder:text-white/35" />
+                  <button type="button" aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"} onClick={() => setShowPassword(!showPassword)} className="absolute right-4 top-1/2 -translate-y-1/2 text-white/55 hover:text-white">
+                    {showPassword ? "🙈" : "👁"}
+                  </button>
+                </div>
+                {mode === "login" && (
+                  <div className="flex justify-end pt-1">
+                    <button type="button" className="text-sm text-white/70 underline-offset-4 hover:text-white hover:underline" onClick={() => setMode("reset")}>
+                      Esqueceu a senha?
+                    </button>
+                  </div>
+                )}
               </div>
             )}
-            <Button type="submit" size="lg" disabled={loading} className="h-12 w-full rounded-full bg-white text-base font-semibold text-black shadow-[0_0_35px_rgba(255,255,255,0.35)] hover:bg-white/90">
+            <Button type="submit" size="lg" disabled={loading} style={{ backgroundColor: "#fff", color: "#000" }} className="h-12 w-full rounded-full text-base font-semibold shadow-[0_0_45px_rgba(255,255,255,0.55)] hover:opacity-90">
               {loading ? "Aguarde..." : mode === "signup" ? "Criar conta" : mode === "reset" ? "Enviar link" : "Entrar"}
             </Button>
           </form>
@@ -148,27 +162,21 @@ function AuthPage() {
               <div className="my-5 flex items-center gap-3 text-xs text-white/45">
                 <span className="h-px flex-1 bg-white/15" /> ou <span className="h-px flex-1 bg-white/15" />
               </div>
-              <Button variant="outline" size="lg" onClick={google} disabled={loading} className="h-12 w-full rounded-full border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white">
+              <Button variant="outline" size="lg" onClick={google} disabled={loading} className="h-12 w-full rounded-full border-white/25 bg-black/20 text-white hover:bg-white/10 hover:text-white">
+                <span className="mr-2 font-bold"><span className="text-[#4285F4]">G</span></span>
                 Continuar com Google
               </Button>
             </>
           )}
 
-          <div className="mt-6 flex flex-col items-start gap-2 text-sm text-white/60">
+          <div className="mt-7 text-center text-sm text-white/55">
             {mode === "login" && (
-              <>
-                <button className="underline-offset-4 hover:text-white hover:underline" onClick={() => setMode("signup")}>
-                  Não tenho conta — criar agora
-                </button>
-                <button className="underline-offset-4 hover:text-white hover:underline" onClick={() => setMode("reset")}>
-                  Esqueci minha senha
-                </button>
+              <>Não tem uma conta?{" "}
+                <button className="font-medium text-white underline underline-offset-4" onClick={() => setMode("signup")}>Cadastre-se</button>
               </>
             )}
             {mode !== "login" && (
-              <button className="underline-offset-4 hover:text-white hover:underline" onClick={() => setMode("login")}>
-                Voltar para o login
-              </button>
+              <button className="font-medium text-white underline underline-offset-4" onClick={() => setMode("login")}>Voltar para o login</button>
             )}
           </div>
         </div>
