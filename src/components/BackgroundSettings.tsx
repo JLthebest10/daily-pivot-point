@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useProfile, useUpdateProfile } from "@/hooks/use-profile";
 import { applyBackgroundColor } from "@/lib/theme-color";
-import { backgroundOverlay, normalizeBackground, ORIGINAL_BACKGROUND, previewBackground, type BackgroundSettings as Settings } from "@/lib/background";
+import { backgroundOverlay, normalizeBackground, ORIGINAL_BACKGROUND, previewBackground, systemBackgroundImage, SYSTEM_BACKGROUND_SIZE, type BackgroundSettings as Settings } from "@/lib/background";
 import { useBackgroundImage } from "@/components/PersonalBackground";
 import { Surface } from "@/components/Surface";
 import { Button } from "@/components/ui/button";
@@ -17,7 +17,7 @@ function PresetThumbnail({ preset }: { preset: Preset }) {
   const settings = normalizeBackground(preset.settings);
   const { data: url } = useBackgroundImage(settings.kind === "image" ? settings.image_path : null);
   const overlay = backgroundOverlay(settings);
-  return <div className="relative h-20 overflow-hidden rounded-lg bg-background" style={settings.kind === "grid" ? { backgroundImage: "linear-gradient(var(--grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--grid-line) 1px, transparent 1px)", backgroundSize: "12px 12px" } : undefined}>
+  return <div className="relative h-20 overflow-hidden rounded-lg bg-background" style={settings.kind === "grid" ? { backgroundImage: systemBackgroundImage("var(--grid-line)"), backgroundSize: SYSTEM_BACKGROUND_SIZE } : undefined}>
     {url && <img src={url} alt="" width={240} height={80} loading="lazy" className="size-full object-cover" style={{ opacity: settings.opacity / 100, filter: `brightness(${settings.brightness / 100})` }} />}
     {overlay.alpha > 0 && <span aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ background: overlay.color, opacity: overlay.alpha * settings.opacity / 100 }} />}
   </div>;
@@ -95,7 +95,7 @@ export function BackgroundSettings() {
     <div><h3 className="text-sm font-semibold">Fundo personalizado</h3><p className="mt-1 text-xs text-muted-foreground">Escolha uma imagem da galeria. Seus fundos ficam privados na sua conta e acompanham seus dispositivos. Os ajustes abaixo afetam só o fundo, não os textos nem o vidro.</p></div>
     <div className="flex flex-wrap gap-2">
       <Button disabled={!profile || busy} onClick={() => input.current?.click()}>{upload.isPending ? <LoaderCircle className="size-4 animate-spin" /> : <ImagePlus className="size-4" />}Escolher imagem da galeria</Button>
-      <Button variant="outline" disabled={!profile || busy} onClick={() => void activate({ ...ORIGINAL_BACKGROUND, color: profile?.background_color })}>Usar grade fina original</Button>
+      <Button variant="outline" disabled={!profile || busy} onClick={() => void activate({ ...ORIGINAL_BACKGROUND, color: profile?.background_color })}>Usar fundo do sistema</Button>
     </div>
     <input ref={input} type="file" accept="image/*" aria-label="Escolher imagem para o fundo" className="hidden" onChange={(e) => { const file = e.target.files?.[0]; if (file) upload.mutate(file); e.target.value = ""; }} />
     {controls.map(({ key, label, min, max, unit }) => <div key={key} className="space-y-2">
@@ -117,6 +117,10 @@ export function BackgroundSettings() {
       }}>Salvar como preset</Button>
       {presets.isError && <p role="alert" className="text-sm">Não foi possível carregar seus presets. <button className="underline" onClick={() => void presets.refetch()}>Tentar novamente</button></p>}
       <div className="grid grid-cols-2 gap-3">
+        <div className="min-w-0 rounded-xl border border-border p-2">
+          <button className="plain-control block w-full text-left" aria-label="Aplicar fundo do sistema" disabled={busy} onClick={() => void activate({ ...ORIGINAL_BACKGROUND, color: profile?.background_color })}><PresetThumbnail preset={{ id: "sistema", name: "Sistema", settings: ORIGINAL_BACKGROUND }} /><span className="mt-2 block truncate text-xs font-medium">Sistema</span></button>
+          <p className="mt-2 flex min-h-9 items-center text-xs text-muted-foreground">Fundo oficial do Cerebrum</p>
+        </div>
         {bank.map((preset) => <div key={preset.id} className="min-w-0 rounded-xl border border-border p-2">
           <button className="plain-control block w-full text-left" aria-label={`Aplicar fundo ${preset.name}`} disabled={busy} onClick={() => void activate(preset.settings)}><PresetThumbnail preset={preset} /><span className="mt-2 block truncate text-xs font-medium">{preset.name}</span></button>
           <button aria-label={`Excluir preset ${preset.name}`} className="plain-control mt-2 flex min-h-9 items-center gap-1 text-xs text-muted-foreground" disabled={remove.isPending || busy} onClick={() => { if (window.confirm(`Excluir o preset “${preset.name}”? O fundo em uso não muda.`)) remove.mutate(preset.id); }}><Trash2 className="size-3.5" />Excluir preset</button>

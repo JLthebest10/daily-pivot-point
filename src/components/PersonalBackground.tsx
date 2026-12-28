@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useProfile } from "@/hooks/use-profile";
 import { applyBackgroundColor, backgroundPalette } from "@/lib/theme-color";
-import { backgroundOverlay, getBackgroundPreview, normalizeBackground, subscribeBackgroundPreview } from "@/lib/background";
+import { backgroundOverlay, getBackgroundPreview, normalizeBackground, subscribeBackgroundPreview, systemBackgroundImage, SYSTEM_BACKGROUND_SIZE } from "@/lib/background";
 import { WALLPAPER_CACHE_KEY, canvasToCacheUrl, readMediaCache, writeMediaCache } from "@/lib/media-cache";
 
 export function useBackgroundImage(path: string | null) {
@@ -130,8 +130,8 @@ export function PersonalBackground() {
       }
       const strength = settings.opacity / 100 * settings.brightness / 100;
       const line = `color-mix(in srgb, var(--grid-line) ${Math.min(100, strength * 100)}%, transparent)`;
-      body.style.backgroundImage = `linear-gradient(${line} 1px, transparent 1px), linear-gradient(90deg, ${line} 1px, transparent 1px)`;
-      body.style.backgroundSize = "28px 28px"; body.style.backgroundRepeat = "repeat";
+      body.style.backgroundImage = systemBackgroundImage(line);
+      body.style.backgroundSize = SYSTEM_BACKGROUND_SIZE; body.style.backgroundRepeat = "no-repeat";
       body.style.removeProperty("background-position");
       body.style.removeProperty("background-attachment");
       const gridOverlay = backgroundOverlay({ ...settings, luminosity: settings.luminosity * settings.opacity / 100 });
