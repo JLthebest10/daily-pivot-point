@@ -9,10 +9,10 @@ import { Label } from "@/components/ui/label";
 export const Route = createFileRoute("/redefinir-senha")({
   head: () => ({
     meta: [
-      { title: "Redefinir senha — Life Hub" },
-      { name: "description", content: "Defina uma nova senha para sua conta do Life Hub." },
-      { property: "og:title", content: "Redefinir senha — Life Hub" },
-      { property: "og:description", content: "Defina uma nova senha para acessar seu Life Hub." },
+      { title: "Redefinir senha — Cerebrum" },
+      { name: "description", content: "Defina uma nova senha para sua conta do Cerebrum." },
+      { property: "og:title", content: "Redefinir senha — Cerebrum" },
+      { property: "og:description", content: "Defina uma nova senha para acessar seu Cerebrum." },
     ],
   }),
   component: ResetPage,

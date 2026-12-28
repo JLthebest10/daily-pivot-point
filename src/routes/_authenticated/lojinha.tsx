@@ -21,12 +21,12 @@ import { Surface } from "@/components/Surface";
 export const Route = createFileRoute("/_authenticated/lojinha")({
   head: () => ({
     meta: [
-      { title: "Devendo na lojinha — Life Hub" },
+      { title: "Devendo na lojinha — Cerebrum" },
       {
         name: "description",
         content: "Registre o que você pegou na lojinha do condomínio e marque como pago.",
       },
-      { property: "og:title", content: "Devendo na lojinha — Life Hub" },
+      { property: "og:title", content: "Devendo na lojinha — Cerebrum" },
       { property: "og:description", content: "Controle o que está pendente na lojinha." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

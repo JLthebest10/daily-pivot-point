@@ -58,10 +58,10 @@ import { Surface } from "@/components/Surface";
 export const Route = createFileRoute("/_authenticated/treino/$id")({
   head: () => ({
     meta: [
-      { title: "Treino — Life Hub" },
+      { title: "Treino — Cerebrum" },
       { name: "description", content: "Registre carga e repetições de cada série do seu treino." },
-      { property: "og:title", content: "Treino — Life Hub" },
-      { property: "og:description", content: "Execute e registre seu treino no Life Hub." },
+      { property: "og:title", content: "Treino — Cerebrum" },
+      { property: "og:description", content: "Execute e registre seu treino no Cerebrum." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],

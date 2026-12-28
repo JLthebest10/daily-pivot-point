@@ -32,10 +32,10 @@ const projectRef = import.meta.env["VITE_SUPABASE_PROJECT_ID"] ?? "project-ref-u
 
 export default defineMcp({
   name: "life-hub-v1",
-  title: "Life Hub V1",
+  title: "Cerebrum V1",
   version: "0.1.0",
   instructions:
-    "Ferramentas do Life Hub para ler e alterar os dados do usuário autenticado: tarefas, hábitos, finanças, treinos, dieta, metas e compras. Comece por get_today para a visão do dia. Datas usam AAAA-MM-DD e horários HH:MM, no fuso de Brasília. Use sempre os ids devolvidos pelas ferramentas de listagem ou criação.",
+    "Ferramentas do Cerebrum para ler e alterar os dados do usuário autenticado: tarefas, hábitos, finanças, treinos, dieta, metas e compras. Comece por get_today para a visão do dia. Datas usam AAAA-MM-DD e horários HH:MM, no fuso de Brasília. Use sempre os ids devolvidos pelas ferramentas de listagem ou criação.",
   auth: auth.oauth.issuer({
     issuer: `https://${projectRef}.supabase.co/auth/v1`,
     acceptedAudiences: "authenticated",

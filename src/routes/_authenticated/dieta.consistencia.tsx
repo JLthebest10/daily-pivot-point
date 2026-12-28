@@ -19,9 +19,9 @@ import { Surface } from "@/components/Surface";
 export const Route = createFileRoute("/_authenticated/dieta/consistencia")({
   head: () => ({
     meta: [
-      { title: "Consistência da dieta — Life Hub" },
+      { title: "Consistência da dieta — Cerebrum" },
       { name: "description", content: "Gráfico da sua consistência alimentar nos últimos 30 dias." },
-      { property: "og:title", content: "Consistência da dieta — Life Hub" },
+      { property: "og:title", content: "Consistência da dieta — Cerebrum" },
       { property: "og:description", content: "Veja sua aderência ao plano alimentar dia a dia." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

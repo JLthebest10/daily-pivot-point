@@ -8,10 +8,10 @@ import { Surface } from "@/components/Surface";
 export const Route = createFileRoute("/_authenticated/insights")({
   head: () => ({
     meta: [
-      { title: "Insights — Life Hub" },
+      { title: "Insights — Cerebrum" },
       { name: "description", content: "Panorama do mês: hábitos, treinos, tarefas e finanças." },
-      { property: "og:title", content: "Insights — Life Hub" },
-      { property: "og:description", content: "Seu desempenho do mês no Life Hub." },
+      { property: "og:title", content: "Insights — Cerebrum" },
+      { property: "og:description", content: "Seu desempenho do mês no Cerebrum." },
     ],
   }),
   component: InsightsPage,

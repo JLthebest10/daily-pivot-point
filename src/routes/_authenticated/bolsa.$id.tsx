@@ -28,9 +28,9 @@ import { Surface } from "@/components/Surface";
 export const Route = createFileRoute("/_authenticated/bolsa/$id")({
   head: () => ({
     meta: [
-      { title: "Checklist da bolsa — Life Hub" },
+      { title: "Checklist da bolsa — Cerebrum" },
       { name: "description", content: "Marque o que já está na bolsa." },
-      { property: "og:title", content: "Checklist da bolsa — Life Hub" },
+      { property: "og:title", content: "Checklist da bolsa — Cerebrum" },
       { property: "og:description", content: "Confira cada item antes de sair de casa." },
     ],
   }),

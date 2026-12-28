@@ -13,12 +13,12 @@ import { Surface } from "@/components/Surface";
 export const Route = createFileRoute("/_authenticated/dieta/evolucao")({
   head: () => ({
     meta: [
-      { title: "Evolução visual — Life Hub" },
+      { title: "Evolução visual — Cerebrum" },
       {
         name: "description",
         content: "Fotos diárias do seu corpo, lado a lado, para acompanhar sua evolução.",
       },
-      { property: "og:title", content: "Evolução visual — Life Hub" },
+      { property: "og:title", content: "Evolução visual — Cerebrum" },
       { property: "og:description", content: "Acompanhe sua evolução corporal em fotos diárias." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

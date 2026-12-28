@@ -11,9 +11,9 @@ import { Surface } from "@/components/Surface";
 export const Route = createFileRoute("/_authenticated/metas")({
   head: () => ({
     meta: [
-      { title: "Metas — Life Hub" },
+      { title: "Metas — Cerebrum" },
       { name: "description", content: "Defina metas pessoais e acompanhe o progresso real." },
-      { property: "og:title", content: "Metas — Life Hub" },
+      { property: "og:title", content: "Metas — Cerebrum" },
       { property: "og:description", content: "Defina metas pessoais e acompanhe o progresso real." },
     ],
   }),

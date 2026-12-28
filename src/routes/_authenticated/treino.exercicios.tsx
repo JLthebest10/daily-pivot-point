@@ -34,9 +34,9 @@ import { Surface } from "@/components/Surface";
 export const Route = createFileRoute("/_authenticated/treino/exercicios")({
   head: () => ({
     meta: [
-      { title: "Biblioteca de exercícios — Life Hub" },
+      { title: "Biblioteca de exercícios — Cerebrum" },
       { name: "description", content: "Seus exercícios com imagem, vídeo e evolução de carga." },
-      { property: "og:title", content: "Biblioteca de exercícios — Life Hub" },
+      { property: "og:title", content: "Biblioteca de exercícios — Cerebrum" },
       { property: "og:description", content: "Crie, pesquise e reutilize exercícios nos seus treinos." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

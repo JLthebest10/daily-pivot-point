@@ -52,16 +52,16 @@ import { Surface } from "@/components/Surface";
 export const Route = createFileRoute("/_authenticated/cartao")({
   head: () => ({
     meta: [
-      { title: "Cartão Cinza — Life Hub" },
+      { title: "Cartão Cinza — Cerebrum" },
       {
         name: "description",
         content:
           "Registre os gastos do cartão e acompanhe o limite disponível do ciclo atual da fatura.",
       },
-      { property: "og:title", content: "Cartão Cinza — Life Hub" },
+      { property: "og:title", content: "Cartão Cinza — Cerebrum" },
       {
         property: "og:description",
-        content: "Controle de limite, gastos e faturas do seu cartão no Life Hub.",
+        content: "Controle de limite, gastos e faturas do seu cartão no Cerebrum.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

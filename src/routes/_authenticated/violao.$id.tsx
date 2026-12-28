@@ -25,9 +25,9 @@ import { Surface } from "@/components/Surface";
 export const Route = createFileRoute("/_authenticated/violao/$id")({
   head: () => ({
     meta: [
-      { title: "Música — Violão — Life Hub" },
+      { title: "Música — Violão — Cerebrum" },
       { name: "description", content: "Ficha da música: acordes, cifra, letra e videoaula." },
-      { property: "og:title", content: "Música — Violão — Life Hub" },
+      { property: "og:title", content: "Música — Violão — Cerebrum" },
       { property: "og:description", content: "Acordes, cifra, letra e videoaula da música." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

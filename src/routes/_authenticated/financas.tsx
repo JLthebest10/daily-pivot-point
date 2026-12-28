@@ -37,9 +37,9 @@ import { Surface } from "@/components/Surface";
 export const Route = createFileRoute("/_authenticated/financas")({
   head: () => ({
     meta: [
-      { title: "Finanças — Life Hub" },
+      { title: "Finanças — Cerebrum" },
       { name: "description", content: "Resumo mensal, lançamentos, compras planejadas e reservas." },
-      { property: "og:title", content: "Finanças — Life Hub" },
+      { property: "og:title", content: "Finanças — Cerebrum" },
       { property: "og:description", content: "Resumo mensal, lançamentos, compras planejadas e reservas." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

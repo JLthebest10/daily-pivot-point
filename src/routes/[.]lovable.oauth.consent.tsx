@@ -33,8 +33,8 @@ export const Route = createFileRoute("/.lovable/oauth/consent")({
   },
   head: () => ({
     meta: [
-      { title: "Autorizar acesso — Life Hub" },
-      { name: "description", content: "Autorize um assistente a acessar o seu Life Hub." },
+      { title: "Autorizar acesso — Cerebrum" },
+      { name: "description", content: "Autorize um assistente a acessar o seu Cerebrum." },
       { name: "robots", content: "noindex" },
     ],
   }),
@@ -47,7 +47,7 @@ function ConsentShell({ title, children }: { title: string; children: React.Reac
   return (
     <main className="flex min-h-screen items-center justify-center px-5 py-12">
       <div className="w-full max-w-sm rounded-2xl border border-border bg-card p-6">
-        <p className="text-sm text-muted-foreground">Life Hub</p>
+        <p className="text-sm text-muted-foreground">Cerebrum</p>
         <h1 className="mt-2 text-xl font-semibold">{title}</h1>
         <div className="mt-4 space-y-4 text-sm text-muted-foreground">{children}</div>
       </div>
@@ -101,9 +101,9 @@ function Consent() {
   }
 
   return (
-    <ConsentShell title={`Conectar ${clientName} ao Life Hub`}>
+    <ConsentShell title={`Conectar ${clientName} ao Cerebrum`}>
       <p>
-        {clientName} poderá ler e alterar os seus dados do Life Hub como se fosse você: tarefas, hábitos,
+        {clientName} poderá ler e alterar os seus dados do Cerebrum como se fosse você: tarefas, hábitos,
         finanças, treinos, dieta, metas e compras.
       </p>
       <dl className="space-y-2 rounded-xl bg-muted/50 p-3 text-foreground">

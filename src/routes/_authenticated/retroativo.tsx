@@ -31,15 +31,15 @@ import { Surface } from "@/components/Surface";
 export const Route = createFileRoute("/_authenticated/retroativo")({
   head: () => ({
     meta: [
-      { title: "Marcar retroativo — Life Hub" },
+      { title: "Marcar retroativo — Cerebrum" },
       {
         name: "description",
         content: "Marque hábitos e tarefas de dias anteriores e atualize sua produtividade.",
       },
-      { property: "og:title", content: "Marcar retroativo — Life Hub" },
+      { property: "og:title", content: "Marcar retroativo — Cerebrum" },
       {
         property: "og:description",
-        content: "Ajuste hábitos e tarefas de dias passados no Life Hub.",
+        content: "Ajuste hábitos e tarefas de dias passados no Cerebrum.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

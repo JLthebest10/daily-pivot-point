@@ -61,7 +61,7 @@ function normalize(text: string) {
     .toLowerCase();
 }
 
-/** Descobre a categoria do Life Hub a partir do descritivo do banco. */
+/** Descobre a categoria do Cerebrum a partir do descritivo do banco. */
 export function categorize(description: string, type: "income" | "expense"): string {
   const text = normalize(description ?? "");
   const rules = type === "income" ? INCOME_RULES : EXPENSE_RULES;

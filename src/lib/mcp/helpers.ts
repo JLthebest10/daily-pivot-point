@@ -22,7 +22,7 @@ export const txTypeArg = z.enum(["gasto", "recebimento"]);
 export function caller(ctx: ToolContext): { db: UserDb; userId: string } {
   const userId = ctx.getUserId();
   if (!ctx.isAuthenticated() || !userId) {
-    throw new ToolError("Não autenticado: conecte-se com um token OAuth válido do Life Hub.");
+    throw new ToolError("Não autenticado: conecte-se com um token OAuth válido do Cerebrum.");
   }
   return { db: supabaseForUser(ctx), userId };
 }

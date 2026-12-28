@@ -16,9 +16,9 @@ export const Route = createFileRoute("/_authenticated/tarefas")({
     meta: [
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
-      { title: "Tarefas — Life Hub" },
+      { title: "Tarefas — Cerebrum" },
       { name: "description", content: "Suas tarefas com prioridade, prazo e categoria." },
-      { property: "og:title", content: "Tarefas — Life Hub" },
+      { property: "og:title", content: "Tarefas — Cerebrum" },
       { property: "og:description", content: "Suas tarefas com prioridade, prazo e categoria." },
     ],
   }),

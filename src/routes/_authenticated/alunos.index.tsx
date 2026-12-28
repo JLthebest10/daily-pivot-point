@@ -31,13 +31,13 @@ import { Surface } from "@/components/Surface";
 export const Route = createFileRoute("/_authenticated/alunos/")({
   head: () => ({
     meta: [
-      { title: "Alunos — Life Hub" },
+      { title: "Alunos — Cerebrum" },
       {
         name: "description",
         content:
           "Gerencie seus alunos de personal: mensalidades, vencimentos e datas de avaliação física com aviso antecipado da reavaliação.",
       },
-      { property: "og:title", content: "Alunos — Life Hub" },
+      { property: "og:title", content: "Alunos — Cerebrum" },
       {
         property: "og:description",
         content: "Mensalidades, vencimentos e avaliações físicas dos seus alunos em um só lugar.",

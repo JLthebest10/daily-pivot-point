@@ -1,4 +1,4 @@
-/* Life Hub service worker: lets the offline video library open without internet.
+/* Cerebrum service worker: lets the offline video library open without internet.
    - Hashed build files (/assets/*) and icons: cache-first.
    - Pages: network-first; when offline, the cached page or a redirect to /offline.
    - Never caches backend/API calls. */

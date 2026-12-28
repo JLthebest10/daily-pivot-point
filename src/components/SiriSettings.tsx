@@ -59,7 +59,7 @@ export function SiriSettings() {
       <SectionTitle>Siri e Atalhos</SectionTitle>
       <Surface className="space-y-4 px-4 py-4">
         <p className="text-sm text-muted-foreground">
-          Crie eventos falando com a Siri, sem abrir o Life Hub. Gere uma chave e cole no Atalho do iPhone.
+          Crie eventos falando com a Siri, sem abrir o Cerebrum. Gere uma chave e cole no Atalho do iPhone.
           A chave só cria eventos na sua conta.
         </p>
 
@@ -115,7 +115,7 @@ export function SiriSettings() {
         <details className="text-sm">
           <summary className="cursor-pointer font-medium">Como montar o Atalho no iPhone</summary>
           <ol className="mt-3 list-decimal space-y-2 pl-5 text-muted-foreground">
-            <li>Abra o app <b>Atalhos</b>, toque em <b>+</b> e dê o nome <b>Novo evento no Life Hub</b> (é a frase que você fala para a Siri).</li>
+            <li>Abra o app <b>Atalhos</b>, toque em <b>+</b> e dê o nome <b>Novo evento no Cerebrum</b> (é a frase que você fala para a Siri).</li>
             <li>Adicione <b>Pedir Entrada</b> → tipo Texto, pergunta “Qual o evento?”.</li>
             <li>Adicione <b>Pedir Entrada</b> → tipo <b>Data e Hora</b>, pergunta “Quando?”.</li>
             <li>Adicione <b>Formatar Data</b> com a data do passo 3 → Formato <b>ISO 8601</b>, ligue “Incluir Hora”.</li>
@@ -126,7 +126,7 @@ export function SiriSettings() {
               Formatada).
             </li>
             <li>Adicione <b>Obter Valor do Dicionário</b> → chave <b>message</b>, e depois <b>Mostrar Resultado</b>. A Siri lê a confirmação.</li>
-            <li>Diga: “E aí Siri, novo evento no Life Hub”.</li>
+            <li>Diga: “E aí Siri, novo evento no Cerebrum”.</li>
           </ol>
           <div className="mt-3 flex items-center gap-2">
             <code className="min-w-0 flex-1 break-all rounded bg-muted px-2 py-1.5 text-[11px]">{endpoint}</code>
