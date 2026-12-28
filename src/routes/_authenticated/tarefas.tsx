@@ -1,9 +1,12 @@
 import { TaskForm } from "@/components/PlannerForms";
-import type { Task } from "@/lib/planner";
+import { isReceivedTask, type Task } from "@/lib/planner";
+import { useProfile } from "@/hooks/use-profile";
+import { toast } from "sonner";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { Plus, Trash2, Pencil } from "lucide-react";
-import { useList, useRemove, useSave } from "@/lib/db";
+import { db, useList, useRemove, useSave } from "@/lib/db";
 import { fromISODate } from "@/lib/format";
 import { Button } from "@/components/ui/button";
 
@@ -29,6 +32,20 @@ function TasksPage() {
   const all = useList<Task>("tasks", { order: { column: "created_at", ascending: false } });
   const save = useSave("tasks");
   const remove = useRemove("tasks", "Tarefa excluída");
+  const { data: profile } = useProfile();
+  const qc = useQueryClient();
+  // Only the owner can delete; whoever received the task leaves the sharing instead.
+  const leave = useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await db.rpc("unshare_task", { p_task_id: id });
+      if (error) throw error;
+    },
+    onSuccess: () => toast.success("Você saiu da tarefa compartilhada."),
+    onError: (e: Error) => toast.error(e.message || "Não foi possível sair da tarefa."),
+    onSettled: () => qc.invalidateQueries({ queryKey: ["tasks"] }),
+  });
+  const removeTask = (task: Task) =>
+    isReceivedTask(task, profile?.id) ? leave.mutate(task.id) : remove.mutate(task.id);
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Task | null>(null);
   const create = () => {
@@ -69,7 +86,7 @@ function TasksPage() {
         <div className="space-y-6">
           <ul className="space-y-7 pt-2">
             {pending.map((t) => (
-              <TaskRow key={t.id} task={t} onToggle={save} onRemove={remove} onEdit={edit} />
+              <TaskRow key={t.id} task={t} received={isReceivedTask(t, profile?.id)} onToggle={save} onRemove={removeTask} onEdit={edit} />
             ))}
           </ul>
           {done.length > 0 && (
@@ -79,7 +96,7 @@ function TasksPage() {
               </h2>
               <ul className="space-y-7 pt-2">
                 {done.map((t) => (
-                  <TaskRow key={t.id} task={t} onToggle={save} onRemove={remove} onEdit={edit} />
+                  <TaskRow key={t.id} task={t} received={isReceivedTask(t, profile?.id)} onToggle={save} onRemove={removeTask} onEdit={edit} />
                 ))}
               </ul>
             </div>
@@ -94,6 +111,7 @@ function TasksPage() {
 
 function TaskRow({
   task,
+  received,
   onToggle,
   onRemove,
   onEdit,
@@ -101,7 +119,8 @@ function TaskRow({
   task: Task;
   onEdit: (task: Task) => void;
   onToggle: ReturnType<typeof useSave>;
-  onRemove: ReturnType<typeof useRemove>;
+  received: boolean;
+  onRemove: (task: Task) => void;
 }) {
   return (
     <li className="flex items-start gap-3.5 px-1">
@@ -118,7 +137,7 @@ function TaskRow({
         <p className={cn("flex items-center gap-2 text-base font-medium leading-snug", task.done && "text-muted-foreground line-through")}>
           <span aria-hidden="true" className={cn("size-1.5 shrink-0 rounded-full", task.priority === "alta" ? "bg-destructive" : task.priority === "media" ? "bg-foreground/50" : "bg-foreground/25")} />
           <span className="truncate">{task.title}</span>
-          {(task.shared_with_user_id || task.shared_with_email) && (
+          {task.shared_with_email && (
             <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-white/25 bg-white/10 px-2 py-0.5 text-[10px] font-medium text-foreground/80">👥 Compartilhada</span>
           )}
         </p>
@@ -142,8 +161,8 @@ function TaskRow({
           variant="ghost"
           className="plain-control shrink-0 text-muted-foreground hover:text-foreground"
           size="icon"
-          aria-label="Excluir"
-          onClick={() => onRemove.mutate(task.id)}
+          aria-label={received ? "Sair da tarefa compartilhada" : "Excluir"}
+          onClick={() => onRemove(task)}
         >
           <Trash2 className="size-4 text-muted-foreground" />
         </Button>

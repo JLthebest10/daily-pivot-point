@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { db, useSave } from "@/lib/db";
 import { toISODate } from "@/lib/format";
-import { type Task, type EventRow, shouldOpenReminder } from "@/lib/planner";
+import { type Task, type EventRow, isReceivedTask, shouldOpenReminder } from "@/lib/planner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -19,6 +19,8 @@ import { REPEAT_OPTIONS } from "@/lib/recurrence";
 import { IMPORTANCE } from "@/lib/importance";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
+import { useQueryClient } from "@tanstack/react-query";
+import { useProfile } from "@/hooks/use-profile";
 const PRIORITIES = [
   { value: "baixa", label: "Baixa" },
   { value: "media", label: "Média" },
@@ -37,6 +39,9 @@ const REMINDERS = [
 
 export function TaskForm({ task, onClose }: { task?: Task | null; onClose: () => void }) {
   const save = useSave("tasks", "Tarefa salva");
+  const qc = useQueryClient();
+  const { data: profile } = useProfile();
+  const received = isReceivedTask(task, profile?.id);
   const [form, setForm] = useState({
     title: task?.title ?? "",
     due_date: task ? (task.due_date ?? "") : toISODate(),
@@ -69,11 +74,17 @@ export function TaskForm({ task, onClose }: { task?: Task | null; onClose: () =>
         category: form.category || "Geral",
         note: form.note || null,
       });
-      const shareEmail = form.share_email.trim();
-      if (shareEmail && shareEmail !== (task?.shared_with_email ?? "")) {
-        const { error } = await db.rpc("share_task", { p_task_id: (saved as { id: string }).id, p_email: shareEmail });
-        if (error) toast.error(error.message || "Não foi possível compartilhar a tarefa.");
-        else toast.success(`Tarefa compartilhada com ${shareEmail}`);
+      const shareEmail = form.share_email.trim().toLowerCase();
+      if (!received && shareEmail !== (task?.shared_with_email ?? "")) {
+        const p_task_id = (saved as { id: string }).id;
+        const { error } = shareEmail
+          ? await db.rpc("share_task", { p_task_id, p_email: shareEmail })
+          : await db.rpc("unshare_task", { p_task_id });
+        if (error) toast.error(error.message || "Não foi possível mudar o compartilhamento.");
+        // Never says whether the e-mail has an account.
+        else if (shareEmail) toast.success(`Se ${shareEmail} tiver conta no Cerebrum, a tarefa vai aparecer lá.`);
+        else toast.success("A tarefa não está mais compartilhada.");
+        void qc.invalidateQueries({ queryKey: ["tasks"] });
       }
       onClose();
       if (
@@ -156,14 +167,18 @@ export function TaskForm({ task, onClose }: { task?: Task | null; onClose: () =>
           checked={form.add_alarm}
           onChange={(v) => setForm({ ...form, add_alarm: v })}
         />
-        <Field label="Compartilhar com (e-mail no Cerebrum, opcional)">
-          <Input
-            type="email"
-            placeholder="pessoa@email.com"
-            value={form.share_email}
-            onChange={(e) => setForm({ ...form, share_email: e.target.value })}
-          />
-        </Field>
+        {received ? (
+          <p className="text-sm text-muted-foreground">Outra pessoa compartilhou esta tarefa com você.</p>
+        ) : (
+          <Field label="Compartilhar com (e-mail no Cerebrum, opcional)">
+            <Input
+              type="email"
+              placeholder="pessoa@email.com"
+              value={form.share_email}
+              onChange={(e) => setForm({ ...form, share_email: e.target.value })}
+            />
+          </Field>
+        )}
         <Field label="Observação">
           <Textarea
             rows={2}

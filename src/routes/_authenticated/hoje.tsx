@@ -191,7 +191,7 @@ function TodayPage() {
                   }
                 >
                   {t.title}
-                  {(t.shared_with_user_id || t.shared_with_email) && (
+                  {t.shared_with_email && (
                     <span className="ml-2 inline-flex items-center gap-1 rounded-full border border-white/25 bg-white/10 px-2 py-0.5 align-middle text-[10px] font-medium text-foreground/80">👥 Compartilhada</span>
                   )}
                 </span>
