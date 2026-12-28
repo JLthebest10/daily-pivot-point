@@ -3,7 +3,8 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useProfile } from "@/hooks/use-profile";
 import { applyBackgroundColor, backgroundPalette } from "@/lib/theme-color";
-import { backgroundOverlay, getBackgroundPreview, normalizeBackground, subscribeBackgroundPreview, systemBackgroundImage, SYSTEM_BACKGROUND_SIZE } from "@/lib/background";
+import { backgroundOverlay, getBackgroundPreview, normalizeBackground, subscribeBackgroundPreview } from "@/lib/background";
+import { SYSTEM_BACKGROUND_IMAGE } from "@/lib/system-background";
 import { WALLPAPER_CACHE_KEY, canvasToCacheUrl, readMediaCache, writeMediaCache } from "@/lib/media-cache";
 
 export function useBackgroundImage(path: string | null) {
@@ -121,19 +122,16 @@ export function PersonalBackground() {
     image.onerror = reset;
     if (settings.kind === "image" && url) image.src = url;
     else {
-      setFixedImage(null);
-      if (settings.kind !== "image") {
-        writeMediaCache(WALLPAPER_CACHE_KEY, null);
-        document.documentElement.style.removeProperty("--cached-wallpaper");
-        document.documentElement.style.removeProperty("--cached-wallpaper-size");
-        document.documentElement.style.removeProperty("--cached-wallpaper-repeat");
-      }
-      const strength = settings.opacity / 100 * settings.brightness / 100;
-      const line = `color-mix(in srgb, var(--grid-line) ${Math.min(100, strength * 100)}%, transparent)`;
-      body.style.backgroundImage = systemBackgroundImage(line);
-      body.style.backgroundSize = SYSTEM_BACKGROUND_SIZE; body.style.backgroundRepeat = "no-repeat";
-      body.style.removeProperty("background-position");
-      body.style.removeProperty("background-attachment");
+      // Official system background: the Cerebrum wallpaper image, default for
+      // new users and never deletable. Adjustments still apply over it.
+      const veil = 1 - settings.opacity / 100;
+      const systemImage = `linear-gradient(color-mix(in srgb, var(--background) ${veil * 100}%, transparent), color-mix(in srgb, var(--background) ${veil * 100}%, transparent)), url("${SYSTEM_BACKGROUND_IMAGE}")`;
+      setFixedImage(systemImage);
+      writeMediaCache(WALLPAPER_CACHE_KEY, SYSTEM_BACKGROUND_IMAGE);
+      body.style.backgroundImage = systemImage;
+      body.style.backgroundSize = "cover"; body.style.backgroundRepeat = "no-repeat";
+      body.style.backgroundPosition = "center";
+      body.style.backgroundAttachment = "fixed";
       const gridOverlay = backgroundOverlay({ ...settings, luminosity: settings.luminosity * settings.opacity / 100 });
       const gridRgb = baseRgb.map((channel) => channel * (1 - gridOverlay.alpha) + (gridOverlay.color === "white" ? 255 : 0) * gridOverlay.alpha);
       adaptContrast(gridRgb[0]!, gridRgb[1]!, gridRgb[2]!);
