@@ -316,7 +316,7 @@ function WeekColumns({
   const days = Array.from({ length: 7 }, (_, i) => toISODate(addDays(monday, i)));
   const today = toISODate();
   return (
-    <div className="-mx-2 grid grid-cols-7 items-stretch gap-1">
+    <div className="-mx-2 grid grid-cols-7 items-stretch gap-0.5">
       {days.map((iso) => {
         const d = fromISODate(iso);
         const isToday = iso === today;
@@ -328,7 +328,7 @@ function WeekColumns({
           <div
             key={iso}
             className={cn(
-              "flex min-h-[64dvh] min-w-0 flex-col overflow-hidden rounded-xl border px-1 py-3 backdrop-blur-md",
+              "flex min-h-[64dvh] min-w-0 flex-col overflow-hidden rounded-md border px-1 py-3 backdrop-blur-md",
               isToday
                 ? "border-white/50 bg-black/40"
                 : "border-white/15 bg-black/30",
@@ -357,7 +357,7 @@ function WeekColumns({
                   role="button"
                   tabIndex={0}
                   onClick={() => onPick(iso)}
-                  className="min-w-0 cursor-pointer overflow-hidden rounded-lg border border-white/20 bg-white/15 px-1 py-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.25)] backdrop-blur-md"
+                  className="min-w-0 cursor-pointer overflow-hidden rounded-md border border-white/15 bg-white/10 px-1 py-1.5 backdrop-blur-md"
                 >
                   {it.time && (
                     <span className="num block text-center text-[10px] font-bold text-white">
