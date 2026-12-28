@@ -262,6 +262,17 @@ function CalendarPage() {
             })}
           </div>
         </Surface>
+      ) : view === "week" ? (
+        <WeekColumns
+          selected={selected}
+          itemsFor={byDate}
+          tasksFor={tasksByDate}
+          onPick={(iso) => {
+            setSelected(iso);
+            setCursor(fromISODate(iso));
+            setView("day");
+          }}
+        />
       ) : (
         <DayCarousel
           key={view}
@@ -282,6 +293,80 @@ function CalendarPage() {
       {open && <EventForm event={editing} date={selected} onClose={() => setOpen(false)} />}
       {editingTask && <TaskForm task={editingTask} onClose={() => setEditingTask(null)} />}
     </>
+  );
+}
+
+
+/** Semana inteira de relance: sete colunas, sem arrastar pro lado. */
+function WeekColumns({
+  selected,
+  itemsFor,
+  tasksFor,
+  onPick,
+}: {
+  selected: string;
+  itemsFor: (iso: string) => EventRow[];
+  tasksFor: (iso: string) => Task[];
+  onPick: (iso: string) => void;
+}) {
+  const start = startOfWeek(fromISODate(selected));
+  const days = Array.from({ length: 7 }, (_, i) => toISODate(addDays(start, i)));
+  const today = toISODate();
+  return (
+    <div className="-mx-2 grid grid-cols-7 gap-1.5">
+      {days.map((iso) => {
+        const d = fromISODate(iso);
+        const isToday = iso === today;
+        const items = [
+          ...itemsFor(iso).map((e) => ({ id: e.id, time: e.start_time ?? "", title: e.title, done: false })),
+          ...tasksFor(iso).map((t) => ({ id: t.id, time: t.due_time ?? "", title: t.title, done: t.done })),
+        ].sort((a, b) => a.time.localeCompare(b.time));
+        return (
+          <button
+            key={iso}
+            type="button"
+            onClick={() => onPick(iso)}
+            aria-label={longDate(d)}
+            className={cn(
+              "plain-control flex min-h-[62dvh] flex-col items-stretch rounded-3xl border px-1.5 py-3 text-left backdrop-blur-md transition-colors",
+              isToday
+                ? "border-white/50 bg-white/15"
+                : "border-white/15 bg-white/5 hover:bg-white/10",
+            )}
+          >
+            <span className="text-center text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+              {WEEKDAYS[d.getDay()]}
+            </span>
+            <span className="num mt-0.5 text-center text-xl font-bold leading-none">{d.getDate()}</span>
+            {isToday && (
+              <span className="mx-auto mt-1.5 rounded-full bg-white px-1.5 py-px text-[9px] font-semibold text-black">
+                Hoje
+              </span>
+            )}
+            <span className="mt-3 flex flex-col gap-1.5">
+              {items.map((it) => (
+                <span
+                  key={it.id}
+                  className="rounded-xl border border-white/10 bg-white/10 px-1.5 py-1.5"
+                >
+                  {it.time && (
+                    <span className="num block text-center text-[10px] font-semibold">{it.time}</span>
+                  )}
+                  <span
+                    className={cn(
+                      "block text-center text-[10px] leading-tight text-foreground/85",
+                      it.done && "text-muted-foreground line-through",
+                    )}
+                  >
+                    {it.title}
+                  </span>
+                </span>
+              ))}
+            </span>
+          </button>
+        );
+      })}
+    </div>
   );
 }
 
