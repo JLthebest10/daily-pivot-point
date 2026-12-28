@@ -110,7 +110,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       { rel: "icon", href: CEREBRUM_FAVICON, type: "image/png" },
       { rel: "apple-touch-icon", href: CEREBRUM_ICON_180, sizes: "180x180" },
-      { rel: "manifest", href: "/manifest.webmanifest?v=4" },
+      { rel: "manifest", href: "/manifest.webmanifest?v=5" },
     ],
     scripts: [{ children: themeScript }],
   }),
