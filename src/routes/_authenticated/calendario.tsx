@@ -144,7 +144,15 @@ function CalendarPage() {
           ).map(([v, label]) => (
             <button
               key={v}
-              onClick={() => setView(v)}
+              onClick={() => {
+                if (v === "day") {
+                  // Tocar em "Dia" sempre volta pro dia atual, com o
+                  // carrossel rebobinando rápido até hoje.
+                  setSelected(toISODate());
+                  setCursor(new Date());
+                }
+                setView(v);
+              }}
               className={cn(
                 "rounded-full border px-3.5 py-1.5 text-xs",
                 view === v
@@ -313,14 +321,36 @@ function DayCarousel({
     [anchor],
   );
 
+  const animating = useRef(false);
   const scrollToDay = useCallback((iso: string, smooth: boolean) => {
     const el = cards.current.get(iso);
     const box = scroller.current;
     if (!el || !box) return;
-    box.scrollTo({
-      left: el.offsetLeft - (box.clientWidth - el.clientWidth) / 2,
-      behavior: smooth ? "smooth" : "auto",
-    });
+    const target = el.offsetLeft - (box.clientWidth - el.clientWidth) / 2;
+    if (!smooth) {
+      box.scrollTo({ left: target, behavior: "auto" });
+      return;
+    }
+    // Rebobina rápido: animação própria curta (o smooth nativo demora
+    // demais atravessando muitos dias), sem snap brigando no caminho.
+    const start = box.scrollLeft;
+    const dist = target - start;
+    if (Math.abs(dist) < 2) return;
+    const duration = Math.min(650, 260 + Math.abs(dist) / 6);
+    const t0 = performance.now();
+    animating.current = true;
+    box.style.scrollSnapType = "none";
+    const step = (now: number) => {
+      const t = Math.min(1, (now - t0) / duration);
+      const eased = 1 - Math.pow(1 - t, 3);
+      box.scrollLeft = start + dist * eased;
+      if (t < 1) requestAnimationFrame(step);
+      else {
+        box.style.scrollSnapType = "";
+        animating.current = false;
+      }
+    };
+    requestAnimationFrame(step);
   }, []);
 
   // Center the selected day on mount and whenever it changes from outside
@@ -362,6 +392,7 @@ function DayCarousel({
     raf.current = requestAnimationFrame(paint);
     window.clearTimeout(settleTimer.current);
     settleTimer.current = window.setTimeout(() => {
+      if (animating.current) return;
       const box = scroller.current;
       if (!box) return;
       const mid = box.scrollLeft + box.clientWidth / 2;
