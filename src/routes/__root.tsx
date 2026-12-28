@@ -14,6 +14,7 @@ import { supabase } from "@/integrations/supabase/client";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { CEREBRUM_ICON_180, CEREBRUM_FAVICON } from "@/lib/cerebrum-icon";
 
 const themeScript = `try{var t=localStorage.getItem('lifehub-theme')||'system';var d=t==='dark'||(t==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',d);var b=localStorage.getItem('lifehub-background');document.documentElement.style.backgroundColor=b||(d?'#18181b':'#faf9f6');var w=localStorage.getItem('lifehub-wallpaper-cache');if(w){var s=document.documentElement.style;s.setProperty('--cached-wallpaper','url("'+w+'")');s.setProperty('--cached-wallpaper-size','cover');s.setProperty('--cached-wallpaper-repeat','no-repeat')}}catch(e){}`;
 
@@ -107,9 +108,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: "https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Space+Grotesk:wght@500;600;700&display=swap",
       },
-      { rel: "icon", href: "/cerebrum-favicon.png", type: "image/png" },
-      { rel: "apple-touch-icon", href: "/cerebrum-icon-180.png", sizes: "180x180" },
-      { rel: "manifest", href: "/manifest.webmanifest?v=3" },
+      { rel: "icon", href: CEREBRUM_FAVICON, type: "image/png" },
+      { rel: "apple-touch-icon", href: CEREBRUM_ICON_180, sizes: "180x180" },
+      { rel: "manifest", href: "/manifest.webmanifest?v=4" },
     ],
     scripts: [{ children: themeScript }],
   }),
