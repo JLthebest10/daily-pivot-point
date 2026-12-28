@@ -8,6 +8,9 @@ export type Task = {
   done: boolean;
   note: string | null;
   add_alarm: boolean;
+  user_id?: string;
+  shared_with_user_id?: string | null;
+  shared_with_email?: string | null;
 };
 
 export type EventRow = {

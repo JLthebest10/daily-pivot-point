@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useSave } from "@/lib/db";
+import { db, useSave } from "@/lib/db";
 import { toISODate } from "@/lib/format";
 import { type Task, type EventRow, shouldOpenReminder } from "@/lib/planner";
 import { Button } from "@/components/ui/button";
@@ -45,6 +45,7 @@ export function TaskForm({ task, onClose }: { task?: Task | null; onClose: () =>
     category: task?.category ?? "Geral",
     note: task?.note ?? "",
     add_alarm: task?.add_alarm ?? false,
+    share_email: task?.shared_with_email ?? "",
   });
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -58,7 +59,7 @@ export function TaskForm({ task, onClose }: { task?: Task | null; onClose: () =>
       return;
     }
     try {
-      await save.mutateAsync({
+      const saved = await save.mutateAsync({
         ...(task ? { id: task.id } : {}),
         title,
         add_alarm: form.add_alarm,
@@ -68,6 +69,12 @@ export function TaskForm({ task, onClose }: { task?: Task | null; onClose: () =>
         category: form.category || "Geral",
         note: form.note || null,
       });
+      const shareEmail = form.share_email.trim();
+      if (shareEmail && shareEmail !== (task?.shared_with_email ?? "")) {
+        const { error } = await db.rpc("share_task", { p_task_id: (saved as { id: string }).id, p_email: shareEmail });
+        if (error) toast.error(error.message || "Não foi possível compartilhar a tarefa.");
+        else toast.success(`Tarefa compartilhada com ${shareEmail}`);
+      }
       onClose();
       if (
         shouldOpenReminder(
@@ -149,6 +156,14 @@ export function TaskForm({ task, onClose }: { task?: Task | null; onClose: () =>
           checked={form.add_alarm}
           onChange={(v) => setForm({ ...form, add_alarm: v })}
         />
+        <Field label="Compartilhar com (e-mail no Cerebrum, opcional)">
+          <Input
+            type="email"
+            placeholder="pessoa@email.com"
+            value={form.share_email}
+            onChange={(e) => setForm({ ...form, share_email: e.target.value })}
+          />
+        </Field>
         <Field label="Observação">
           <Textarea
             rows={2}
@@ -208,7 +223,7 @@ export function EventForm({
       return;
     }
     try {
-      await save.mutateAsync({
+      const saved = await save.mutateAsync({
         ...(event ? { id: event.id } : {}),
         title,
         add_alarm: form.add_alarm,
