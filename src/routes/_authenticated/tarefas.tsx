@@ -118,6 +118,9 @@ function TaskRow({
         <p className={cn("flex items-center gap-2 text-base font-medium leading-snug", task.done && "text-muted-foreground line-through")}>
           <span aria-hidden="true" className={cn("size-1.5 shrink-0 rounded-full", task.priority === "alta" ? "bg-destructive" : task.priority === "media" ? "bg-foreground/50" : "bg-foreground/25")} />
           <span className="truncate">{task.title}</span>
+          {(task.shared_with_user_id || task.shared_with_email) && (
+            <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-white/25 bg-white/10 px-2 py-0.5 text-[10px] font-medium text-foreground/80">👥 Compartilhada</span>
+          )}
         </p>
         <p className="mt-1 pl-3.5 text-[13px] text-muted-foreground">
           {task.due_date ? fromISODate(task.due_date).toLocaleDateString("pt-BR") : "sem data"}
