@@ -426,7 +426,7 @@ function YearView({
         ];
         const isCurrentMonth = new Date().getFullYear() === year && new Date().getMonth() === m;
         return (
-          <div key={label}>
+          <div key={label} className="[content-visibility:auto] [contain-intrinsic-size:auto_220px]">
             <p
               className={cn(
                 "mb-1.5 text-sm font-semibold",
@@ -454,7 +454,7 @@ function YearView({
                       .map((h) => h.name)
                       .join(" · ")}
                     className={cn(
-                      "num mx-auto flex size-5 items-center justify-center rounded-full text-[11px]",
+                      "plain-control num mx-auto flex size-5 items-center justify-center rounded-full text-[11px]",
                       iso === today
                         ? "bg-primary font-semibold text-primary-foreground"
                         : holiday
