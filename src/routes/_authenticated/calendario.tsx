@@ -352,11 +352,12 @@ function WeekColumns({
             </button>
             <div className="mt-3 flex min-w-0 flex-col gap-1.5">
               {items.map((it) => (
-                <button
+                <div
                   key={it.id}
-                  type="button"
+                  role="button"
+                  tabIndex={0}
                   onClick={() => onPick(iso)}
-                  className="plain-control min-w-0 overflow-hidden rounded-lg border border-white/10 bg-white/10 px-1 py-1.5 shadow-none backdrop-filter-none"
+                  className="min-w-0 cursor-pointer overflow-hidden rounded-lg border border-white/20 bg-white/15 px-1 py-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.25)] backdrop-blur-md"
                 >
                   {it.time && (
                     <span className="num block text-center text-[10px] font-bold text-white">
@@ -364,14 +365,20 @@ function WeekColumns({
                     </span>
                   )}
                   <span
+                    style={{
+                      display: "-webkit-box",
+                      WebkitLineClamp: 2,
+                      WebkitBoxOrient: "vertical",
+                      overflow: "hidden",
+                    }}
                     className={cn(
-                      "line-clamp-3 block text-center text-[10px] leading-tight text-foreground/85",
+                      "text-center text-[10px] leading-tight text-foreground/85",
                       it.done && "text-muted-foreground line-through",
                     )}
                   >
                     {it.title}
                   </span>
-                </button>
+                </div>
               ))}
             </div>
           </div>
