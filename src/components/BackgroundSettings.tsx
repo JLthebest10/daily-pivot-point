@@ -5,7 +5,8 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useProfile, useUpdateProfile } from "@/hooks/use-profile";
 import { applyBackgroundColor } from "@/lib/theme-color";
-import { backgroundOverlay, normalizeBackground, ORIGINAL_BACKGROUND, previewBackground, systemBackgroundImage, SYSTEM_BACKGROUND_SIZE, type BackgroundSettings as Settings } from "@/lib/background";
+import { backgroundOverlay, normalizeBackground, ORIGINAL_BACKGROUND, previewBackground, type BackgroundSettings as Settings } from "@/lib/background";
+import { SYSTEM_BACKGROUND_IMAGE } from "@/lib/system-background";
 import { useBackgroundImage } from "@/components/PersonalBackground";
 import { Surface } from "@/components/Surface";
 import { Button } from "@/components/ui/button";
@@ -24,7 +25,8 @@ function PresetThumbnail({ preset }: { preset: Preset }) {
   const settings = normalizeBackground(preset.settings);
   const { data: url } = useBackgroundImage(settings.kind === "image" ? settings.image_path : null);
   const overlay = backgroundOverlay(settings);
-  return <div className="relative h-20 overflow-hidden rounded-lg bg-background" style={settings.kind === "grid" ? { backgroundImage: systemBackgroundImage("var(--grid-line)"), backgroundSize: SYSTEM_BACKGROUND_SIZE } : undefined}>
+  return <div className="relative h-20 overflow-hidden rounded-lg bg-background">
+    {settings.kind === "grid" && <img src={SYSTEM_BACKGROUND_IMAGE} alt="" width={240} height={80} loading="lazy" className="size-full object-cover" style={{ opacity: settings.opacity / 100, filter: `brightness(${settings.brightness / 100})` }} />}
     {url && <img src={url} alt="" width={240} height={80} loading="lazy" className="size-full object-cover" style={{ opacity: settings.opacity / 100, filter: `brightness(${settings.brightness / 100})` }} />}
     {overlay.alpha > 0 && <span aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ background: overlay.color, opacity: overlay.alpha * settings.opacity / 100 }} />}
   </div>;
