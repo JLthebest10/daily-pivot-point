@@ -36,6 +36,7 @@ import {
 } from "@/lib/theme-color";
 import { useQueryClient } from "@tanstack/react-query";
 import { prefetchList } from "@/lib/db";
+import { CEREBRUM_LOGO } from "@/lib/cerebrum-logo";
 import { supabase } from "@/integrations/supabase/client";
 import { useProfile } from "@/hooks/use-profile";
 import { useTheme } from "@/hooks/use-theme";
@@ -218,7 +219,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <PersonalBackground />
       <aside className="glass fixed inset-y-0 left-0 hidden w-60 flex-col border-r border-sidebar-border px-3 py-6 lg:flex">
         <div className="px-3">
-          <p className="text-base font-semibold tracking-tight">Cerebrum</p>
+          <div className="flex items-center gap-2"><img src={CEREBRUM_LOGO} alt="" className="h-7 w-auto shrink-0" /><p className="text-base font-semibold tracking-tight">Cerebrum</p></div>
           <p className="truncate text-xs text-muted-foreground">{profile?.name || "..."}</p>
         </div>
 
@@ -264,7 +265,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <header className="relative z-30 flex items-center justify-between gap-3 px-5 pb-2 pt-[calc(1.5rem+env(safe-area-inset-top))] lg:hidden" data-testid="floating-header">
         <Link to="/hoje" className="flex min-w-0 items-center gap-2.5 rounded-sm focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring">
-          <img src="/favicon.png" alt="" width={28} height={28} className="size-7 shrink-0 rounded-md grayscale" />
+          <img src={CEREBRUM_LOGO} alt="" className="h-8 w-auto shrink-0" />
           <span className="whitespace-nowrap text-xl font-medium tracking-tight">Cerebrum</span>
         </Link>
         <div className="flex shrink-0 items-center gap-2">
