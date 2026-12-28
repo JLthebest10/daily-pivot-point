@@ -1,7 +1,7 @@
 import { AlarmClock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-export const SHORTCUT_NAME = "Life Hub Lembrete 2";
+export const SHORTCUT_NAME = "Cerebrum Lembrete 2";
 
 /** Builds the local (no timezone) ISO text "YYYY-MM-DDTHH:MM:SS|Title" from DB date (YYYY-MM-DD) and time (HH:MM[:SS]). */
 export function buildReminderText(date: string, time: string, title: string): string | null {
@@ -16,7 +16,7 @@ export function buildReminderUrl(text: string) {
   return `shortcuts://run-shortcut?name=${encodeURIComponent(SHORTCUT_NAME)}&input=text&text=${encodeURIComponent(text)}`;
 }
 
-/** Opens iOS Shortcuts running "Life Hub Lembrete 2", which creates a Reminder. */
+/** Opens iOS Shortcuts running "Cerebrum Lembrete 2", which creates a Reminder. */
 export function AlarmButton({
   date,
   time,

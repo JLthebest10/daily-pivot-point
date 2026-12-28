@@ -27,12 +27,12 @@ export const Route = createFileRoute("/_authenticated/hoje")({
   validateSearch: z.object({ history: z.boolean().optional() }),
   head: () => ({
     meta: [
-      { title: "Hoje — Life Hub" },
+      { title: "Hoje — Cerebrum" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "description", content: "Seu resumo do dia: hábitos, tarefas e compromissos." },
-      { property: "og:title", content: "Hoje — Life Hub" },
-      { property: "og:description", content: "Seu resumo do dia no Life Hub." },
+      { property: "og:title", content: "Hoje — Cerebrum" },
+      { property: "og:description", content: "Seu resumo do dia no Cerebrum." },
     ],
   }),
   component: TodayPage,

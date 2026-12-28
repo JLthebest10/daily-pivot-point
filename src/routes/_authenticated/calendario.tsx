@@ -32,9 +32,9 @@ export const Route = createFileRoute("/_authenticated/calendario")({
     meta: [
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
-      { title: "Calendário — Life Hub" },
+      { title: "Calendário — Cerebrum" },
       { name: "description", content: "Seus compromissos por mês, semana e dia com lembretes." },
-      { property: "og:title", content: "Calendário — Life Hub" },
+      { property: "og:title", content: "Calendário — Cerebrum" },
       {
         property: "og:description",
         content: "Seus compromissos por mês, semana e dia com lembretes.",

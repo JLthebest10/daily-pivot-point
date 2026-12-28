@@ -44,9 +44,9 @@ import { Surface } from "@/components/Surface";
 export const Route = createFileRoute("/_authenticated/dieta/calorias")({
   head: () => ({
     meta: [
-      { title: "Acompanhamento calórico — Life Hub" },
+      { title: "Acompanhamento calórico — Cerebrum" },
       { name: "description", content: "Calorias ingeridas, exercícios, déficit diário e semanal e evolução do peso." },
-      { property: "og:title", content: "Acompanhamento calórico — Life Hub" },
+      { property: "og:title", content: "Acompanhamento calórico — Cerebrum" },
       { property: "og:description", content: "Déficit calórico transparente, dia a dia e semana a semana." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

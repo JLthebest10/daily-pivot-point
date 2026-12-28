@@ -11,9 +11,9 @@ import { Surface } from "@/components/Surface";
 export const Route = createFileRoute("/offline")({
   head: () => ({
     meta: [
-      { title: "Vídeos offline — Life Hub" },
+      { title: "Vídeos offline — Cerebrum" },
       { name: "description", content: "Videoaulas de violão guardadas neste aparelho para assistir sem internet." },
-      { property: "og:title", content: "Vídeos offline — Life Hub" },
+      { property: "og:title", content: "Vídeos offline — Cerebrum" },
       { property: "og:description", content: "Assista às suas videoaulas de violão sem internet." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -138,7 +138,7 @@ function OfflinePage() {
                 ))
               )}
             </ul>
-            <p className="mt-4 text-[11px] text-muted-foreground">Remover um vídeo não apaga a música nem a cifra. No iPhone, adicione o Life Hub à Tela de Início para o sistema não apagar os vídeos sozinho.</p>
+            <p className="mt-4 text-[11px] text-muted-foreground">Remover um vídeo não apaga a música nem a cifra. No iPhone, adicione o Cerebrum à Tela de Início para o sistema não apagar os vídeos sozinho.</p>
           </>
         )}
       </div>

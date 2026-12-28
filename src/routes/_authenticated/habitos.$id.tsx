@@ -21,9 +21,9 @@ import { Surface } from "@/components/Surface";
 export const Route = createFileRoute("/_authenticated/habitos/$id")({
   head: () => ({
     meta: [
-      { title: "Análise do hábito — Life Hub" },
+      { title: "Análise do hábito — Cerebrum" },
       { name: "description", content: "Sequências, consistência e histórico completo do hábito." },
-      { property: "og:title", content: "Análise do hábito — Life Hub" },
+      { property: "og:title", content: "Análise do hábito — Cerebrum" },
       {
         property: "og:description",
         content: "Sequências, consistência e histórico completo do hábito.",

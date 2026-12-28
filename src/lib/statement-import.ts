@@ -1,6 +1,6 @@
 /**
  * Leitura de extratos bancários (OFX e CSV) — 100% no navegador.
- * Gera lançamentos prontos para revisão antes de salvar no Life Hub.
+ * Gera lançamentos prontos para revisão antes de salvar no Cerebrum.
  */
 import { categorize, paymentLabel } from "./tx-rules";
 

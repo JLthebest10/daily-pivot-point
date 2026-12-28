@@ -14,9 +14,9 @@ import { Surface } from "@/components/Surface";
 export const Route = createFileRoute("/_authenticated/violao/acordes")({
   head: () => ({
     meta: [
-      { title: "Biblioteca de Acordes — Violão — Life Hub" },
+      { title: "Biblioteca de Acordes — Violão — Cerebrum" },
       { name: "description", content: "Diagramas de acordes de violão pesquisáveis por nome e categoria." },
-      { property: "og:title", content: "Biblioteca de Acordes — Life Hub" },
+      { property: "og:title", content: "Biblioteca de Acordes — Cerebrum" },
       { property: "og:description", content: "Encontre qualquer acorde de violão pelo nome e veja o diagrama." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

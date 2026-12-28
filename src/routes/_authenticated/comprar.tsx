@@ -13,12 +13,12 @@ import { Surface } from "@/components/Surface";
 export const Route = createFileRoute("/_authenticated/comprar")({
   head: () => ({
     meta: [
-      { title: "Comprar — Life Hub" },
+      { title: "Comprar — Cerebrum" },
       {
         name: "description",
         content: "Lista do que você precisa comprar, com ordem de prioridade arrastável.",
       },
-      { property: "og:title", content: "Comprar — Life Hub" },
+      { property: "og:title", content: "Comprar — Cerebrum" },
       {
         property: "og:description",
         content: "Anote o que precisa comprar e organize por prioridade.",

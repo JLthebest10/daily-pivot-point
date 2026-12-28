@@ -38,9 +38,9 @@ import { Surface } from "@/components/Surface";
 export const Route = createFileRoute("/_authenticated/dieta/")({
   head: () => ({
     meta: [
-      { title: "Dieta — Life Hub" },
+      { title: "Dieta — Cerebrum" },
       { name: "description", content: "Registre suas refeições do dia e acompanhe sua evolução." },
-      { property: "og:title", content: "Dieta — Life Hub" },
+      { property: "og:title", content: "Dieta — Cerebrum" },
       { property: "og:description", content: "Refeições, checks diários e evolução visual." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

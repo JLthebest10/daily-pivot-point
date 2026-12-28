@@ -14,10 +14,10 @@ export const Route = createFileRoute("/auth")({
     typeof s["next"] === "string" ? { next: s["next"] } : {},
   head: () => ({
     meta: [
-      { title: "Entrar no Life Hub" },
-      { name: "description", content: "Acesse seu Life Hub: hábitos, treino, finanças e metas." },
-      { property: "og:title", content: "Entrar no Life Hub" },
-      { property: "og:description", content: "Acesse seu painel pessoal do Life Hub." },
+      { title: "Entrar no Cerebrum" },
+      { name: "description", content: "Acesse seu Cerebrum: hábitos, treino, finanças e metas." },
+      { property: "og:title", content: "Entrar no Cerebrum" },
+      { property: "og:description", content: "Acesse seu painel pessoal do Cerebrum." },
     ],
   }),
   component: AuthPage,
@@ -62,7 +62,7 @@ function AuthPage() {
           },
         });
         if (error) throw error;
-        toast.success("Conta criada! Bem-vindo ao Life Hub.");
+        toast.success("Conta criada! Bem-vindo ao Cerebrum.");
         goAfterAuth();
       } else if (mode === "login") {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
@@ -101,7 +101,7 @@ function AuthPage() {
     <main className="flex min-h-screen items-center justify-center px-5 py-12">
       <div className="w-full max-w-sm">
         <Link to="/" className="text-sm text-muted-foreground">
-          ← Life Hub
+          ← Cerebrum
         </Link>
         <h1 className="mt-6 text-2xl font-semibold">
           {mode === "signup"

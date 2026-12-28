@@ -26,9 +26,9 @@ import { Surface } from "@/components/Surface";
 export const Route = createFileRoute("/_authenticated/flashcards/")({
   head: () => ({
     meta: [
-      { title: "Flashcards — Life Hub" },
+      { title: "Flashcards — Cerebrum" },
       { name: "description", content: "Assuntos que você precisa transformar em flashcards." },
-      { property: "og:title", content: "Flashcards — Life Hub" },
+      { property: "og:title", content: "Flashcards — Cerebrum" },
       { property: "og:description", content: "Organize os assuntos que você precisa transformar em conhecimento." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

@@ -7,13 +7,13 @@ export const Route = createFileRoute("/_authenticated/produtividade")({
   },
   head: () => ({
     meta: [
-      { title: "Histórico de produtividade — Life Hub" },
+      { title: "Histórico de produtividade — Cerebrum" },
       {
         name: "description",
-        content: "Veja sua produtividade diária em anéis, mês a mês, no Life Hub.",
+        content: "Veja sua produtividade diária em anéis, mês a mês, no Cerebrum.",
       },
-      { property: "og:title", content: "Histórico de produtividade — Life Hub" },
-      { property: "og:description", content: "Seus anéis de produtividade diária no Life Hub." },
+      { property: "og:title", content: "Histórico de produtividade — Cerebrum" },
+      { property: "og:description", content: "Seus anéis de produtividade diária no Cerebrum." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],

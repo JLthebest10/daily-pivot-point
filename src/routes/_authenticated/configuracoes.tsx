@@ -20,10 +20,10 @@ import { Surface } from "@/components/Surface";
 export const Route = createFileRoute("/_authenticated/configuracoes")({
   head: () => ({
     meta: [
-      { title: "Configurações — Life Hub" },
-      { name: "description", content: "Ajuste seu nome, tema e metas pessoais no Life Hub." },
-      { property: "og:title", content: "Configurações — Life Hub" },
-      { property: "og:description", content: "Preferências e metas do seu Life Hub." },
+      { title: "Configurações — Cerebrum" },
+      { name: "description", content: "Ajuste seu nome, tema e metas pessoais no Cerebrum." },
+      { property: "og:title", content: "Configurações — Cerebrum" },
+      { property: "og:description", content: "Preferências e metas do seu Cerebrum." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
