@@ -1,13 +1,14 @@
 import { EventForm, TaskForm } from "@/components/PlannerForms";
 import type { EventRow, Task } from "@/lib/planner";
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { z } from "zod";
-import { ChevronLeft, ChevronRight, Plus, Trash2, Pencil } from "lucide-react";
+import { ChevronLeft, ChevronRight, Plus, Trash2 } from "lucide-react";
 import { useList, useRemove } from "@/lib/db";
 import {
   MONTHS,
   WEEKDAYS,
+  WEEKDAYS_FULL,
   addDays,
   fromISODate,
   longDate,
@@ -109,9 +110,6 @@ function CalendarPage() {
   const monthStart = new Date(cursor.getFullYear(), cursor.getMonth(), 1);
   const gridStart = startOfWeek(monthStart);
   const gridDays = Array.from({ length: 42 }, (_, i) => addDays(gridStart, i));
-  const weekDays = Array.from({ length: 7 }, (_, i) =>
-    addDays(startOfWeek(fromISODate(selected)), i),
-  );
 
   return (
     <>
@@ -256,25 +254,17 @@ function CalendarPage() {
             })}
           </div>
         </Surface>
-      ) : view === "week" ? (
-        <div className="space-y-3">
-          {weekDays.map((d) => (
-            <DayBlock
-              key={toISODate(d)}
-              date={d}
-              items={byDate(toISODate(d))}
-              tasks={tasksByDate(toISODate(d))}
-              onEdit={editEvent}
-              onEditTask={setEditingTask}
-              onRemove={(id) => remove.mutate(id)}
-            />
-          ))}
-        </div>
       ) : (
-        <DayBlock
-          date={fromISODate(selected)}
-          items={byDate(selected)}
-          tasks={tasksByDate(selected)}
+        <DayCarousel
+          key={view}
+          mode={view}
+          selected={selected}
+          onSelect={(iso) => {
+            setSelected(iso);
+            setCursor(fromISODate(iso));
+          }}
+          itemsFor={byDate}
+          tasksFor={tasksByDate}
           onEdit={editEvent}
           onEditTask={setEditingTask}
           onRemove={(id) => remove.mutate(id)}
@@ -287,8 +277,164 @@ function CalendarPage() {
   );
 }
 
-function DayBlock({
+const CAROUSEL_SPAN = 60; // days rendered each side of the anchor; recenters before running out
+
+function DayCarousel({
+  mode,
+  selected,
+  onSelect,
+  itemsFor,
+  tasksFor,
+  onEdit,
+  onEditTask,
+  onRemove,
+}: {
+  mode: "week" | "day";
+  selected: string;
+  onSelect: (iso: string) => void;
+  itemsFor: (iso: string) => EventRow[];
+  tasksFor: (iso: string) => Task[];
+  onEdit: (event: EventRow) => void;
+  onEditTask: (task: Task) => void;
+  onRemove: (id: string) => void;
+}) {
+  const scroller = useRef<HTMLDivElement>(null);
+  const cards = useRef(new Map<string, HTMLDivElement>());
+  const [anchor, setAnchor] = useState(selected);
+  const [center, setCenter] = useState(selected);
+  const settleTimer = useRef<number | undefined>(undefined);
+  const raf = useRef(0);
+
+  const days = useMemo(
+    () =>
+      Array.from({ length: CAROUSEL_SPAN * 2 + 1 }, (_, i) =>
+        toISODate(addDays(fromISODate(anchor), i - CAROUSEL_SPAN)),
+      ),
+    [anchor],
+  );
+
+  const scrollToDay = useCallback((iso: string, smooth: boolean) => {
+    const el = cards.current.get(iso);
+    const box = scroller.current;
+    if (!el || !box) return;
+    box.scrollTo({
+      left: el.offsetLeft - (box.clientWidth - el.clientWidth) / 2,
+      behavior: smooth ? "smooth" : "auto",
+    });
+  }, []);
+
+  // Center the selected day on mount and whenever it changes from outside
+  // (arrows, month/year pick, ?date=). Scrolling itself updates `center`
+  // first, so this only fires for external jumps.
+  useLayoutEffect(() => {
+    if (selected === center) return;
+    if (!days.includes(selected)) {
+      setAnchor(selected);
+      setCenter(selected);
+      return;
+    }
+    setCenter(selected);
+    scrollToDay(selected, true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selected]);
+
+  useLayoutEffect(() => {
+    scrollToDay(center, false);
+    paint();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [anchor]);
+
+  /** Scale/opacity from distance to center: transform+opacity only, no blur. */
+  const paint = useCallback(() => {
+    const box = scroller.current;
+    if (!box) return;
+    const mid = box.scrollLeft + box.clientWidth / 2;
+    for (const el of cards.current.values()) {
+      const d = Math.abs(el.offsetLeft + el.clientWidth / 2 - mid) / el.clientWidth;
+      const t = Math.min(d, 1);
+      el.style.transform = `scale(${1 - t * 0.06})`;
+      el.style.opacity = String(1 - t * 0.45);
+    }
+  }, []);
+
+  const onScroll = () => {
+    cancelAnimationFrame(raf.current);
+    raf.current = requestAnimationFrame(paint);
+    window.clearTimeout(settleTimer.current);
+    settleTimer.current = window.setTimeout(() => {
+      const box = scroller.current;
+      if (!box) return;
+      const mid = box.scrollLeft + box.clientWidth / 2;
+      let best: string | null = null;
+      let bestDist = Infinity;
+      for (const [iso, el] of cards.current) {
+        const dist = Math.abs(el.offsetLeft + el.clientWidth / 2 - mid);
+        if (dist < bestDist) {
+          bestDist = dist;
+          best = iso;
+        }
+      }
+      if (!best) return;
+      setCenter(best);
+      if (best !== selected) onSelect(best);
+      const idx = days.indexOf(best);
+      if (idx < 14 || idx > days.length - 15) setAnchor(best);
+    }, 90);
+  };
+
+  const weekDots = useMemo(() => {
+    const start = startOfWeek(fromISODate(center));
+    return Array.from({ length: 7 }, (_, i) => toISODate(addDays(start, i)));
+  }, [center]);
+
+  return (
+    <div className="-mx-4">
+      <div
+        ref={scroller}
+        onScroll={onScroll}
+        className="flex snap-x snap-mandatory gap-3 overflow-x-auto px-[9%] pb-2 pt-1"
+      >
+        {days.map((iso) => (
+          <div
+            key={iso}
+            ref={(el) => {
+              if (el) cards.current.set(iso, el);
+              else cards.current.delete(iso);
+            }}
+            className="w-[82%] shrink-0 snap-center will-change-transform"
+          >
+            <DayCard
+              date={fromISODate(iso)}
+              expanded={mode === "day"}
+              items={itemsFor(iso)}
+              tasks={tasksFor(iso)}
+              onEdit={onEdit}
+              onEditTask={onEditTask}
+              onRemove={onRemove}
+            />
+          </div>
+        ))}
+      </div>
+      {mode === "week" && (
+        <div className="mt-1 flex items-center justify-center gap-1.5" aria-hidden>
+          {weekDots.map((iso) => (
+            <span
+              key={iso}
+              className={cn(
+                "rounded-full transition-all duration-300",
+                iso === center ? "h-1.5 w-5 bg-foreground" : "size-1.5 bg-foreground/30",
+              )}
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function DayCard({
   date,
+  expanded,
   items,
   tasks,
   onRemove,
@@ -296,18 +442,45 @@ function DayBlock({
   onEditTask,
 }: {
   date: Date;
+  expanded: boolean;
   items: EventRow[];
   tasks: Task[];
   onRemove: (id: string) => void;
   onEdit: (event: EventRow) => void;
   onEditTask: (task: Task) => void;
 }) {
+  const iso = toISODate(date);
+  const isToday = iso === toISODate();
+  const holidays = holidaysOn(iso);
+  const empty = items.length === 0 && tasks.length === 0;
   return (
-    <Surface glass="liquid" className="p-4">
-      <h2 className="text-sm font-medium capitalize">{longDate(date)}</h2>
-      {holidaysOn(toISODate(date)).length > 0 && (
-        <div className="mt-1.5 flex flex-wrap gap-1.5">
-          {holidaysOn(toISODate(date)).map((h) => (
+    <Surface
+      glass="liquid"
+      className={cn(
+        "flex flex-col p-5",
+        expanded ? "min-h-[62dvh]" : "min-h-[52dvh]",
+        isToday && "ring-1 ring-foreground/60",
+      )}
+    >
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <p className="text-xs font-medium uppercase tracking-widest text-muted-foreground">
+            {WEEKDAYS_FULL[date.getDay()]}
+          </p>
+          <p className="num mt-1 text-5xl font-semibold leading-none">{date.getDate()}</p>
+          <p className="mt-1.5 text-sm text-muted-foreground">
+            {MONTHS[date.getMonth()]} de {date.getFullYear()}
+          </p>
+        </div>
+        {isToday && (
+          <span className="rounded-full bg-primary px-2.5 py-1 text-[11px] font-semibold text-primary-foreground">
+            Hoje
+          </span>
+        )}
+      </div>
+      {holidays.length > 0 && (
+        <div className="mt-3 flex flex-wrap gap-1.5">
+          {holidays.map((h) => (
             <span
               key={h.name}
               className="rounded-full bg-overdue/10 px-2 py-0.5 text-[11px] font-medium text-overdue"
@@ -317,84 +490,73 @@ function DayBlock({
           ))}
         </div>
       )}
-      {items.length === 0 && tasks.length === 0 ? (
-        <p className="mt-2 text-sm text-muted-foreground">Nada agendado.</p>
-      ) : items.length === 0 ? null : (
-        <ul className="mt-3 space-y-2">
+      {empty ? (
+        <p className="mt-8 text-center text-sm text-muted-foreground">Nada agendado.</p>
+      ) : (
+        <ul className="mt-5 space-y-1">
           {items.map((e) => (
-            <li
-              key={e.id}
-              className={cn(
-                "flex items-start gap-3 border-l-2 pl-3",
-                importanceOf(e.importance).border,
-              )}
-            >
-              <div className="min-w-0 flex-1">
-                <p className="num text-sm font-medium">
-                  {e.start_time ?? "--:--"} — {e.title}
-                </p>
-                <p className="text-xs text-muted-foreground">
+            <li key={e.id} className="group flex items-center gap-3 rounded-xl px-2 py-2">
+              <span className="num w-12 shrink-0 text-sm font-semibold">{e.start_time ?? "--:--"}</span>
+              <button
+                type="button"
+                onClick={() => onEdit(e)}
+                className="plain-control min-w-0 flex-1 text-left"
+                aria-label={`Editar compromisso ${e.title}`}
+              >
+                <span className="block truncate text-sm font-medium">{e.title}</span>
+                <span className="block truncate text-xs text-muted-foreground">
                   <span className={importanceOf(e.importance).text}>
                     {importanceOf(e.importance).label}
                   </span>{" "}
                   · {e.category}
                   {e.location ? ` · ${e.location}` : ""} · {e.duration_min}min
                   {e.reminder_min !== null ? ` · lembrete ${e.reminder_min}min antes` : ""}
-                </p>
+                </span>
                 {e.description && (
-                  <p className="mt-1 text-xs text-muted-foreground">{e.description}</p>
+                  <span className="mt-0.5 block truncate text-xs text-muted-foreground">
+                    {e.description}
+                  </span>
                 )}
-              </div>
-              <Button
-                variant="ghost"
-                size="icon"
-                aria-label={`Editar compromisso ${e.title}`}
-                onClick={() => onEdit(e)}
-              >
-                <Pencil className="size-4" />
-              </Button>
-              <AlarmButton date={e.date} time={e.start_time} title={e.title} />
-              <Button
-                variant="ghost"
-                size="icon"
-                aria-label="Excluir"
-                onClick={() => onRemove(e.id)}
-              >
-                <Trash2 className="size-4 text-muted-foreground" />
-              </Button>
+              </button>
+              <span className="flex shrink-0 items-center opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100">
+                <AlarmButton date={e.date} time={e.start_time} title={e.title} />
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label="Excluir"
+                  onClick={() => onRemove(e.id)}
+                >
+                  <Trash2 className="size-4 text-muted-foreground" />
+                </Button>
+              </span>
             </li>
           ))}
-        </ul>
-      )}
-      {tasks.length > 0 && (
-        <ul className="mt-3 space-y-2">
           {tasks.map((t) => (
-            <li
-              key={t.id}
-              className="flex items-start gap-3 border-l-2 border-muted-foreground/40 pl-3"
-            >
-              <div className="min-w-0 flex-1">
-                <p
+            <li key={t.id} className="group flex items-center gap-3 rounded-xl px-2 py-2">
+              <span className="num w-12 shrink-0 text-sm font-semibold">{t.due_time ?? "--:--"}</span>
+              <button
+                type="button"
+                onClick={() => onEditTask(t)}
+                className="plain-control min-w-0 flex-1 text-left"
+                aria-label={`Editar tarefa ${t.title}`}
+              >
+                <span
                   className={cn(
-                    "num text-sm font-medium",
+                    "block truncate text-sm font-medium",
                     t.done && "text-muted-foreground line-through",
                   )}
                 >
-                  {t.due_time ?? "--:--"} — {t.title}
-                </p>
-                <p className="text-xs text-muted-foreground">
+                  {t.title}
+                </span>
+                <span className="block truncate text-xs text-muted-foreground">
                   Tarefa · {t.category} · prioridade {t.priority}
-                </p>
-              </div>
-              <Button
-                variant="ghost"
-                size="icon"
-                aria-label={`Editar tarefa ${t.title}`}
-                onClick={() => onEditTask(t)}
-              >
-                <Pencil className="size-4" />
-              </Button>
-              {!t.done && <AlarmButton date={t.due_date} time={t.due_time} title={t.title} />}
+                </span>
+              </button>
+              {!t.done && (
+                <span className="flex shrink-0 items-center opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100">
+                  <AlarmButton date={t.due_date} time={t.due_time} title={t.title} />
+                </span>
+              )}
             </li>
           ))}
         </ul>
