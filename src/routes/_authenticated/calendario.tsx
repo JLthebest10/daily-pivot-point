@@ -297,7 +297,8 @@ function CalendarPage() {
 }
 
 
-/** Semana inteira de relance: sete colunas, sem arrastar pro lado. */
+/** Semana inteira de relance: sete colunas verticais lado a lado,
+ *  segunda a domingo, cards altos de vidro com a mesma altura. */
 function WeekColumns({
   selected,
   itemsFor,
@@ -309,11 +310,13 @@ function WeekColumns({
   tasksFor: (iso: string) => Task[];
   onPick: (iso: string) => void;
 }) {
-  const start = startOfWeek(fromISODate(selected));
-  const days = Array.from({ length: 7 }, (_, i) => toISODate(addDays(start, i)));
+  // Segunda-feira da semana do dia selecionado.
+  const base = fromISODate(selected);
+  const monday = addDays(base, -((base.getDay() + 6) % 7));
+  const days = Array.from({ length: 7 }, (_, i) => toISODate(addDays(monday, i)));
   const today = toISODate();
   return (
-    <div className="-mx-2 grid grid-cols-7 gap-1.5">
+    <div className="-mx-2 grid grid-cols-7 items-stretch gap-1.5">
       {days.map((iso) => {
         const d = fromISODate(iso);
         const isToday = iso === today;
@@ -322,48 +325,54 @@ function WeekColumns({
           ...tasksFor(iso).map((t) => ({ id: t.id, time: t.due_time ?? "", title: t.title, done: t.done })),
         ].sort((a, b) => a.time.localeCompare(b.time));
         return (
-          <button
+          <div
             key={iso}
-            type="button"
-            onClick={() => onPick(iso)}
-            aria-label={longDate(d)}
             className={cn(
-              "plain-control flex min-h-[62dvh] flex-col items-stretch rounded-3xl border px-1.5 py-3 text-left backdrop-blur-md transition-colors",
+              "flex min-h-[64dvh] min-w-0 flex-col overflow-hidden rounded-3xl border px-1.5 py-3 backdrop-blur-md",
               isToday
-                ? "border-white/50 bg-white/15"
-                : "border-white/15 bg-white/5 hover:bg-white/10",
+                ? "border-white/50 bg-black/40"
+                : "border-white/15 bg-black/30",
             )}
           >
-            <span className="text-center text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-              {WEEKDAYS[d.getDay()]}
-            </span>
-            <span className="num mt-0.5 text-center text-xl font-bold leading-none">{d.getDate()}</span>
-            {isToday && (
-              <span className="mx-auto mt-1.5 rounded-full bg-white px-1.5 py-px text-[9px] font-semibold text-black">
-                Hoje
+            <button
+              type="button"
+              onClick={() => onPick(iso)}
+              aria-label={longDate(d)}
+              className="plain-control flex flex-col items-center border-0 bg-transparent p-0 shadow-none backdrop-filter-none"
+            >
+              <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                {WEEKDAYS[d.getDay()]}
               </span>
-            )}
-            <span className="mt-3 flex flex-col gap-1.5">
+              <span className="num mt-0.5 text-xl font-bold leading-none">{d.getDate()}</span>
+              {isToday && (
+                <span className="mt-1.5 rounded-full bg-white px-1.5 py-px text-[9px] font-semibold text-black">
+                  Hoje
+                </span>
+              )}
+            </button>
+            <div className="mt-3 flex min-w-0 flex-col gap-1.5">
               {items.map((it) => (
-                <span
+                <div
                   key={it.id}
-                  className="rounded-xl border border-white/10 bg-white/10 px-1.5 py-1.5"
+                  className="min-w-0 overflow-hidden rounded-2xl border border-white/10 bg-white/10 px-1 py-1.5"
                 >
                   {it.time && (
-                    <span className="num block text-center text-[10px] font-semibold">{it.time}</span>
+                    <span className="num block text-center text-[10px] font-bold text-white">
+                      {it.time}
+                    </span>
                   )}
                   <span
                     className={cn(
-                      "block text-center text-[10px] leading-tight text-foreground/85",
+                      "block break-words text-center text-[10px] leading-tight text-foreground/85 [overflow-wrap:anywhere]",
                       it.done && "text-muted-foreground line-through",
                     )}
                   >
                     {it.title}
                   </span>
-                </span>
+                </div>
               ))}
-            </span>
-          </button>
+            </div>
+          </div>
         );
       })}
     </div>
