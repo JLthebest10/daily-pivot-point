@@ -316,7 +316,7 @@ function WeekColumns({
   const days = Array.from({ length: 7 }, (_, i) => toISODate(addDays(monday, i)));
   const today = toISODate();
   return (
-    <div className="-mx-2 grid grid-cols-7 items-stretch gap-1.5">
+    <div className="-mx-2 grid grid-cols-7 items-stretch gap-1">
       {days.map((iso) => {
         const d = fromISODate(iso);
         const isToday = iso === today;
@@ -328,7 +328,7 @@ function WeekColumns({
           <div
             key={iso}
             className={cn(
-              "flex min-h-[64dvh] min-w-0 flex-col overflow-hidden rounded-3xl border px-1.5 py-3 backdrop-blur-md",
+              "flex min-h-[64dvh] min-w-0 flex-col overflow-hidden rounded-xl border px-1 py-3 backdrop-blur-md",
               isToday
                 ? "border-white/50 bg-black/40"
                 : "border-white/15 bg-black/30",
@@ -352,9 +352,11 @@ function WeekColumns({
             </button>
             <div className="mt-3 flex min-w-0 flex-col gap-1.5">
               {items.map((it) => (
-                <div
+                <button
                   key={it.id}
-                  className="min-w-0 overflow-hidden rounded-2xl border border-white/10 bg-white/10 px-1 py-1.5"
+                  type="button"
+                  onClick={() => onPick(iso)}
+                  className="plain-control min-w-0 overflow-hidden rounded-lg border border-white/10 bg-white/10 px-1 py-1.5 shadow-none backdrop-filter-none"
                 >
                   {it.time && (
                     <span className="num block text-center text-[10px] font-bold text-white">
@@ -363,13 +365,13 @@ function WeekColumns({
                   )}
                   <span
                     className={cn(
-                      "block break-words text-center text-[10px] leading-tight text-foreground/85 [overflow-wrap:anywhere]",
+                      "line-clamp-3 block text-center text-[10px] leading-tight text-foreground/85",
                       it.done && "text-muted-foreground line-through",
                     )}
                   >
                     {it.title}
                   </span>
-                </div>
+                </button>
               ))}
             </div>
           </div>
