@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { ImagePlus, LoaderCircle, Trash2 } from "lucide-react";
+import { Check, ImagePlus, LoaderCircle, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useProfile, useUpdateProfile } from "@/hooks/use-profile";
@@ -13,6 +13,13 @@ import { Input } from "@/components/ui/input";
 import { Slider } from "@/components/ui/slider";
 
 type Preset = { id: string; name: string; settings: Settings };
+function isSelected(saved: Settings, settings: Settings) {
+  const a = normalizeBackground(saved); const b = normalizeBackground(settings);
+  return a.kind === b.kind && a.image_path === b.image_path;
+}
+function SelectedBadge() {
+  return <span className="absolute right-2 top-2 z-10 flex items-center gap-1 rounded-full bg-white px-2 py-0.5 text-[10px] font-semibold text-black shadow-[0_0_18px_rgba(255,255,255,0.55)]"><Check className="size-3" strokeWidth={3} />Selecionado</span>;
+}
 function PresetThumbnail({ preset }: { preset: Preset }) {
   const settings = normalizeBackground(preset.settings);
   const { data: url } = useBackgroundImage(settings.kind === "image" ? settings.image_path : null);
@@ -117,12 +124,14 @@ export function BackgroundSettings() {
       }}>Salvar como preset</Button>
       {presets.isError && <p role="alert" className="text-sm">Não foi possível carregar seus presets. <button className="underline" onClick={() => void presets.refetch()}>Tentar novamente</button></p>}
       <div className="grid grid-cols-2 gap-3">
-        <div className="min-w-0 rounded-xl border border-border p-2">
-          <button className="plain-control block w-full text-left" aria-label="Aplicar fundo do sistema" disabled={busy} onClick={() => void activate({ ...ORIGINAL_BACKGROUND, color: profile?.background_color })}><PresetThumbnail preset={{ id: "sistema", name: "Sistema", settings: ORIGINAL_BACKGROUND }} /><span className="mt-2 block truncate text-xs font-medium">Sistema</span></button>
+        <div className={`relative min-w-0 rounded-xl border p-2 ${isSelected(saved, ORIGINAL_BACKGROUND) ? "border-white shadow-[0_0_0_1px_white,0_0_24px_rgba(255,255,255,0.25)]" : "border-border"}`}>
+          {isSelected(saved, ORIGINAL_BACKGROUND) && <SelectedBadge />}
+          <button className="plain-control block w-full text-left" aria-label="Aplicar fundo do sistema" aria-pressed={isSelected(saved, ORIGINAL_BACKGROUND)} disabled={busy} onClick={() => void activate({ ...ORIGINAL_BACKGROUND, color: profile?.background_color })}><PresetThumbnail preset={{ id: "sistema", name: "Sistema", settings: ORIGINAL_BACKGROUND }} /><span className="mt-2 block truncate text-xs font-medium">Sistema</span></button>
           <p className="mt-2 flex min-h-9 items-center text-xs text-muted-foreground">Fundo oficial do Cerebrum</p>
         </div>
-        {bank.map((preset) => <div key={preset.id} className="min-w-0 rounded-xl border border-border p-2">
-          <button className="plain-control block w-full text-left" aria-label={`Aplicar fundo ${preset.name}`} disabled={busy} onClick={() => void activate(preset.settings)}><PresetThumbnail preset={preset} /><span className="mt-2 block truncate text-xs font-medium">{preset.name}</span></button>
+        {bank.map((preset) => <div key={preset.id} className={`relative min-w-0 rounded-xl border p-2 ${isSelected(saved, preset.settings) ? "border-white shadow-[0_0_0_1px_white,0_0_24px_rgba(255,255,255,0.25)]" : "border-border"}`}>
+          {isSelected(saved, preset.settings) && <SelectedBadge />}
+          <button className="plain-control block w-full text-left" aria-label={`Aplicar fundo ${preset.name}`} aria-pressed={isSelected(saved, preset.settings)} disabled={busy} onClick={() => void activate(preset.settings)}><PresetThumbnail preset={preset} /><span className="mt-2 block truncate text-xs font-medium">{preset.name}</span></button>
           <button aria-label={`Excluir preset ${preset.name}`} className="plain-control mt-2 flex min-h-9 items-center gap-1 text-xs text-muted-foreground" disabled={remove.isPending || busy} onClick={() => { if (window.confirm(`Excluir o preset “${preset.name}”? O fundo em uso não muda.`)) remove.mutate(preset.id); }}><Trash2 className="size-3.5" />Excluir preset</button>
         </div>)}
       </div>
