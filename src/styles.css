@@ -720,6 +720,24 @@
 /* Blocks waiting on the right must not widen the page: phones would push the bar off screen. */
 .module-moving { overflow-x: clip; }
 
+/* Pull down to refresh (components/layout/PullToRefresh.tsx). `--pull` goes from 0 to 1. */
+.pull-spinner {
+  position: absolute;
+  inset: calc(env(safe-area-inset-top) + 16px) 0 auto;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  opacity: 0;
+}
+.pull-spinner[data-state] { opacity: 1; }
+.pull-spinner svg { width: 28px; height: 28px; color: var(--foreground); }
+/* The lines show up one by one, as on iPhone. */
+.pull-spinner line { opacity: clamp(0, var(--pull, 0) * 8 - var(--i), 0.85); }
+.pull-spinner[data-state="busy"] line, .pull-spinner[data-state="closing"] line { opacity: calc(0.2 + var(--i) * 0.1); }
+.pull-spinner[data-state="busy"] svg, .pull-spinner[data-state="closing"] svg { animation: pull-spin 0.8s steps(8) infinite; }
+.pull-spinner[data-state="closing"] { opacity: 0; transition: opacity 0.2s; }
+@keyframes pull-spin { to { transform: rotate(360deg); } }
+
 /* Glow around a productivity ring that reached 100%. */
 .ring-halo {
   position: absolute;

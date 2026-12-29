@@ -10,7 +10,8 @@ export const getRouter = () => {
         staleTime: 60_000,
         gcTime: 30 * 60_000,
         refetchOnWindowFocus: false,
-        refetchOnMount: false,
+        // Older data shows at once and is checked in the background: never left as it was saved.
+        refetchOnMount: true,
         refetchOnReconnect: true,
         retry: 1,
         // Mantém a lista anterior visível enquanto os novos filtros carregam.
