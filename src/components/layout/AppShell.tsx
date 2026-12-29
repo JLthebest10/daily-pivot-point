@@ -1,4 +1,4 @@
-import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
+import { Link, useRouterState } from "@tanstack/react-router";
 import {
   BarChart3,
   CalendarDays,
@@ -37,7 +37,8 @@ import {
 import { useQueryClient } from "@tanstack/react-query";
 import { prefetchList } from "@/lib/db";
 import { CEREBRUM_LOGO } from "@/lib/cerebrum-logo";
-import { supabase } from "@/integrations/supabase/client";
+import { signOutAndClear } from "@/lib/account-cache";
+import { toast } from "sonner";
 import { useProfile } from "@/hooks/use-profile";
 import { useTheme } from "@/hooks/use-theme";
 import { cn } from "@/lib/utils";
@@ -125,7 +126,6 @@ export function AppShell({ children }: { children: ReactNode }) {
   }, []);
   const [searchOpen, setSearchOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
-  const navigate = useNavigate();
   const queryClient = useQueryClient();
   const mobileNav = resolveTabs(profile?.modules, profile?.hidden_modules);
   const nav = visibleNav(profile?.hidden_modules);
@@ -206,10 +206,13 @@ export function AppShell({ children }: { children: ReactNode }) {
   }, [activeIndex, tabKey]);
 
   async function signOut() {
-    await queryClient.cancelQueries();
-    queryClient.clear();
-    await supabase.auth.signOut();
-    navigate({ to: "/auth", replace: true });
+    try {
+      await signOutAndClear(queryClient);
+      // Full reload: also drops the photo, wallpaper and requests still in memory.
+      window.location.replace("/auth");
+    } catch (e) {
+      toast.error((e as Error).message);
+    }
   }
 
   const isActive = (to: string) => pathname === to || pathname.startsWith(to + "/");

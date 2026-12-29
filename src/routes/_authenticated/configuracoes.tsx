@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { useProfile, useUpdateProfile } from "@/hooks/use-profile";
 import { useTheme } from "@/hooks/use-theme";
 import { supabase } from "@/integrations/supabase/client";
-import { useNavigate } from "@tanstack/react-router";
+import { signOutAndClear } from "@/lib/account-cache";
 import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -57,7 +57,6 @@ function SettingsPage() {
     setHidden(profile.hidden_modules ?? []);
   }, [profile]);
 
-  const navigate = useNavigate();
   const queryClient = useQueryClient();
 
   useEffect(() => {
@@ -65,10 +64,13 @@ function SettingsPage() {
   }, []);
 
   async function signOut() {
-    await queryClient.cancelQueries();
-    queryClient.clear();
-    await supabase.auth.signOut();
-    navigate({ to: "/auth", replace: true });
+    try {
+      await signOutAndClear(queryClient);
+      // Full reload: also drops the photo, wallpaper and requests still in memory.
+      window.location.replace("/auth");
+    } catch (e) {
+      toast.error((e as Error).message);
+    }
   }
 
   return (

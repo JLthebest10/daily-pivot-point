@@ -9,7 +9,6 @@ export type Task = {
   note: string | null;
   add_alarm: boolean;
   user_id?: string;
-  shared_with_user_id?: string | null;
   shared_with_email?: string | null;
 };
 
@@ -28,6 +27,11 @@ export type EventRow = {
   importance: string;
   add_alarm: boolean;
 };
+
+/** Someone else's task that was shared with this account. */
+export function isReceivedTask(task: { user_id?: string } | null | undefined, myId: string | undefined) {
+  return !!task?.user_id && !!myId && task.user_id !== myId;
+}
 
 /** Only open the iPhone shortcut when alarm details actually change. */
 export function shouldOpenReminder(

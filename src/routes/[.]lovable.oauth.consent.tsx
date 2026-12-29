@@ -1,6 +1,8 @@
 import { createFileRoute, redirect, type ErrorComponentProps } from "@tanstack/react-router";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { signOutAndClear } from "@/lib/account-cache";
+import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/.lovable/oauth/consent")({
@@ -67,6 +69,7 @@ function ConsentError({ error }: ErrorComponentProps) {
 function Consent() {
   const { clientName: rawName, redirectUri, email } = Route.useLoaderData();
   const { authorization_id } = Route.useSearch();
+  const queryClient = useQueryClient();
   const [busy, setBusy] = useState<"approve" | "deny" | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -96,8 +99,12 @@ function Consent() {
   }
 
   async function switchAccount() {
-    await supabase.auth.signOut();
-    window.location.reload();
+    try {
+      await signOutAndClear(queryClient);
+      window.location.reload();
+    } catch (e) {
+      setError((e as Error).message);
+    }
   }
 
   return (
