@@ -1,23 +1,33 @@
 import { useState } from "react";
+import {
+  AlarmClock,
+  Bell,
+  CalendarDays,
+  Clock,
+  Flag,
+  Hourglass,
+  MapPin,
+  Repeat,
+  Star,
+  Tag,
+  UserPlus,
+} from "lucide-react";
 import { db, useSave } from "@/lib/db";
 import { toISODate } from "@/lib/format";
 import { type Task, type EventRow, isReceivedTask, shouldOpenReminder } from "@/lib/planner";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { Field, FormModal } from "@/components/ui-kit";
-import { AlarmToggle } from "@/components/AlarmToggle";
+  FormSheet,
+  SheetDate,
+  SheetGroup,
+  SheetRow,
+  SheetSelect,
+  SheetSwitch,
+  SheetTime,
+  useSheet,
+} from "@/components/FormSheet";
 import { openReminder } from "@/components/AlarmButton";
 import { REPEAT_OPTIONS } from "@/lib/recurrence";
 import { IMPORTANCE } from "@/lib/importance";
-import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
 import { useProfile } from "@/hooks/use-profile";
@@ -29,6 +39,7 @@ const PRIORITIES = [
 
 const CATEGORIES = ["Trabalho", "Treino", "Faculdade", "Saúde", "Pessoal", "Geral"];
 const REMINDERS = [
+  { value: "", label: "Sem lembrete" },
   { value: "0", label: "No horário" },
   { value: "5", label: "5 min antes" },
   { value: "15", label: "15 min antes" },
@@ -37,8 +48,36 @@ const REMINDERS = [
   { value: "1440", label: "1 dia antes" },
 ];
 
+const OTHER = "\0other";
+
+/** The usual categories, the one already in use, and room to write another. */
+function CategoryRow({ value, onChange, free }: { value: string; onChange: (v: string) => void; free?: boolean }) {
+  const [writing, setWriting] = useState(false);
+  const names = value && !CATEGORIES.includes(value) ? [...CATEGORIES, value] : CATEGORIES;
+  return (
+    <SheetRow icon={Tag} label="Categoria">
+      {writing ? (
+        <input autoFocus value={value} placeholder="Nome da categoria" onChange={(e) => onChange(e.target.value)} />
+      ) : (
+        <SheetSelect
+          value={value}
+          options={[
+            ...names.map((name) => ({ value: name, label: name })),
+            ...(free ? [{ value: OTHER, label: "Outra…" }] : []),
+          ]}
+          onChange={(v) => {
+            if (v === OTHER) setWriting(true);
+            onChange(v === OTHER ? "" : v);
+          }}
+        />
+      )}
+    </SheetRow>
+  );
+}
+
 export function TaskForm({ task, onClose }: { task?: Task | null; onClose: () => void }) {
   const save = useSave("tasks", "Tarefa salva");
+  const { open, close } = useSheet(onClose);
   const qc = useQueryClient();
   const { data: profile } = useProfile();
   const received = isReceivedTask(task, profile?.id);
@@ -86,7 +125,7 @@ export function TaskForm({ task, onClose }: { task?: Task | null; onClose: () =>
         else toast.success("A tarefa não está mais compartilhada.");
         void qc.invalidateQueries({ queryKey: ["tasks"] });
       }
-      onClose();
+      close();
       if (
         shouldOpenReminder(
           form.add_alarm,
@@ -110,96 +149,69 @@ export function TaskForm({ task, onClose }: { task?: Task | null; onClose: () =>
   }
 
   return (
-    <FormModal
-      open
-      onOpenChange={(v) => {
-        if (!v && !save.isPending) onClose();
-      }}
+    <FormSheet
+      open={open}
+      onClose={close}
       title={task ? "Editar tarefa" : "Nova tarefa"}
+      saving={save.isPending}
+      onSubmit={submit}
     >
-      <form onSubmit={submit} className="space-y-4">
-        <Field label="Nome">
-          <Input
-            value={form.title}
-            onChange={(e) => setForm({ ...form, title: e.target.value })}
-            required
-          />
-        </Field>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <Field label="Data">
-            <Input
-              type="date"
-              value={form.due_date}
-              onChange={(e) => setForm({ ...form, due_date: e.target.value })}
-            />
-          </Field>
-          <Field label="Horário (opcional)">
-            <Input
-              type="time"
-              value={form.due_time}
-              onChange={(e) => setForm({ ...form, due_time: e.target.value })}
-            />
-          </Field>
-        </div>
-        <div className="grid grid-cols-2 gap-3">
-          <Field label="Prioridade">
-            <Select value={form.priority} onValueChange={(v) => setForm({ ...form, priority: v })}>
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {PRIORITIES.map((p) => (
-                  <SelectItem key={p.value} value={p.value}>
-                    {p.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </Field>
-          <Field label="Categoria">
-            <Input
-              value={form.category}
-              onChange={(e) => setForm({ ...form, category: e.target.value })}
-            />
-          </Field>
-        </div>
-        <AlarmToggle
-          checked={form.add_alarm}
-          onChange={(v) => setForm({ ...form, add_alarm: v })}
+      <SheetGroup>
+        <input
+          className="sheet-name"
+          aria-label="Nome"
+          placeholder="O que você precisa fazer?"
+          data-autofocus
+          value={form.title}
+          onChange={(e) => setForm({ ...form, title: e.target.value })}
+          required
         />
-        {received ? (
-          <p className="text-sm text-muted-foreground">Outra pessoa compartilhou esta tarefa com você.</p>
-        ) : (
-          <Field label="Compartilhar com (e-mail no Cerebrum, opcional)">
-            <Input
+      </SheetGroup>
+      <SheetGroup>
+        <SheetRow icon={CalendarDays} label="Data">
+          <SheetDate value={form.due_date} onChange={(e) => setForm({ ...form, due_date: e.target.value })} />
+        </SheetRow>
+        <SheetRow icon={Clock} label="Horário">
+          <SheetTime value={form.due_time} onChange={(e) => setForm({ ...form, due_time: e.target.value })} />
+        </SheetRow>
+        <SheetRow icon={AlarmClock} label="Alarme no iPhone">
+          <SheetSwitch checked={form.add_alarm} onChange={(v) => setForm({ ...form, add_alarm: v })} />
+        </SheetRow>
+      </SheetGroup>
+      <SheetGroup>
+        <SheetRow icon={Flag} label="Prioridade">
+          <SheetSelect
+            value={form.priority}
+            options={PRIORITIES}
+            onChange={(v) => setForm({ ...form, priority: v })}
+          />
+        </SheetRow>
+        <CategoryRow free value={form.category} onChange={(v) => setForm({ ...form, category: v })} />
+      </SheetGroup>
+      {received ? (
+        <p className="px-4 text-sm text-muted-foreground">Outra pessoa compartilhou esta tarefa com você.</p>
+      ) : (
+        <SheetGroup>
+          <SheetRow icon={UserPlus} label="Compartilhar">
+            <input
               type="email"
-              placeholder="pessoa@email.com"
+              placeholder="e-mail da pessoa"
               value={form.share_email}
               onChange={(e) => setForm({ ...form, share_email: e.target.value })}
             />
-          </Field>
-        )}
-        <Field label="Observação">
-          <Textarea
-            rows={2}
-            value={form.note}
-            onChange={(e) => setForm({ ...form, note: e.target.value })}
-          />
-        </Field>
-        <Button
-          variant="outline"
-          type="button"
-          className="w-full"
-          disabled={save.isPending}
-          onClick={onClose}
-        >
-          Cancelar
-        </Button>
-        <Button type="submit" className="w-full" disabled={save.isPending}>
-          {save.isPending ? "Salvando…" : task ? "Salvar alterações" : "Salvar tarefa"}
-        </Button>
-      </form>
-    </FormModal>
+          </SheetRow>
+        </SheetGroup>
+      )}
+      <SheetGroup>
+        <textarea
+          rows={2}
+          aria-label="Observação"
+          placeholder="Observação"
+          value={form.note}
+          onChange={(e) => setForm({ ...form, note: e.target.value })}
+        />
+      </SheetGroup>
+    </FormSheet>
   );
 }
 
@@ -213,6 +225,7 @@ export function EventForm({
   date?: string;
 }) {
   const save = useSave("events", "Compromisso salvo");
+  const { open, close } = useSheet(onClose);
   const [form, setForm] = useState({
     title: event?.title ?? "",
     date: event?.date ?? date,
@@ -253,7 +266,7 @@ export function EventForm({
         importance: form.importance,
         reminder_min: form.reminder_min === "" ? null : Number(form.reminder_min),
       });
-      onClose();
+      close();
       if (
         shouldOpenReminder(
           form.add_alarm,
@@ -277,151 +290,91 @@ export function EventForm({
   }
 
   return (
-    <FormModal
-      open
-      onOpenChange={(v) => {
-        if (!v && !save.isPending) onClose();
-      }}
+    <FormSheet
+      open={open}
+      onClose={close}
       title={event ? "Editar compromisso" : "Novo compromisso"}
+      saving={save.isPending}
+      onSubmit={submit}
     >
       {event && event.repeat !== "none" && (
-        <p className="text-xs text-muted-foreground">
+        <p className="px-4 text-sm text-muted-foreground">
           As alterações valem para todo o compromisso recorrente.
         </p>
       )}
-      <form onSubmit={submit} className="space-y-4">
-        <Field label="Título">
-          <Input
-            value={form.title}
-            onChange={(e) => setForm({ ...form, title: e.target.value })}
-            required
-          />
-        </Field>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <Field label="Data">
-            <Input
-              type="date"
-              value={form.date}
-              onChange={(e) => setForm({ ...form, date: e.target.value })}
-              required
-            />
-          </Field>
-          <Field label="Hora">
-            <Input
-              type="time"
-              value={form.start_time}
-              onChange={(e) => setForm({ ...form, start_time: e.target.value })}
-            />
-          </Field>
-        </div>
-        <div className="grid grid-cols-2 gap-3">
-          <Field label="Duração (min)">
-            <Input
-              type="number"
-              min={5}
-              value={form.duration_min}
-              onChange={(e) => setForm({ ...form, duration_min: Number(e.target.value) })}
-            />
-          </Field>
-          <Field label="Local">
-            <Input
-              value={form.location}
-              onChange={(e) => setForm({ ...form, location: e.target.value })}
-            />
-          </Field>
-        </div>
-        <div className="grid grid-cols-2 gap-3">
-          <Field label="Categoria">
-            <Select value={form.category} onValueChange={(v) => setForm({ ...form, category: v })}>
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {CATEGORIES.map((c) => (
-                  <SelectItem key={c} value={c}>
-                    {c}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </Field>
-          <Field label="Repetição">
-            <Select value={form.repeat} onValueChange={(v) => setForm({ ...form, repeat: v })}>
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {REPEAT_OPTIONS.map((r) => (
-                  <SelectItem key={r.value} value={r.value}>
-                    {r.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </Field>
-        </div>
-        <Field label="Nível de importância">
-          <Select
-            value={form.importance}
-            onValueChange={(v) => setForm({ ...form, importance: v })}
-          >
-            <SelectTrigger>
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {IMPORTANCE.map((i) => (
-                <SelectItem key={i.value} value={i.value}>
-                  <span className="flex items-center gap-2">
-                    <span className={cn("size-2 rounded-full", i.dot)} />
-                    {i.label}
-                  </span>
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </Field>
-        <Field label="Lembrete">
-          <Select
-            value={form.reminder_min || "none"}
-            onValueChange={(v) => setForm({ ...form, reminder_min: v === "none" ? "" : v })}
-          >
-            <SelectTrigger>
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="none">Sem lembrete</SelectItem>
-              {REMINDERS.map((r) => (
-                <SelectItem key={r.value} value={r.value}>
-                  {r.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </Field>
-        <AlarmToggle
-          checked={form.add_alarm}
-          onChange={(v) => setForm({ ...form, add_alarm: v })}
+      <SheetGroup>
+        <input
+          className="sheet-name"
+          aria-label="Título"
+          placeholder="Qual é o compromisso?"
+          data-autofocus
+          value={form.title}
+          onChange={(e) => setForm({ ...form, title: e.target.value })}
+          required
         />
-        <Field label="Descrição">
-          <Textarea
-            rows={2}
-            value={form.description}
-            onChange={(e) => setForm({ ...form, description: e.target.value })}
+      </SheetGroup>
+      <SheetGroup>
+        <SheetRow icon={CalendarDays} label="Data">
+          <SheetDate value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} required />
+        </SheetRow>
+        <SheetRow icon={Clock} label="Horário">
+          <SheetTime value={form.start_time} onChange={(e) => setForm({ ...form, start_time: e.target.value })} />
+        </SheetRow>
+        <SheetRow icon={AlarmClock} label="Alarme no iPhone">
+          <SheetSwitch checked={form.add_alarm} onChange={(v) => setForm({ ...form, add_alarm: v })} />
+        </SheetRow>
+        <SheetRow icon={Hourglass} label="Duração (min)">
+          <input
+            type="number"
+            inputMode="numeric"
+            min={5}
+            value={form.duration_min}
+            onChange={(e) => setForm({ ...form, duration_min: Number(e.target.value) })}
           />
-        </Field>
-        <Button
-          variant="outline"
-          type="button"
-          className="w-full"
-          disabled={save.isPending}
-          onClick={onClose}
-        >
-          Cancelar
-        </Button>
-        <Button type="submit" className="w-full" disabled={save.isPending}>
-          {save.isPending ? "Salvando…" : event ? "Salvar alterações" : "Salvar compromisso"}
-        </Button>
-      </form>
-    </FormModal>
+        </SheetRow>
+      </SheetGroup>
+      <SheetGroup>
+        <SheetRow icon={Repeat} label="Repetição">
+          <SheetSelect
+            value={form.repeat}
+            options={REPEAT_OPTIONS}
+            onChange={(v) => setForm({ ...form, repeat: v })}
+          />
+        </SheetRow>
+        <SheetRow icon={Bell} label="Lembrete">
+          <SheetSelect
+            value={form.reminder_min}
+            options={REMINDERS}
+            onChange={(v) => setForm({ ...form, reminder_min: v })}
+          />
+        </SheetRow>
+        <SheetRow icon={Star} label="Importância">
+          <SheetSelect
+            value={form.importance}
+            options={IMPORTANCE}
+            onChange={(v) => setForm({ ...form, importance: v })}
+          />
+        </SheetRow>
+        <CategoryRow value={form.category} onChange={(v) => setForm({ ...form, category: v })} />
+      </SheetGroup>
+      <SheetGroup>
+        <SheetRow icon={MapPin} label="Local">
+          <input
+            placeholder="Opcional"
+            value={form.location}
+            onChange={(e) => setForm({ ...form, location: e.target.value })}
+          />
+        </SheetRow>
+      </SheetGroup>
+      <SheetGroup>
+        <textarea
+          rows={2}
+          aria-label="Descrição"
+          placeholder="Descrição"
+          value={form.description}
+          onChange={(e) => setForm({ ...form, description: e.target.value })}
+        />
+      </SheetGroup>
+    </FormSheet>
   );
 }
