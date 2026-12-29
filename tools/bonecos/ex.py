@@ -104,9 +104,9 @@ def _():
     A.torre(-.78,2.3);A.caixa((.08,.80,.07),(0,-.42,2.30),mt='cinza');A.polia((0,-.13,2.22));A.estofo((.34,.36,.08),(0,.03,.46));A.caixa((.09,.09,.42),(0,.0,.21),mt='cinza');A.caixa((.09,.95,.05),(0,-.35,.03),mt='cinza');A.rolo((-.26,-.27,.70),(.26,-.27,.70),.06);A.tubo((0,-.27,.70),(0,-.74,.78),.022,'cinza')
     b=A.puxador(1.12);cb=A.cil(.0045,'cabo')
     def q(t):
-        c=mix((0,-.10,1.765),(0,-.075,1.085),t)+v(0,-.075*np.sin(np.pi*t),0);inc=-1-12*t
+        c=mix((0,-.10,1.765),(0,-.165,1.16),t);inc=-1-19*t
         def dep(i): A.poe(b,c);A.liga(cb,c+v(0,0,.08),(0,-.13,2.17))
-        return dict(pelve=(0,.04,.60),incl=inc,col=(-6*t,0,0),pesc=4-6*t,pes={L:em(torn=(s*.17,-.44,.075),ponta=(s*.2,-1,0),polo=(s*.15,-1,.8)) for L,s in LS},maos={L:em(alvo=c+v(s*.44,0,-.022),eixo=un(v(-s,0,.29)),polo=(s*(1-.45*t),.3-.1*t,-1),dir=(0,-.1,1),ergue=9-14*t,prot=2-10*t) for L,s in LS},depois=dep)
+        return dict(pelve=(0,.04,.60),incl=inc,col=(-10*t,0,0),pesc=4-6*t,pes={L:em(torn=(s*.17,-.44,.075),ponta=(s*.2,-1,0),polo=(s*.15,-1,.8)) for L,s in LS},maos={L:em(alvo=c+v(s*.44,0,-.022),eixo=un(v(-s,0,.29)),polo=(s*(1-.35*t),.3+.15*t,-1),dir=(0,-.1,1),ergue=9-14*t,prot=2-10*t) for L,s in LS},depois=dep)
     return q
 @ex('remada_baixa','Remada baixa',['dorsal','romboide'],(2.6,1.9,1.45),(0,-.22,.62),44,mais=('biceps','ombro_t'))
 def _():
