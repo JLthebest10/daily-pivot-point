@@ -178,6 +178,9 @@ export function CircularProgress({
   prominent?: boolean;
 }) {
   const v = Math.min(100, Math.max(0, useSpringNumber(Math.min(100, Math.max(0, value)))));
+  // "100%" needs a smaller size. The same spring as the count, started by the same tap, so the
+  // number shrinks while it climbs and is already the right size when it gets there.
+  const wide = useSpringNumber(value >= 100 ? 100 : 0) / 100;
   const stroke = 10;
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
@@ -217,7 +220,7 @@ export function CircularProgress({
         />
       </svg>
       <div className="absolute flex flex-col items-center">
-        <span data-wide={Math.round(v) >= 100 || undefined} className={prominent ? "productivity-number num font-bold leading-none" : "num text-2xl font-semibold tracking-tight"}>{Math.round(v)}%</span>
+        <span style={prominent ? { transform: `scale(${1 - 0.15 * wide})` } : undefined} className={prominent ? "productivity-number num font-bold leading-none" : "num text-2xl font-semibold tracking-tight"}>{Math.round(v)}%</span>
         {label && <span className={prominent ? "mt-1.5 text-base font-medium leading-tight text-muted-foreground" : "text-[11px] text-muted-foreground"}>{label}</span>}
         {hint && <span className="text-[11px] text-muted-foreground">{hint}</span>}
       </div>

@@ -751,10 +751,7 @@
 .productivity-number {
   font-size: 2.625rem;
   letter-spacing: -0.05em;
-  transition: transform 0.3s ease;
 }
-/* Three digits: a little smaller, so "100%" keeps clear of the ring. */
-.productivity-number[data-wide] { transform: scale(0.85); }
 .quick-check-name { transition: color 0.3s ease, opacity 0.3s ease; }
 .quick-check-name::after {
   content: "";
