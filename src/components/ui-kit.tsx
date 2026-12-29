@@ -161,6 +161,9 @@ export function useSpringNumber(target: number) {
   return shown;
 }
 
+/** How strongly a finished ring keeps glowing after its flash. */
+const HALO_REST = 0.5;
+
 export function CircularProgress({
   value,
   label,
@@ -178,8 +181,20 @@ export function CircularProgress({
   const stroke = 10;
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
+  // Lights up only once the ring has visibly closed, not at the tap that closes it.
+  const full = value >= 100 && v >= 99.5;
+  const halo = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    if (!full || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const flash = halo.current?.animate(
+      [{ opacity: 0 }, { opacity: 1, offset: 0.35 }, { opacity: HALO_REST }],
+      { duration: 1100, easing: "ease-out" },
+    );
+    return () => flash?.cancel();
+  }, [full]);
   return (
     <div className="relative inline-flex items-center justify-center" style={{ width: size, height: size }}>
+      <span ref={halo} aria-hidden className="ring-halo" style={{ opacity: full ? HALO_REST : 0 }} />
       <svg width={size} height={size} className="-rotate-90">
         <circle
           cx={size / 2}
@@ -196,7 +211,7 @@ export function CircularProgress({
           fill="none"
           strokeWidth={stroke}
           strokeLinecap="round"
-          className="stroke-primary"
+          className={cn("transition-[stroke] duration-500", full ? "stroke-success" : "stroke-primary")}
           strokeDasharray={c}
           strokeDashoffset={c - (c * v) / 100}
         />

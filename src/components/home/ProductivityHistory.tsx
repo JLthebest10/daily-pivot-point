@@ -11,14 +11,14 @@ import { cn } from "@/lib/utils";
 import { Surface } from "@/components/Surface";
 type Task = { id: string; title: string; due_date: string | null; done: boolean };
 
-function Ring({ value, day, muted }: { value: number; day: number; muted: boolean }) {
+function Ring({ value, day, muted, today }: { value: number; day: number; muted: boolean; today: boolean }) {
   const size = 46;
   const stroke = 2;
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
   const v = Math.min(100, Math.max(0, value));
   return (
-    <span className="relative inline-flex aspect-square w-full max-w-[46px] items-center justify-center">
+    <span data-ring-today={today || undefined} className="relative inline-flex aspect-square w-full max-w-[46px] items-center justify-center">
       <svg viewBox={`0 0 ${size} ${size}`} className="h-full w-full -rotate-90">
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" strokeWidth={stroke} className="stroke-foreground/15" />
         {!muted && (
@@ -29,7 +29,7 @@ function Ring({ value, day, muted }: { value: number; day: number; muted: boolea
             fill="none"
             strokeWidth={stroke}
             strokeLinecap="round"
-            className="stroke-foreground"
+            className={value >= 100 ? "stroke-success" : "stroke-foreground"}
             strokeDasharray={c}
             strokeDashoffset={c - (c * v) / 100}
           />
@@ -163,6 +163,7 @@ export const ProductivityHistory = memo(function ProductivityHistory() {
               <button
                 key={iso}
                 type="button"
+                data-ring-day
                 aria-label={`Produtividade de ${d.toLocaleDateString("pt-BR")}: ${Math.round(value)}%`}
                 aria-pressed={selected === iso}
                 onClick={() => setSelected(iso)}
@@ -171,7 +172,7 @@ export const ProductivityHistory = memo(function ProductivityHistory() {
                   selected === iso && "outline outline-1 outline-foreground/40 outline-offset-2",
                 )}
               >
-                <Ring value={value} day={d.getDate()} muted={!s || s.total === 0} />
+                <Ring value={value} day={d.getDate()} muted={!s || s.total === 0} today={iso === toISODate()} />
               </button>
             );
           })}

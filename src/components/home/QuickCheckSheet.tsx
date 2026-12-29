@@ -10,7 +10,7 @@ function MiniRing({ value }: { value: number }) {
     <span className="flex shrink-0 items-center gap-2" data-testid="quick-sheet-ring">
       <svg width={36} height={36} viewBox="0 0 36 36" className="-rotate-90" aria-hidden="true">
         <circle cx={18} cy={18} r={r} fill="none" strokeWidth={4} className="stroke-foreground/15" />
-        <circle cx={18} cy={18} r={r} fill="none" strokeWidth={4} strokeLinecap="round" className="stroke-primary" strokeDasharray={c} strokeDashoffset={c - (c * v) / 100} />
+        <circle cx={18} cy={18} r={r} fill="none" strokeWidth={4} strokeLinecap="round" className={value >= 100 && v >= 99.5 ? "stroke-success transition-[stroke] duration-500" : "stroke-primary transition-[stroke] duration-500"} strokeDasharray={c} strokeDashoffset={c - (c * v) / 100} />
       </svg>
       <span className="num w-11 text-base font-semibold tracking-tight" aria-label={`Produtividade de hoje: ${Math.round(v)}%`}>
         {Math.round(v)}%
