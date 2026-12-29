@@ -40,7 +40,9 @@ import { normalizeBackground } from "@/lib/background";
 import { useQueryClient } from "@tanstack/react-query";
 import { prefetchList } from "@/lib/db";
 import { CradleBar } from "@/components/layout/CradleBar";
+import { PullToRefresh } from "@/components/layout/PullToRefresh";
 import { useModuleWave } from "@/hooks/use-module-wave";
+import { useSharedTaskSync } from "@/hooks/use-shared-task-sync";
 import { CEREBRUM_LOGO } from "@/lib/cerebrum-logo";
 import { signOutAndClear } from "@/lib/account-cache";
 import { toast } from "sonner";
@@ -155,12 +157,14 @@ export function AppShell({ children }: { children: ReactNode }) {
   const mobileNav = resolveTabs(profile?.modules, profile?.hidden_modules);
   const nav = visibleNav(profile?.hidden_modules);
   const mainRef = useRef<HTMLElement>(null);
+  const headerRef = useRef<HTMLElement>(null);
   const barPath = useBarPath(pathname);
   const tabOf = (path: string) => mobileNav.findIndex((item) => path === item.to || path.startsWith(item.to + "/"));
   // A module picked in "Mais" keeps the ball there while it opens.
   const tabIndex = tabOf(pathname) < 0 ? -1 : tabOf(barPath);
   const activeIndex = moreOpen || tabIndex < 0 ? mobileNav.length : tabIndex;
   useModuleWave(mainRef, [...new Set([...mobileNav, ...nav].map((item) => item.to))]);
+  useSharedTaskSync();
 
   async function signOut() {
     try {
@@ -224,7 +228,9 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </aside>
 
-      <header className="relative z-30 flex items-center justify-between gap-3 px-5 pb-2 pt-[calc(1.5rem+env(safe-area-inset-top))] lg:hidden" data-testid="floating-header">
+      <PullToRefresh moving={[headerRef, mainRef]} />
+
+      <header ref={headerRef} className="relative z-30 flex items-center justify-between gap-3 px-5 pb-2 pt-[calc(1.5rem+env(safe-area-inset-top))] lg:hidden" data-testid="floating-header">
         <Link to="/hoje" className="flex min-w-0 items-center gap-2.5 rounded-sm focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring">
           <img src={CEREBRUM_LOGO} alt="Cerebrum" className="cerebrum-logo h-11 w-auto shrink-0" />
         </Link>
