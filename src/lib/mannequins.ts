@@ -48,11 +48,11 @@ export const MANNEQUINS: readonly Mannequin[] = [
   ),
   m(
     "puxada_frente",
-    "Puxada na frente",
+    "Puxada alta",
     "Costas",
     "Cabo",
     "puxada",
-    "puxada alta",
+    "puxada frente",
     "puxador",
     "pulldown",
     "pulley frente",

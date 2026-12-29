@@ -127,7 +127,7 @@ def _():
         Hs=.245+.316*t;an=v(0,.98,.172);th=np.degrees(np.arcsin((Hs-.172)/1.37));k=R((1,0,0),90-th)@v(0,0,1);pel=an+k*.90;y=-.31
         return dict(pelve=pel,incl=90-th,col=(0,0,0),pesc=-14,pes={L:em(torn=(s*.10,.98,.172),ponta=(0,-.12,-1),cima=(0,-1,.12),polo=(0,-.1,-1),bico=0,dedao=72) for L,s in LS},maos={L:em(alvo=(s*.36,y,.0),eixo=(-s,0,0),polo=(s*.8,1,.35),dir=(s*.1,-1,0),pega=.024,fecha=.08,dedos=(-130,40,30),polegar=-15) for L,s in LS})
     return q
-@ex('puxada_frente','Puxada na frente',['dorsal'],(2.0,3.1,1.65),(0,-.10,1.12),42,mais=('biceps','romboide'))
+@ex('puxada_frente','Puxada alta',['dorsal'],(2.0,3.1,1.65),(0,-.10,1.12),42,mais=('biceps','romboide'))
 def _():
     A.torre(-.78,2.3);A.caixa((.08,.80,.07),(0,-.42,2.30),mt='cinza');A.polia((0,-.13,2.22));A.estofo((.34,.36,.08),(0,.03,.46));A.caixa((.09,.09,.42),(0,.0,.21),mt='cinza');A.caixa((.09,.95,.05),(0,-.35,.03),mt='cinza');A.rolo((-.26,-.27,.70),(.26,-.27,.70),.06);A.tubo((0,-.27,.70),(0,-.74,.78),.022,'cinza')
     b=A.puxador(1.12);cb=A.cil(.0045,'cabo')
