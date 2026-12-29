@@ -364,44 +364,70 @@
     background-color: var(--glass-tint);
     backdrop-filter: blur(var(--glass-blur)) saturate(110%);
   }
-  .liquid-bar { overflow: visible; view-transition-name: tab-bar; }
-  /* Module switch: old screen fades/slides out as the new one comes in, in step
-     with the tab capsule, instead of the capsule moving first and the screen after. */
-  ::view-transition-old(root) { animation: page-out 0.22s cubic-bezier(0.32, 0.72, 0, 1) both; }
-  ::view-transition-new(root) { animation: page-in 0.28s cubic-bezier(0.32, 0.72, 0, 1) both; }
-  ::view-transition-old(tab-bar), ::view-transition-new(tab-bar) { animation: none; }
-  @keyframes page-out { to { opacity: 0; transform: translateY(-6px) scale(0.995); } }
-  @keyframes page-in { from { opacity: 0; transform: translateY(10px) scale(0.995); } }
-  @media (prefers-reduced-motion: reduce) {
-    ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
-  }
-  .liquid-capsule {
-    position: absolute;
-    left: 0;
-    top: 6px;
-    width: calc((100% - 28px) / 5);
-    height: calc(100% - 12px);
-    pointer-events: none;
-    border-radius: 999px;
-    border: 1px solid var(--glass-highlight);
-    background: color-mix(in oklab, var(--foreground) 16%, var(--glass-tint));
-    backdrop-filter: blur(28px) saturate(120%);
-    box-shadow: inset 0 1px 1px var(--glass-highlight), inset 0 -1px 2px var(--border), 0 3px 12px color-mix(in oklab, var(--foreground) 8%, transparent);
-    transform-origin: center;
-    will-change: transform;
-  }
-  .liquid-tab {
-    position: relative;
-    z-index: 1;
-    background: transparent;
-    border-color: transparent;
-    box-shadow: none;
-    backdrop-filter: none;
-    color: color-mix(in oklab, var(--foreground) var(--tab-arrival, 0%), var(--muted-foreground));
-    font-weight: 500;
-  }
-  .liquid-tab:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
 }
+
+/* Bottom bar (components/layout/CradleBar.tsx). */
+.cradle-bar {
+  --tab: calc((min(100vw, 32rem) - 28px) / var(--tabs));
+  --shift: calc((var(--active) - (var(--tabs) - 1) / 2) * var(--tab));
+  height: calc(4.75rem + env(safe-area-inset-bottom));
+}
+.cradle-moving {
+  transform: translateX(var(--shift));
+  transition: transform 0.46s cubic-bezier(0.22, 0.8, 0.24, 1);
+  will-change: transform;
+}
+.cradle-shape { position: absolute; inset: 0; overflow: hidden; }
+.cradle-shape > svg { position: absolute; top: 0; left: -50vw; width: 200vw; height: 100%; }
+.cradle-fill { fill: color-mix(in oklab, var(--background) 96%, var(--foreground)); fill-opacity: 0.97; }
+.cradle-edge { fill: none; stroke: color-mix(in oklab, var(--foreground) 24%, transparent); }
+.cradle-ball { position: absolute; top: -24px; left: calc(50% - 26px); width: 52px; height: 52px; }
+.cradle-ball > span {
+  display: block;
+  height: 100%;
+  border-radius: 50%;
+  background: var(--primary);
+  box-shadow: 0 0 22px color-mix(in oklab, var(--primary) 28%, transparent);
+}
+.cradle-tabs {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--tabs), var(--tab));
+  justify-content: center;
+}
+.cradle-tab {
+  display: flex;
+  height: 72px;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border: 0;
+  border-radius: 1rem;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  color: var(--muted-foreground);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 14px;
+  transition: color 0.25s;
+}
+.cradle-tab > svg { flex: none; transition: transform 0.4s cubic-bezier(0.22, 0.8, 0.24, 1), color 0.3s; }
+.cradle-tab > span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cradle-tab[data-active="true"] { color: var(--foreground); }
+.cradle-tab[data-active="true"] > svg {
+  color: var(--primary-foreground);
+  transform: translateY(-25px);
+  transition-delay: 0.08s;
+}
+.cradle-tab:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
+
+/* Wave between modules (hooks/use-module-wave.ts): live blur drops frames on moving cards. */
+/* Blocks waiting on the right must not widen the page: phones would push the bar off screen. */
+.module-moving { overflow-x: clip; }
+.module-moving * { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
 
 /* Quick-check sheet: unlayered so it overrides the drawer library's own timing.
    Only transform and opacity move, and nothing here uses a live backdrop blur:
