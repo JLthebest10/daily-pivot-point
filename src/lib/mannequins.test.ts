@@ -22,6 +22,8 @@ describe("bonecos", () => {
     ["Tríceps Corda", "triceps_corda"],
     ["Tríceps na polia com corda", "triceps_corda"],
     ["Puxada alta frente", "puxada_frente"],
+    ["Puxada na frente", "puxada_frente"],
+    ["Puxada alta na polia", "puxada_frente"],
     ["Rosca direta barra W", "rosca_direta"],
     ["Rosca martelo alternada", "rosca_martelo"],
     ["Flexão de pernas", "mesa_flexora"],
