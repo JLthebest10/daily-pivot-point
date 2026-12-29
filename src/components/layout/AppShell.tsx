@@ -36,6 +36,8 @@ import {
 } from "@/lib/theme-color";
 import { useQueryClient } from "@tanstack/react-query";
 import { prefetchList } from "@/lib/db";
+import { CradleBar } from "@/components/layout/CradleBar";
+import { useModuleWave } from "@/hooks/use-module-wave";
 import { CEREBRUM_LOGO } from "@/lib/cerebrum-logo";
 import { signOutAndClear } from "@/lib/account-cache";
 import { toast } from "sonner";
@@ -129,81 +131,10 @@ export function AppShell({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
   const mobileNav = resolveTabs(profile?.modules, profile?.hidden_modules);
   const nav = visibleNav(profile?.hidden_modules);
-  const barRef = useRef<HTMLElement>(null);
-  const capsuleRef = useRef<HTMLDivElement>(null);
-  const motionRef = useRef({ x: 0, velocity: 0, initialized: false });
+  const mainRef = useRef<HTMLElement>(null);
   const tabIndex = mobileNav.findIndex((item) => pathname === item.to || pathname.startsWith(item.to + "/"));
   const activeIndex = moreOpen || tabIndex < 0 ? mobileNav.length : tabIndex;
-  const tabKey = mobileNav.map((item) => item.to).join(",");
-
-  useEffect(() => {
-    const bar = barRef.current;
-    const capsule = capsuleRef.current;
-    if (!bar || !capsule) return;
-    const items = Array.from(bar.querySelectorAll<HTMLElement>("[data-nav-index]"));
-    const target = items[activeIndex];
-    if (!target) return;
-    const motion = motionRef.current;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let frame = 0;
-    let lastTime = 0;
-    const leftOf = (item: HTMLElement) => item.getBoundingClientRect().left - bar.getBoundingClientRect().left - bar.clientLeft;
-    // Positions are measured once per layout, never per animation frame:
-    // reading layout 60x/s was dropping frames while the new screen mounted.
-    let positions = items.map((item) => ({ left: leftOf(item), width: Math.max(1, item.offsetWidth) }));
-    let destination = positions[activeIndex]?.left ?? leftOf(target);
-    const paint = () => {
-      const stretch = reduced.matches ? 0 : Math.min(0.065, Math.abs(motion.velocity) / 10000);
-      capsule.style.transform = `translate3d(${motion.x}px, 0, 0) scaleX(${1 + stretch}) scaleY(${1 - stretch / 2})`;
-      items.forEach((item, index) => {
-        const pos = positions[index];
-        if (!pos) return;
-        const arrival = Math.max(0, 1 - Math.abs(motion.x - pos.left) / pos.width);
-        item.style.setProperty("--tab-arrival", `${arrival * 100}%`);
-      });
-    };
-    const tick = (time: number) => {
-      const dt = Math.min((time - (lastTime || time - 16)) / 1000, 0.032);
-      lastTime = time;
-      // Damped physical spring: preserve position and velocity across navigation.
-      motion.velocity += ((destination - motion.x) * 400 - motion.velocity * 24) * dt;
-      motion.x += motion.velocity * dt;
-      if (Math.abs(destination - motion.x) < 0.05 && Math.abs(motion.velocity) < 0.5) {
-        motion.x = destination;
-        motion.velocity = 0;
-        paint();
-        return;
-      }
-      paint();
-      frame = requestAnimationFrame(tick);
-    };
-    const measure = () => {
-      cancelAnimationFrame(frame);
-      positions = items.map((item) => ({ left: leftOf(item), width: Math.max(1, item.offsetWidth) }));
-      destination = positions[activeIndex]?.left ?? leftOf(target);
-      capsule.style.width = `${target.getBoundingClientRect().width}px`;
-      capsule.style.height = `${target.getBoundingClientRect().height}px`;
-      capsule.style.top = `${target.offsetTop}px`;
-      if (!motion.initialized || reduced.matches) {
-        motion.x = destination;
-        motion.velocity = 0;
-        motion.initialized = true;
-        paint();
-      } else {
-        lastTime = 0;
-        frame = requestAnimationFrame(tick);
-      }
-    };
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(bar);
-    reduced.addEventListener("change", measure);
-    return () => {
-      cancelAnimationFrame(frame);
-      observer.disconnect();
-      reduced.removeEventListener("change", measure);
-    };
-  }, [activeIndex, tabKey]);
+  useModuleWave(mainRef, [...new Set([...mobileNav, ...nav].map((item) => item.to))]);
 
   async function signOut() {
     try {
@@ -283,29 +214,28 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </header>
 
-      <main className="relative z-10 pb-[calc(7rem+env(safe-area-inset-bottom))] lg:pb-10 lg:pl-60">
+      <main ref={mainRef} className="relative z-10 pb-[calc(7rem+env(safe-area-inset-bottom))] lg:pb-10 lg:pl-60">
         <div className="mx-auto w-full max-w-4xl px-5 py-6 lg:px-10 lg:py-10">{children}</div>
       </main>
 
-      <nav ref={barRef} aria-label="Abas principais" className="glass liquid-bar fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 mx-auto grid max-w-lg grid-cols-5 gap-1 rounded-full p-1.5 lg:hidden">
-        <div ref={capsuleRef} aria-hidden="true" data-testid="liquid-capsule" className="liquid-capsule" />
+      <CradleBar active={activeIndex} tabs={mobileNav.length + 1}>
         {mobileNav.map((item, index) => (
           <Link
             key={item.to}
             to={item.to}
             preload="render"
-            data-nav-index={index}
+            data-active={index === activeIndex}
             aria-current={isActive(item.to) ? "page" : undefined}
-            className="liquid-tab flex min-w-0 flex-col items-center gap-1 rounded-full border border-transparent py-2.5 text-[11px]"
+            className="cradle-tab"
           >
             <item.icon className="size-5" />
-            {item.label}
+            <span>{item.label}</span>
           </Link>
         ))}
         <Sheet open={moreOpen} onOpenChange={setMoreOpen}>
-          <SheetTrigger data-nav-index={mobileNav.length} className="liquid-tab flex min-w-0 flex-col items-center gap-1 rounded-full py-2.5 text-[11px]">
+          <SheetTrigger data-active={activeIndex === mobileNav.length} className="cradle-tab">
             <Ellipsis className="size-5" />
-            Mais
+            <span>Mais</span>
           </SheetTrigger>
           <SheetContent side="bottom" className="rounded-t-3xl">
             <SheetHeader>
@@ -326,7 +256,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             </div>
           </SheetContent>
         </Sheet>
-      </nav>
+      </CradleBar>
 
       <GlobalSearch open={searchOpen} onOpenChange={setSearchOpen} />
     </div>

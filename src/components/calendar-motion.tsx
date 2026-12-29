@@ -1,5 +1,6 @@
 import { useCallback, useLayoutEffect, useRef, type ReactNode } from "react";
 
+import { stillCopy } from "@/lib/still-copy";
 import { cn } from "@/lib/utils";
 
 const EASE = "cubic-bezier(.22,.8,.24,1)";
@@ -91,7 +92,7 @@ export function useDive(view: string) {
     stop.current?.();
     const from = live.current;
     if (!from || reducedMotion()) return;
-    leaving.current = { copy: snapshot(from), top: from.getBoundingClientRect().top, deeper, day };
+    leaving.current = { copy: stillCopy(from), top: from.getBoundingClientRect().top, deeper, day };
   }, []);
 
   useLayoutEffect(() => {
@@ -155,32 +156,6 @@ export function useDive(view: string) {
   useLayoutEffect(() => () => stop.current?.(), []);
 
   return { stage, live, leave };
-}
-
-/** Still copy of a view. A carousel keeps only the cards on screen, laid out where they were. */
-function snapshot(from: HTMLElement) {
-  const copy = from.cloneNode(true) as HTMLElement;
-  copy.setAttribute("aria-hidden", "true");
-  copy.inert = true;
-  Object.assign(copy.style, { position: "absolute", left: "0", right: "0", pointerEvents: "none" });
-  const sources = from.querySelectorAll<HTMLElement>("[data-carousel]");
-  copy.querySelectorAll<HTMLElement>("[data-carousel]").forEach((el, i) => {
-    const source = sources[i]!;
-    const x = source.scrollLeft;
-    const kept: HTMLElement[] = [];
-    Array.from(source.children as HTMLCollectionOf<HTMLElement>).forEach((card, n) => {
-      if (card.offsetLeft + card.offsetWidth < x || card.offsetLeft > x + source.clientWidth) return;
-      const twin = el.children[n] as HTMLElement;
-      if (kept.length === 0) {
-        const padding = parseFloat(getComputedStyle(source).paddingLeft) || 0;
-        twin.style.marginLeft = `${card.offsetLeft - x - padding}px`;
-      }
-      kept.push(twin);
-    });
-    el.replaceChildren(...kept);
-    el.style.overflow = "hidden";
-  });
-  return copy;
 }
 
 export function DiveStage({ stage, live, children }: Omit<ReturnType<typeof useDive>, "leave"> & { children: ReactNode }) {
