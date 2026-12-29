@@ -46,9 +46,9 @@ export function MiniCalendar({ events, tasks }: { events: Item[]; tasks: Item[] 
 
   return (
     <Surface glass="liquid" className="px-4 py-4">
-      <div className="mb-2 grid grid-cols-7 gap-1 text-center text-[10px] text-muted-foreground">
+      <div className="mb-2 grid grid-cols-7 gap-1 text-center text-muted-foreground">
         {WEEKDAYS.map((w) => (
-          <span key={w}>{w}</span>
+          <span key={w} data-text="weekdays">{w}</span>
         ))}
       </div>
       <div className="grid grid-cols-7 gap-1">
@@ -62,12 +62,13 @@ export function MiniCalendar({ events, tasks }: { events: Item[]; tasks: Item[] 
               to="/calendario"
               search={{ date: iso }}
               className={cn(
-                "flex flex-col items-center rounded-lg py-1.5 text-xs transition-colors",
+                "flex flex-col items-center rounded-lg py-1.5 transition-colors",
                 isToday ? "bg-primary text-primary-foreground" : "hover:bg-muted",
                 d.getMonth() !== new Date().getMonth() && !isToday && "text-muted-foreground",
               )}
             >
               <span
+                data-text="days"
                 className={cn(
                   "num",
                   holidaysOn(iso).length > 0 && "text-overdue",
@@ -99,15 +100,15 @@ export function MiniCalendar({ events, tasks }: { events: Item[]; tasks: Item[] 
 
       <div className="mt-3 border-t border-border pt-3">
         {upcoming.length === 0 ? (
-          <p className="text-xs text-muted-foreground">Nenhum compromisso futuro.</p>
+          <p data-text="upcoming" className="text-muted-foreground">Nenhum compromisso futuro.</p>
         ) : (
           <ul
-            className="max-h-[5.5rem] space-y-2 overflow-y-auto pr-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            className="max-h-[calc(5.5rem*var(--text-upcoming,1))] space-y-2 overflow-y-auto pr-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           >
             {upcoming.map((e) => {
               const level = importanceOf(e.importance);
               return (
-                <li key={e.id} className="flex items-center justify-between gap-3 text-xs">
+                <li key={e.id} data-text="upcoming" className="flex items-center justify-between gap-3">
                   <span className="flex min-w-0 items-center gap-2">
                     <span className={cn("size-1.5 shrink-0 rounded-full", level.dot)} />
                     <span className="truncate">{e.title}</span>

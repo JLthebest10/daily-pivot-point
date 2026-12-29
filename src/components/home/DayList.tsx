@@ -9,9 +9,10 @@ import { useGlidingRows } from "@/hooks/use-gliding-rows";
 import type { Task } from "@/lib/planner";
 import { cn } from "@/lib/utils";
 
-/** Heights set here because every row is placed by transform, so it can glide to its group. */
-const ROW = 62;
+/** Every row is placed by transform, so it can glide to its group. The row height comes from the
+ * size of its texts (`--day-row` in styles.css), which each person can change. */
 const HEADING = 40;
+const down = (rows: number, extra = 0) => `calc(${rows} * var(--day-row) + ${extra}px)`;
 /** How long a touched row stays lifted (ms): until it has passed the others and is settling in. */
 const LIFT = 820;
 
@@ -40,8 +41,7 @@ export function DayList({
   const open = tasks.filter((t) => !t.done);
   const finished = tasks.filter((t) => t.done);
   const pending = events.length + open.length;
-  const headingTop = pending * ROW;
-  const height = (pending + finished.length) * ROW + (finished.length > 0 ? HEADING : 0);
+  const height = down(pending + finished.length, finished.length > 0 ? HEADING : 0);
 
   const toggle = (task: Task) => {
     touch(task.id, task.done);
@@ -61,7 +61,7 @@ export function DayList({
           className="day-heading"
           data-first={pending === 0}
           style={{
-            transform: `translateY(${headingTop}px)`,
+            transform: `translateY(${down(pending)})`,
             // Out of the way while a row passes over it.
             opacity: finished.length === 0 ? 0 : !busy ? 1 : finished.length === 1 ? 0 : 0.14,
           }}
@@ -69,7 +69,7 @@ export function DayList({
           Feitas
         </li>
         {events.map((event, i) => (
-          <Row key={event.id} top={i * ROW} first={i === 0} title={event.title} time={event.start_time}>
+          <Row key={event.id} top={down(i)} first={i === 0} title={event.title} time={event.start_time}>
             <Lead>
               <CalendarDays className="size-[18px] text-muted-foreground" aria-label="Compromisso" />
             </Lead>
@@ -83,7 +83,7 @@ export function DayList({
           return (
             <Row
               key={task.id}
-              top={task.done ? headingTop + HEADING + place * ROW : place * ROW}
+              top={task.done ? down(pending + place, HEADING) : down(place)}
               first={place === 0}
               title={task.title}
               time={task.due_time}
@@ -116,7 +116,7 @@ function Row({
   moving,
   children,
 }: {
-  top: number;
+  top: string;
   first: boolean;
   title: string;
   time: string | null;
@@ -132,14 +132,14 @@ function Row({
       data-first={first}
       data-done={done}
       data-moving={moving}
-      style={{ transform: `translateY(${top}px)` }}
+      style={{ transform: `translateY(${top})` }}
     >
       {lead}
-      <span className="ml-2 min-w-0 flex-1 text-sm">
-        <span className="day-name">
+      <span className="ml-2 min-w-0 flex-1">
+        <span data-text="tasks" className="day-name">
           <span className="block truncate">{title}</span>
         </span>
-        {time && <span className="num block text-xs text-muted-foreground">{time.slice(0, 5)}</span>}
+        {time && <span data-text="times" className="num block text-muted-foreground">{time.slice(0, 5)}</span>}
       </span>
       {actions.map((action, i) => (
         <span key={i} className="contents">

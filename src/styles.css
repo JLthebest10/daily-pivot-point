@@ -420,6 +420,7 @@
    `--pace` scales every duration. */
 .day-list {
   --ease: cubic-bezier(0.22, 0.8, 0.24, 1);
+  --day-row: max(62px, calc(21px * var(--text-tasks, 1) + 16px * var(--text-times, 1) + 27px));
   --pace: 1;
   --glide: calc(0.6s * var(--pace)) var(--ease);
   position: relative;
@@ -433,7 +434,7 @@
   inset: 0 0 auto;
   transition: transform var(--glide), translate var(--glide), opacity calc(0.4s * var(--pace)) ease;
 }
-.day-row { display: flex; height: 62px; align-items: center; gap: 4px; padding: 0 8px 0 16px; z-index: 1; }
+.day-row { display: flex; height: var(--day-row); align-items: center; gap: 4px; padding: 0 8px 0 16px; z-index: 1; }
 .day-row::before { content: ""; position: absolute; left: 52px; right: 16px; top: 0; height: 1px; background: var(--border); }
 .day-row[data-first="true"]::before { opacity: 0; }
 /* The others step back, so nothing is read through the row that passes. */
@@ -822,11 +823,34 @@
 }
 /* The day's numbers: the circle, and the habit and task counts under it. */
 .productivity-number, .productivity-count { font-family: "Chakra Petch", ui-sans-serif, system-ui, sans-serif; font-weight: 600; }
-.productivity-count { font-size: 21px; line-height: 25px; }
-@media (width >= 40rem) { .productivity-count { font-size: 25px; line-height: 30px; } }
-.productivity-number {
-  font-size: 2.625rem;
-  letter-spacing: -0.05em;
+.productivity-number { letter-spacing: -0.05em; }
+/* The texts of Hoje. Size and place are the app's own (`--size`, `--y`) until the person changes
+   them: `applyHomeLayout` (lib/home-layout.ts) sets `--text-*` on the root, as a scale and offsets,
+   so a change repaints without React and larger screens keep their proportions. */
+[data-text] {
+  font-size: calc(var(--size) * var(--scale));
+  line-height: var(--line);
+  translate: var(--x) var(--y);
+}
+[data-text="greeting"] { --size: 38px; --line: 1.25; --scale: var(--text-greeting, 1); --x: var(--text-greeting-x, 0px); --y: var(--text-greeting-y, 0px); }
+[data-text="date"] { --size: 16px; --line: 1.45; --scale: var(--text-date, 1); --x: var(--text-date-x, 0px); --y: var(--text-date-y, -7px); }
+[data-text="percent"] { --size: 42px; --line: 1; --scale: var(--text-percent, 1); --x: var(--text-percent-x, 0px); --y: var(--text-percent-y, 4px); }
+[data-text="percent-label"] { --size: 16px; --line: 1.25; --scale: var(--text-percent-label, 1); --x: var(--text-percent-label-x, 0px); --y: var(--text-percent-label-y, -5px); }
+[data-text="productivity"] { --size: 15px; --line: 1.4; --scale: var(--text-productivity, 1); --x: var(--text-productivity-x, 0px); --y: var(--text-productivity-y, 0px); }
+[data-text="goals"] { --size: 13px; --line: 1.35; --scale: var(--text-goals, 1); --x: var(--text-goals-x, 0px); --y: var(--text-goals-y, 0px); }
+[data-text="labels"] { --size: 15px; --line: 1.45; --scale: var(--text-labels, 1); --x: var(--text-labels-x, 0px); --y: var(--text-labels-y, 0px); }
+[data-text="counts"] { --size: 21px; --line: 1.2; --scale: var(--text-counts, 1); --x: var(--text-counts-x, 0px); --y: var(--text-counts-y, 0px); }
+[data-text="sections"] { --size: 14px; --line: 1.4286; --scale: var(--text-sections, 1); --x: var(--text-sections-x, 0px); --y: var(--text-sections-y, 0px); }
+[data-text="tasks"] { --size: 15px; --line: 1.4; --scale: var(--text-tasks, 1); --x: var(--text-tasks-x, 0px); --y: var(--text-tasks-y, 0px); }
+[data-text="times"] { --size: 12px; --line: 1.3333; --scale: var(--text-times, 1); --x: var(--text-times-x, 0px); --y: var(--text-times-y, 0px); }
+[data-text="weekdays"] { --size: 10px; --line: 1.5; --scale: var(--text-weekdays, 1); --x: var(--text-weekdays-x, 0px); --y: var(--text-weekdays-y, 0px); }
+[data-text="days"] { --size: 12px; --line: 1.3333; --scale: var(--text-days, 1); --x: var(--text-days-x, 0px); --y: var(--text-days-y, 0px); }
+[data-text="upcoming"] { --size: 12px; --line: 1.3333; --scale: var(--text-upcoming, 1); --x: var(--text-upcoming-x, 0px); --y: var(--text-upcoming-y, 0px); }
+@media (width >= 40rem) {
+  [data-text="greeting"] { --size: 48px; }
+  [data-text="date"] { --size: 16px; }
+  [data-text="labels"] { --size: 16px; }
+  [data-text="counts"] { --size: 25px; }
 }
 .quick-check-name { transition: color 0.3s ease, opacity 0.3s ease; }
 .quick-check-name::after {
