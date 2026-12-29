@@ -4,11 +4,8 @@ import { toast } from "sonner";
 import { useProfile, useUpdateProfile } from "@/hooks/use-profile";
 import {
   applyBackgroundColor,
-  applyPrimaryColor,
   cacheBackgroundColor,
-  cachePrimaryColor,
   cachedBackgroundColor,
-  cachedPrimaryColor,
   isDarkHex,
   isValidHex,
 } from "@/lib/theme-color";
@@ -18,10 +15,8 @@ import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
 import { Surface } from "@/components/Surface";
-const PRIMARY_PRESETS = ["#4f7a5e", "#2563eb", "#0ea5a4", "#7c3aed", "#db2777", "#ea580c", "#ca8a04", "#334155"];
 const BG_PRESETS = ["#faf9f6", "#ffffff", "#f1f5f9", "#fdf2f8", "#eef2ff", "#1e293b", "#18181b", "#0b1220"];
-/** Approximate hexes of the factory colors, used only as the pickers' starting point. */
-const PRIMARY_HINT = "#3e6b4f";
+/** Approximate factory color, used only as the picker's starting point. */
 const BG_HINT = "#faf9f6";
 
 function ColorRow(props: {
@@ -126,42 +121,26 @@ export function ThemeColorPicker() {
   const { data: profile } = useProfile();
   const update = useUpdateProfile();
   const { dark, setTheme } = useTheme();
-  const savedP = profile?.primary_color ?? null;
   const savedB = profile?.background_color ?? null;
-  const [pText, setPText] = useState(savedP ?? "");
   const [bText, setBText] = useState(savedB ?? "");
 
-  useEffect(() => setPText(savedP ?? ""), [savedP]);
   useEffect(() => setBText(savedB ?? ""), [savedB]);
 
   // Leaving the screen without saving reverts the live preview.
   useEffect(
     () => () => {
-      applyPrimaryColor(cachedPrimaryColor());
       applyBackgroundColor(cachedBackgroundColor());
     },
     [],
   );
 
   const norm = (v: string) => (isValidHex(v) ? v.toLowerCase() : null);
-  const nextP = pText ? norm(pText) : null;
   const nextB = bText ? norm(bText) : null;
-  const invalid = (pText && !nextP) || (bText && !nextB);
-  const dirty = !invalid && (nextP !== savedP || nextB !== savedB);
+  const invalid = bText && !nextB;
+  const dirty = !invalid && nextB !== savedB;
 
   return (
     <Surface glass="liquid" className="space-y-5 px-4 py-4">
-      <ColorRow
-        label="Cor principal"
-        saved={savedP}
-        hint={PRIMARY_HINT}
-        original="var(--primary)"
-        presets={PRIMARY_PRESETS}
-        apply={applyPrimaryColor}
-        text={pText}
-        setText={setPText}
-      />
-      <div className="h-px bg-border" />
       <ColorRow
         label="Cor do fundo"
         saved={savedB}
@@ -172,44 +151,33 @@ export function ThemeColorPicker() {
         text={bText}
         setText={setBText}
       />
-      <div className="flex items-center gap-2 rounded-xl border border-border bg-card p-3">
-        <span className="text-xs text-muted-foreground">Exemplo</span>
-        <span className="rounded-full bg-primary px-3 py-1 text-xs text-primary-foreground">Selecionado</span>
-        <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
-          <div className="h-full w-2/3 rounded-full bg-primary" />
-        </div>
-      </div>
       <div className="flex flex-col gap-2 sm:flex-row">
         <Button
           variant="primary"
           className="flex-1"
           disabled={!dirty || update.isPending}
           onClick={async () => {
-            await update.mutateAsync({ primary_color: nextP, background_color: nextB });
-            cachePrimaryColor(nextP);
+            await update.mutateAsync({ background_color: nextB });
             cacheBackgroundColor(nextB);
             // The system background follows the theme, so the colour brings its own theme along.
             if (nextB && nextB !== savedB && isDarkHex(nextB) !== dark) setTheme(dark ? "light" : "dark");
-            toast.success("Cores salvas");
+            toast.success("Cor salva");
           }}
         >
-          Salvar cores
+          Salvar cor
         </Button>
         <Button
           variant="outline"
           className="flex-1"
           onClick={async () => {
-            applyPrimaryColor(null);
             applyBackgroundColor(null);
-            cachePrimaryColor(null);
             cacheBackgroundColor(null);
-            setPText("");
             setBText("");
-            await update.mutateAsync({ primary_color: null, background_color: null });
-            toast.success("Cores originais restauradas");
+            await update.mutateAsync({ background_color: null });
+            toast.success("Cor original restaurada");
           }}
         >
-          <RotateCcw className="size-4" /> Voltar às cores originais
+          <RotateCcw className="size-4" /> Voltar à cor original
         </Button>
       </div>
     </Surface>

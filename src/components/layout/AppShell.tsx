@@ -28,11 +28,8 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   applyBackgroundColor,
   applyGlassOpacity,
-  applyPrimaryColor,
   cacheBackgroundColor,
-  cachePrimaryColor,
   cachedBackgroundColor,
-  cachedPrimaryColor,
   colorForTheme,
   isDarkTheme,
 } from "@/lib/theme-color";
@@ -125,14 +122,10 @@ export function AppShell({ children }: { children: ReactNode }) {
   const systemDark = photo ? null : dark;
   // Apply cached color instantly, then the saved profile color once loaded.
   useEffect(() => {
-    applyPrimaryColor(cachedPrimaryColor());
     applyBackgroundColor(cachedBackgroundColor());
   }, []);
   useEffect(() => {
     if (profile === undefined) return;
-    const c = profile?.primary_color ?? null;
-    applyPrimaryColor(c);
-    cachePrimaryColor(c);
     const bg = colorForTheme(profile?.background_color, isDarkTheme(), photo);
     applyBackgroundColor(bg);
     cacheBackgroundColor(bg);
