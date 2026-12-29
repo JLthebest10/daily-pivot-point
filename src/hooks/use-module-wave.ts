@@ -2,6 +2,7 @@ import { useEffect, useRef, type RefObject } from "react";
 import { useRouter } from "@tanstack/react-router";
 
 import { stillCopy } from "@/lib/still-copy";
+import { holdGlass } from "@/lib/still-glass";
 
 const EASE = "cubic-bezier(.22,.8,.24,1)";
 const STAGGER_MS = 30;
@@ -28,6 +29,7 @@ export function useModuleWave(main: RefObject<HTMLElement | null>, order: string
     let running: Animation[] = [];
     let layer: HTMLElement | null = null;
     let late: MutationObserver | null = null;
+    let releases: (() => void)[] = [];
     // Safari already slides the page on a back swipe: do not animate it twice.
     let browserAnimated = false;
 
@@ -38,6 +40,8 @@ export function useModuleWave(main: RefObject<HTMLElement | null>, order: string
       running = [];
       layer?.remove();
       layer = null;
+      releases.forEach((release) => release());
+      releases = [];
       main.current?.classList.remove("module-moving");
     };
     const onPop = (event: PopStateEvent) => {
@@ -89,6 +93,7 @@ export function useModuleWave(main: RefObject<HTMLElement | null>, order: string
         margin: "0",
       });
       layer.append(copy);
+      holdGlass([copy]);
       root.classList.add("module-moving");
 
       const out = copy.animate(
@@ -102,6 +107,7 @@ export function useModuleWave(main: RefObject<HTMLElement | null>, order: string
       const seen = new Set<HTMLElement>();
       const bringIn = () => {
         const fresh = blocksOnScreen(page).filter((el) => !seen.has(el) && ![...seen].some((s) => s.contains(el) || el.contains(s)));
+        if (fresh.length > 0) releases.push(holdGlass(fresh));
         fresh.forEach((el, i) => {
           seen.add(el);
           running.push(
