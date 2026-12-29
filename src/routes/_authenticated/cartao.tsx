@@ -173,7 +173,7 @@ function CardPage() {
     <>
       <PageHeader
         title="Cartão Cinza"
-        subtitle={`Ciclo ${formatBR(cycle.start)} — ${formatBR(cycle.end)}`}
+        subtitle={`Ciclo ${formatBR(cycle.start)} a ${formatBR(cycle.end)}`}
         action={
           <div className="flex gap-2">
             <Button variant="outline" size="icon" aria-label="Configurações do cartão" onClick={openConfig}>
