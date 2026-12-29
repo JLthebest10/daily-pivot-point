@@ -5,12 +5,14 @@ import { z } from "zod";
 import { ProductivityHistory } from "@/components/home/ProductivityHistory";
 import { TaskForm, EventForm } from "@/components/PlannerForms";
 import type { Task, EventRow } from "@/lib/planner";
-import { useList, useSave } from "@/lib/db";
+import { useQueryClient } from "@tanstack/react-query";
+import { prefetchList, useList, useSave } from "@/lib/db";
 import { addDays, toISODate } from "@/lib/format";
 import { expandOccurrences, occursOn } from "@/lib/recurrence";
 import { type Completion, type Habit } from "@/lib/habits";
 import { calculateDayProductivity, type DailyExclusion } from "@/lib/productivity";
 import { useToggleCompletion } from "@/components/habits/HabitCheck";
+import { ModuleShortcut } from "@/components/home/ModuleShortcut";
 import { QuickCheckSheet } from "@/components/home/QuickCheckSheet";
 import { HomeTextEditor } from "@/components/home/HomeTextEditor";
 import { DayList } from "@/components/home/DayList";
@@ -69,6 +71,12 @@ function TodayPage() {
   const tx = useList<Tx>("transactions", { gte: ["date", monthStart], lte: ["date", monthEnd] });
 
   const saveTask = useSave("tasks");
+  const queryClient = useQueryClient();
+  /** The same lists the Hábitos module asks for, so it opens already filled. */
+  function prepareHabits() {
+    prefetchList(queryClient, "habits", { order: { column: "created_at" } });
+    prefetchList(queryClient, "habit_completions", { gte: ["date", toISODate(addDays(new Date(), -60))] });
+  }
 
   const allTasks = tasks.data ?? [];
   const productivityStats = calculateDayProductivity({
@@ -131,7 +139,7 @@ function TodayPage() {
           </div>
         </div>
         <div className="mt-4 grid grid-cols-2 border-t border-border pt-4">
-          <button type="button" aria-haspopup="dialog" onClick={() => setQuickPanel("habits")} className="grid border-0 border-r bg-transparent text-left shadow-none backdrop-filter-none min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-x-2 rounded-none rounded-l-xl border-border py-1 pr-3 transition-colors hover:bg-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring sm:gap-x-3 sm:pr-5">
+          <ModuleShortcut to="/habitos" module="Hábitos" holdable={!editingTexts} onTap={() => setQuickPanel("habits")} onPrepare={prepareHabits} className="module-shortcut-first grid border-0 bg-transparent text-left shadow-none backdrop-filter-none min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-x-2 rounded-2xl -my-1 -ml-2 py-2 pl-2 pr-3 hover:bg-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring sm:gap-x-3 sm:pr-5">
             <CircleCheckBig className="mt-1 size-7 shrink-0 sm:size-9" strokeWidth={1.5} />
             <span className="block min-w-0">
               <span data-text="labels" className="block w-fit">Hábitos</span>
@@ -141,8 +149,8 @@ function TodayPage() {
             <span role="progressbar" aria-label="Progresso dos hábitos" aria-valuemin={0} aria-valuemax={todayHabits.length || 1} aria-valuenow={habitsDone} className="block col-start-2 col-end-4 mt-3 h-1.5 overflow-hidden rounded-full bg-foreground/15">
               <span className="block h-full rounded-full bg-foreground/90 transition-[width] motion-reduce:transition-none" style={{ width: `${todayHabits.length ? habitsDone / todayHabits.length * 100 : 0}%` }} />
             </span>
-          </button>
-          <button type="button" aria-haspopup="dialog" onClick={() => setQuickPanel("tasks")} className="grid border-0 bg-transparent text-left shadow-none backdrop-filter-none min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-x-2 rounded-none rounded-r-xl py-1 pl-3 transition-colors hover:bg-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring sm:gap-x-3 sm:pl-5">
+          </ModuleShortcut>
+          <ModuleShortcut to="/tarefas" module="Tarefas" holdable={!editingTexts} onTap={() => setQuickPanel("tasks")} className="grid border-0 bg-transparent text-left shadow-none backdrop-filter-none min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-x-2 rounded-2xl -my-1 -mr-2 py-2 pr-2 pl-3 hover:bg-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring sm:gap-x-3 sm:pl-5">
             <ListTodo className="mt-1 size-7 shrink-0 sm:size-9" strokeWidth={1.5} />
             <span className="block min-w-0">
               <span data-text="labels" className="block w-fit">Tarefas</span>
@@ -152,7 +160,7 @@ function TodayPage() {
             <span role="progressbar" aria-label="Progresso das tarefas" aria-valuemin={0} aria-valuemax={todayTasks.length || 1} aria-valuenow={doneTasks.length} className="block col-start-2 col-end-4 mt-3 h-1.5 overflow-hidden rounded-full bg-foreground/15">
               <span className="block h-full rounded-full bg-foreground/90 transition-[width] motion-reduce:transition-none" style={{ width: `${todayTasks.length ? doneTasks.length / todayTasks.length * 100 : 0}%` }} />
             </span>
-          </button>
+          </ModuleShortcut>
         </div>
       </Surface>
 

@@ -725,6 +725,32 @@
 /* Blocks waiting on the right must not widen the page: phones would push the bar off screen. */
 .module-moving { overflow-x: clip; }
 
+/* Shortcuts of Hoje (components/home/ModuleShortcut.tsx): while held, the shortcut sinks and a light
+   grows from under the finger; when it is full, the module opens. A quick tap barely shows it. */
+.module-shortcut { position: relative; overflow: hidden; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; touch-action: manipulation; transition: transform 0.24s cubic-bezier(0.22, 0.8, 0.24, 1), background-color 0.15s; }
+.module-shortcut::before {
+  content: "";
+  position: absolute;
+  left: calc(var(--touch-x, 50%) - 260px);
+  top: calc(var(--touch-y, 50%) - 260px);
+  width: 520px;
+  height: 520px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--foreground) 22%, transparent) 55%, transparent);
+  opacity: 0;
+  transform: scale(0.08);
+  pointer-events: none;
+  transition: opacity 0.24s ease-out, transform 0s 0.24s;
+}
+.module-shortcut-first::after { content: ""; position: absolute; inset: 4px 0 4px auto; width: 1px; background: var(--border); transition: opacity 0.2s; }
+.module-shortcut-first[data-holding]::after { opacity: 0; }
+.module-shortcut[data-holding] { transform: scale(0.94); transition: transform 0.38s 0.08s cubic-bezier(0.3, 0, 0.3, 1), background-color 0.15s; }
+.module-shortcut[data-holding]::before { opacity: 1; transform: none; transition: opacity 0.18s 0.08s ease-out, transform 0.38s 0.08s cubic-bezier(0.4, 0, 0.6, 1); }
+@media (prefers-reduced-motion: reduce) {
+  .module-shortcut[data-holding] { transform: none; }
+  .module-shortcut::before { transform: none; }
+}
+
 /* Pull down to refresh (components/layout/PullToRefresh.tsx). `--pull` goes from 0 to 1. */
 .pull-spinner {
   position: absolute;
