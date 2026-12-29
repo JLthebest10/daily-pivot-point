@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { ImagePlus, Trash2 } from "lucide-react";
+import { Dumbbell, ImagePlus, Layers, Repeat, Timer, Trash2, Wrench } from "lucide-react";
 import { toast } from "sonner";
 import { currentUserId, db } from "@/lib/db";
 import {
@@ -11,9 +11,15 @@ import {
   type LibraryExercise,
 } from "@/lib/training";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Field } from "@/components/ui-kit";
+import {
+  SheetForm,
+  SheetGroup,
+  SheetInput,
+  SheetName,
+  SheetRow,
+  SheetSelect,
+  SheetText,
+} from "@/components/FormSheet";
 import { ExerciseThumb, deleteExerciseMedia, uploadExerciseMedia } from "./ExerciseMedia";
 
 export const selectClass =
@@ -25,7 +31,7 @@ export function ExerciseForm({
   library,
   onSaved,
   onUseExisting,
-  submitLabel = "Salvar exercício",
+  submitLabel = "Salvar",
 }: {
   initial?: LibraryExercise;
   library: LibraryExercise[];
@@ -55,9 +61,12 @@ export function ExerciseForm({
   const savedRef = useRef(false);
 
   // fechou sem salvar: apaga o arquivo enviado
-  useEffect(() => () => {
-    if (!savedRef.current) discardPending();
-  }, []);
+  useEffect(
+    () => () => {
+      if (!savedRef.current) discardPending();
+    },
+    [],
+  );
 
   function discardPending() {
     const pending = uploadRef.current;
@@ -176,17 +185,15 @@ export function ExerciseForm({
   }
 
   return (
-    <form className="space-y-4" onSubmit={submit}>
-      <Field label="Nome">
-        <Input
-          value={f.name}
-          onChange={(e) => setF({ ...f, name: e.target.value })}
-          placeholder="Supino inclinado com halteres"
-          required
-        />
-      </Field>
+    <SheetForm onSubmit={submit} saving={busy} saveLabel={submitLabel}>
+      <SheetName
+        label="Nome do exercício"
+        value={f.name}
+        onChange={(e) => setF({ ...f, name: e.target.value })}
+        required
+      />
       {dup && (
-        <div className="rounded-lg border border-border bg-muted/50 p-3 text-xs">
+        <SheetGroup className="sheet-padded text-sm">
           <p>
             Já existe <strong>{dup.name}</strong> na sua biblioteca.
           </p>
@@ -201,107 +208,110 @@ export function ExerciseForm({
               Usar o existente
             </Button>
           )}
-        </div>
+        </SheetGroup>
       )}
 
-      <div>
-        <span className="text-xs font-medium text-muted-foreground">Imagem ou vídeo</span>
-        <div className="mt-1.5 flex items-center gap-3">
-          {preview && fileKind ? (
-            fileKind === "video" ? (
-              <video src={preview} muted playsInline className="size-20 rounded-xl object-cover" />
-            ) : (
-              <img src={preview} alt="" className="size-20 rounded-xl object-cover" />
-            )
-          ) : (
-            <ExerciseThumb
-              path={hasStored ? initial?.media_path : null}
-              type={hasStored ? initial?.media_type : null}
-              name={f.name || "Exercício"}
-            />
-          )}
-          <div className="flex flex-col gap-2">
-            <Button type="button" size="sm" variant="secondary" onClick={() => fileRef.current?.click()}>
-              <ImagePlus className="size-4" /> {hasStored || file ? "Trocar" : "Escolher"}
-            </Button>
-            {(hasStored || file) && (
-              <Button
-                type="button"
-                size="sm"
-                variant="ghost"
-                onClick={() => {
-                  discardPending();
-                  setUploading(false);
-                  setFile(null);
-                  setPreview(null);
-                  setRemoveMedia(true);
-                }}
-              >
-                <Trash2 className="size-4" /> Remover
-              </Button>
-            )}
-          </div>
-          <input ref={fileRef} type="file" accept="image/*,video/*" className="hidden" onChange={pick} />
-        </div>
-        <p className="mt-1 text-[11px] text-muted-foreground" aria-live="polite">
-          {uploading ? "Enviando mídia… você pode continuar preenchendo." : file ? "Mídia enviada ✓" : `Galeria, câmera ou arquivos · até ${MAX_MEDIA_MB} MB`}
-        </p>
-      </div>
-
-      <div className="grid grid-cols-2 gap-2">
-        <Field label="Grupo muscular">
-          <select
-            className={selectClass}
+      <SheetGroup>
+        <SheetRow icon={Dumbbell} label="Grupo muscular">
+          <SheetSelect
             value={f.muscle_group}
-            onChange={(e) => setF({ ...f, muscle_group: e.target.value })}
-          >
-            <option value="">—</option>
-            {MUSCLE_GROUPS.map((g) => (
-              <option key={g}>{g}</option>
-            ))}
-          </select>
-        </Field>
-        <Field label="Equipamento">
-          <Input
-            value={f.equipment}
-            onChange={(e) => setF({ ...f, equipment: e.target.value })}
-            placeholder="Halteres"
+            options={[{ value: "", label: "Escolher" }, ...MUSCLE_GROUPS]}
+            onChange={(v) => setF({ ...f, muscle_group: v })}
           />
-        </Field>
-      </div>
-      <div className="grid grid-cols-3 gap-2">
-        <Field label="Séries">
-          <Input
-            inputMode="numeric"
-            value={f.default_sets}
-            onChange={(e) => setF({ ...f, default_sets: e.target.value.replace(/\D/g, "") })}
-          />
-        </Field>
-        <Field label="Reps">
-          <Input
-            value={f.default_reps}
-            onChange={(e) => setF({ ...f, default_reps: e.target.value })}
-            placeholder="8-12"
-          />
-        </Field>
-        <Field label="Descanso (s)">
-          <Input
-            inputMode="numeric"
-            value={f.default_rest_sec}
-            onChange={(e) => setF({ ...f, default_rest_sec: e.target.value.replace(/\D/g, "") })}
-          />
-        </Field>
-      </div>
-      <Field label="Instruções">
-        <Textarea
-          rows={2}
-          value={f.description}
-          onChange={(e) => setF({ ...f, description: e.target.value })}
+        </SheetRow>
+        <SheetInput
+          icon={Wrench}
+          label="Equipamento"
+          placeholder="Halteres"
+          value={f.equipment}
+          onChange={(e) => setF({ ...f, equipment: e.target.value })}
         />
-      </Field>
-      <Button type="submit" className="w-full" disabled={busy}>
-        {stage === "upload" ? "Enviando mídia…" : stage === "save" ? "Salvando…" : submitLabel}
-      </Button>
-    </form>
+      </SheetGroup>
+      <SheetGroup>
+        <SheetInput
+          icon={Layers}
+          label="Séries"
+          inputMode="numeric"
+          value={f.default_sets}
+          onChange={(e) => setF({ ...f, default_sets: e.target.value.replace(/\D/g, "") })}
+        />
+        <SheetInput
+          icon={Repeat}
+          label="Repetições"
+          placeholder="8-12"
+          value={f.default_reps}
+          onChange={(e) => setF({ ...f, default_reps: e.target.value })}
+        />
+        <SheetInput
+          icon={Timer}
+          label="Descanso (s)"
+          inputMode="numeric"
+          value={f.default_rest_sec}
+          onChange={(e) => setF({ ...f, default_rest_sec: e.target.value.replace(/\D/g, "") })}
+        />
+      </SheetGroup>
+      <SheetGroup className="flex items-center gap-3 sheet-padded">
+        {preview && fileKind ? (
+          fileKind === "video" ? (
+            <video src={preview} muted playsInline className="size-18 rounded-xl object-cover" />
+          ) : (
+            <img src={preview} alt="" className="size-18 rounded-xl object-cover" />
+          )
+        ) : (
+          <ExerciseThumb
+            path={hasStored ? initial?.media_path : null}
+            type={hasStored ? initial?.media_type : null}
+            name={f.name || "Exercício"}
+          />
+        )}
+        <div className="flex flex-col gap-2">
+          <Button
+            type="button"
+            size="sm"
+            variant="secondary"
+            onClick={() => fileRef.current?.click()}
+          >
+            <ImagePlus className="size-4" /> {hasStored || file ? "Trocar" : "Escolher"}
+          </Button>
+          {(hasStored || file) && (
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              onClick={() => {
+                discardPending();
+                setUploading(false);
+                setFile(null);
+                setPreview(null);
+                setRemoveMedia(true);
+              }}
+            >
+              <Trash2 className="size-4" /> Remover
+            </Button>
+          )}
+        </div>
+        <input
+          ref={fileRef}
+          type="file"
+          accept="image/*,video/*"
+          className="hidden"
+          onChange={pick}
+        />
+      </SheetGroup>
+      <p className="sheet-note" aria-live="polite">
+        {stage === "upload"
+          ? "Enviando mídia… já vai salvar."
+          : uploading
+            ? "Enviando mídia… você pode continuar preenchendo."
+            : file
+              ? "Mídia enviada ✓"
+              : `Imagem ou vídeo · até ${MAX_MEDIA_MB} MB`}
+      </p>
+      <SheetText
+        label="Instruções"
+        value={f.description}
+        onChange={(e) => setF({ ...f, description: e.target.value })}
+      />
+    </SheetForm>
   );
 }

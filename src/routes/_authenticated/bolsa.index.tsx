@@ -1,7 +1,18 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { CheckCircle2, ChevronRight, Package, Plus, Trash2, X } from "lucide-react";
+import {
+  CalendarDays,
+  CheckCircle2,
+  ChevronRight,
+  Package,
+  Pin,
+  Plus,
+  Smile,
+  Tag,
+  Trash2,
+  X,
+} from "lucide-react";
 import { toast } from "sonner";
 import { useList, useRemove, useSave } from "@/lib/db";
 import {
@@ -15,10 +26,27 @@ import {
 } from "@/lib/bag";
 import { addDays, shortDate, toISODate, relativeDays } from "@/lib/format";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
-import { Bar, EmptyState, ErrorNote, Field, FormModal, LoadingList, PageHeader, SectionTitle } from "@/components/ui-kit";
+import {
+  Bar,
+  EmptyState,
+  ErrorNote,
+  LoadingList,
+  PageHeader,
+  SectionTitle,
+} from "@/components/ui-kit";
+import {
+  FormSheet,
+  SheetAction,
+  SheetDate,
+  SheetForm,
+  SheetGroup,
+  SheetInput,
+  SheetName,
+  SheetRow,
+  SheetSwitch,
+  SheetText,
+} from "@/components/FormSheet";
 import { cn } from "@/lib/utils";
 
 import { Surface } from "@/components/Surface";
@@ -196,53 +224,57 @@ function NewListModal({ open, onOpenChange, fixed }: { open: boolean; onOpenChan
   }
 
   return (
-    <FormModal open={open} onOpenChange={onOpenChange} title="Nova lista">
-      <div className="space-y-4">
-        <Field label="Nome da lista">
-          <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Faculdade, Acampamento…" />
-        </Field>
-        <Field label="Data">
-          <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
-        </Field>
-        <label className="flex items-center justify-between rounded-xl border border-border px-3 py-2.5">
-          <span className="text-sm">
-            Incluir itens fixos <span className="text-muted-foreground">({templates.length})</span>
-          </span>
-          <Switch checked={useFixed} onCheckedChange={setUseFixed} />
-        </label>
-        <Field label="Itens só desta lista">
-          <div className="flex gap-2">
-            <Input
-              value={extra}
-              onChange={(e) => setExtra(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addExtra())}
-              placeholder="Ex.: lanterna"
-            />
-            <Button type="button" variant="outline" size="icon" onClick={addExtra} aria-label="Adicionar item">
-              <Plus className="size-4" />
-            </Button>
-          </div>
-        </Field>
-        {extras.length > 0 && (
-          <div className="flex flex-wrap gap-1.5">
-            {extras.map((x, i) => (
-              <span key={i} className="flex items-center gap-1 rounded-full bg-muted px-2.5 py-1 text-xs">
-                {x}
-                <button onClick={() => setExtras((e) => e.filter((_, j) => j !== i))} aria-label={`Remover ${x}`}>
-                  <X className="size-3" />
-                </button>
-              </span>
-            ))}
-          </div>
-        )}
-        <Field label="Observações (opcional)">
-          <Textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2} />
-        </Field>
-        <Button className="w-full" disabled={busy} onClick={() => void submit()}>
-          Criar lista
-        </Button>
-      </div>
-    </FormModal>
+    <FormSheet open={open} onOpenChange={onOpenChange} title="Nova lista">
+      <SheetForm
+        saving={busy}
+        saveLabel="Criar"
+        onSubmit={(e) => {
+          e.preventDefault();
+          void submit();
+        }}
+      >
+        <SheetName
+          label="Nome da lista"
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          placeholder="Nome: Faculdade, Acampamento…"
+        />
+        <SheetGroup>
+          <SheetRow icon={CalendarDays} label="Data">
+            <SheetDate value={date} onChange={(e) => setDate(e.target.value)} />
+          </SheetRow>
+          <SheetRow icon={Pin} label={`Incluir itens fixos (${templates.length})`}>
+            <SheetSwitch checked={useFixed} onChange={setUseFixed} />
+          </SheetRow>
+        </SheetGroup>
+        <SheetGroup>
+          <SheetInput
+            icon={Package}
+            label="Item só desta lista"
+            value={extra}
+            onChange={(e) => setExtra(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addExtra())}
+            placeholder="Ex.: lanterna"
+          />
+          {extra.trim() && (
+            <SheetAction icon={Plus} onClick={addExtra}>
+              Adicionar “{extra.trim()}”
+            </SheetAction>
+          )}
+          {extras.map((x, i) => (
+            <SheetAction
+              key={i}
+              icon={X}
+              aria-label={`Remover ${x}`}
+              onClick={() => setExtras((e) => e.filter((_, j) => j !== i))}
+            >
+              {x}
+            </SheetAction>
+          ))}
+        </SheetGroup>
+        <SheetText label="Observações" value={note} onChange={(e) => setNote(e.target.value)} />
+      </SheetForm>
+    </FormSheet>
   );
 }
 
@@ -268,28 +300,59 @@ function FixedItemsModal({ open, onOpenChange, items }: { open: boolean; onOpenC
   }
 
   return (
-    <FormModal open={open} onOpenChange={onOpenChange} title="Meus itens fixos" description="Modelos copiados para cada nova lista. Mudar aqui não altera listas já criadas.">
-      <div className="space-y-4">
-        <div className="grid grid-cols-[3.5rem_1fr] gap-2">
-          <Input value={icon} onChange={(e) => setIcon(e.target.value)} placeholder="🔑" maxLength={4} aria-label="Emoji" className="text-center" />
-          <Input value={name} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === "Enter" && add()} placeholder="Nome do item" />
-          <Input value={category} onChange={(e) => setCategory(e.target.value)} placeholder="Categoria (opcional)" className="col-span-2" />
-        </div>
-        <Button className="w-full" variant="outline" onClick={add}>
-          <Plus className="size-4" /> Adicionar item
-        </Button>
-        <div className="divide-y divide-border rounded-xl border border-border">
+    <FormSheet
+      open={open}
+      onOpenChange={onOpenChange}
+      title="Meus itens fixos"
+      closeLabel="Fechar"
+      description="Modelos copiados para cada nova lista. Mudar aqui não altera listas já criadas."
+    >
+      <SheetForm
+        saveLabel="Adicionar"
+        disabled={!name.trim()}
+        onSubmit={(e) => {
+          e.preventDefault();
+          add();
+        }}
+      >
+        <SheetName
+          label="Nome do novo item"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+        />
+        <SheetGroup>
+          <SheetInput
+            icon={Smile}
+            label="Ícone"
+            value={icon}
+            onChange={(e) => setIcon(e.target.value)}
+            placeholder="🔑"
+            maxLength={4}
+          />
+          <SheetInput
+            icon={Tag}
+            label="Categoria"
+            value={category}
+            onChange={(e) => setCategory(e.target.value)}
+            placeholder="Opcional"
+          />
+        </SheetGroup>
+        <SheetGroup className="divide-y divide-border">
           {items.length === 0 && <p className="px-3 py-4 text-center text-sm text-muted-foreground">Nenhum item cadastrado.</p>}
           {items.map((it) => (
-            <div key={it.id} className={cn("flex items-center gap-2 px-3 py-2.5", !it.active && "opacity-50")}>
+            <div
+              key={it.id}
+              className={cn("flex items-center gap-2 py-2.5", !it.active && "opacity-50")}
+            >
               <span className="w-6 text-center">{it.icon || "•"}</span>
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm">{it.name}</p>
+                <p className="truncate">{it.name}</p>
                 <p className="text-[11px] text-muted-foreground">
                   {[it.category, it.is_fixed ? "Fixo" : "Não fixo", it.active ? null : "Pausado"].filter(Boolean).join(" · ")}
                 </p>
               </div>
               <button
+                type="button"
                 className="rounded-md px-1.5 py-1 text-[11px] text-muted-foreground hover:bg-muted"
                 onClick={() => save.mutate({ id: it.id, is_fixed: !it.is_fixed })}
               >
@@ -300,13 +363,19 @@ function FixedItemsModal({ open, onOpenChange, items }: { open: boolean; onOpenC
                 onCheckedChange={(v) => save.mutate({ id: it.id, active: v })}
                 aria-label={`Ativar ${it.name}`}
               />
-              <Button variant="ghost" size="icon" aria-label={`Excluir ${it.name}`} onClick={() => remove.mutate(it.id)}>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                aria-label={`Excluir ${it.name}`}
+                onClick={() => remove.mutate(it.id)}
+              >
                 <Trash2 className="size-4" />
               </Button>
             </div>
           ))}
-        </div>
-      </div>
-    </FormModal>
+        </SheetGroup>
+      </SheetForm>
+    </FormSheet>
   );
 }

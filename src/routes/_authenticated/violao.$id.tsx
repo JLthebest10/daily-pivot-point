@@ -14,7 +14,8 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { ErrorNote, FormModal, LoadingList, SectionTitle } from "@/components/ui-kit";
+import { ErrorNote, LoadingList, SectionTitle } from "@/components/ui-kit";
+import { FormSheet } from "@/components/FormSheet";
 import { SongForm } from "@/components/violao/SongForm";
 import { ChordDiagram } from "@/components/violao/ChordDiagram";
 import { useCustomChords } from "@/components/violao/ChordPicker";
@@ -162,9 +163,9 @@ function SongPage() {
         <p className="text-sm text-muted-foreground">Cifra e letra ainda não cadastradas. Toque em Editar para adicionar.</p>
       )}
 
-      <FormModal open={edit} onOpenChange={setEdit} title="Editar música">
+      <FormSheet open={edit} onOpenChange={setEdit} title="Editar música">
         {edit && <SongForm initial={song} onDone={() => setEdit(false)} />}
-      </FormModal>
+      </FormSheet>
 
       <AlertDialog open={confirm} onOpenChange={setConfirm}>
         <AlertDialogContent>

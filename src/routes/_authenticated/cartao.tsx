@@ -1,9 +1,19 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { CalendarClock, CreditCard, Pencil, Plus, Settings2, Trash2 } from "lucide-react";
+import {
+  Banknote,
+  CalendarClock,
+  CalendarDays,
+  CalendarX,
+  CreditCard,
+  Pencil,
+  Plus,
+  Settings2,
+  Tag,
+  Trash2,
+} from "lucide-react";
 import { useList, useRemove, useSave } from "@/lib/db";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -15,22 +25,23 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import {
   EmptyState,
   ErrorNote,
-  Field,
-  FormModal,
   LoadingList,
   PageHeader,
   SectionTitle,
   StatCard,
 } from "@/components/ui-kit";
+import {
+  FormSheet,
+  SheetDate,
+  SheetForm,
+  SheetGroup,
+  SheetInput,
+  SheetName,
+  SheetRow,
+  SheetSelect,
+} from "@/components/FormSheet";
 import { money, toISODate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import {
@@ -322,91 +333,75 @@ function CardPage() {
         </ul>
       </div>
 
-      <FormModal
+      <FormSheet
         open={expenseOpen}
         onOpenChange={setExpenseOpen}
         title={form.id ? "Editar gasto" : "Novo gasto"}
       >
-        <form onSubmit={submitExpense} className="space-y-3">
-          <Field label="Valor (R$)">
-            <Input
-              autoFocus
+        <SheetForm saving={saveExpense.isPending} onSubmit={submitExpense}>
+          <SheetName
+            label="O que você comprou?"
+            value={form.description}
+            onChange={(e) => setForm({ ...form, description: e.target.value })}
+          />
+          <SheetGroup>
+            <SheetInput
+              icon={Banknote}
+              label="Valor (R$)"
               inputMode="decimal"
-              placeholder="35,00"
+              placeholder="0,00"
               value={form.amount}
-              onChange={(e) => setForm((f) => ({ ...f, amount: e.target.value }))}
+              onChange={(e) => setForm({ ...form, amount: e.target.value })}
             />
-          </Field>
-          <Field label="Descrição">
-            <Input
-              placeholder="Almoço"
-              value={form.description}
-              onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
-            />
-          </Field>
-          <Field label="Data da compra">
-            <Input
-              type="date"
-              value={form.date}
-              onChange={(e) => setForm((f) => ({ ...f, date: e.target.value }))}
-            />
-          </Field>
-          <Field label="Categoria">
-            <Select
-              value={form.category}
-              onValueChange={(v) => setForm((f) => ({ ...f, category: v }))}
-            >
-              <SelectTrigger>
-                <SelectValue placeholder="Categoria" />
-              </SelectTrigger>
-              <SelectContent>
-                {CARD_CATEGORIES.map((c) => (
-                  <SelectItem key={c} value={c}>
-                    {c}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </Field>
-          <Button type="submit" className="w-full">
-            Salvar
-          </Button>
-        </form>
-      </FormModal>
+            <SheetRow icon={CalendarDays} label="Data">
+              <SheetDate
+                value={form.date}
+                onChange={(e) => setForm({ ...form, date: e.target.value })}
+              />
+            </SheetRow>
+            <SheetRow icon={Tag} label="Categoria">
+              <SheetSelect
+                value={form.category}
+                options={CARD_CATEGORIES}
+                onChange={(v) => setForm({ ...form, category: v })}
+              />
+            </SheetRow>
+          </SheetGroup>
+        </SheetForm>
+      </FormSheet>
 
-      <FormModal
+      <FormSheet
         open={configOpen}
         onOpenChange={setConfigOpen}
         title="Configurações do cartão"
         description="Limite, fechamento e vencimento usados nos cálculos."
       >
-        <form onSubmit={submitConfig} className="space-y-3">
-          <Field label="Limite do cartão (R$)">
-            <Input
+        <SheetForm saving={saveSettings.isPending} onSubmit={submitConfig}>
+          <SheetGroup>
+            <SheetInput
+              icon={CreditCard}
+              label="Limite (R$)"
               inputMode="decimal"
               value={config.limit}
-              onChange={(e) => setConfig((c) => ({ ...c, limit: e.target.value }))}
+              onChange={(e) => setConfig({ ...config, limit: e.target.value })}
             />
-          </Field>
-          <Field label="Dia de fechamento / virada">
-            <Input
+            <SheetInput
+              icon={CalendarX}
+              label="Dia de fechamento"
               inputMode="numeric"
               value={config.closing}
-              onChange={(e) => setConfig((c) => ({ ...c, closing: e.target.value }))}
+              onChange={(e) => setConfig({ ...config, closing: e.target.value })}
             />
-          </Field>
-          <Field label="Dia de vencimento">
-            <Input
+            <SheetInput
+              icon={CalendarClock}
+              label="Dia de vencimento"
               inputMode="numeric"
               value={config.due}
-              onChange={(e) => setConfig((c) => ({ ...c, due: e.target.value }))}
+              onChange={(e) => setConfig({ ...config, due: e.target.value })}
             />
-          </Field>
-          <Button type="submit" className="w-full">
-            Salvar
-          </Button>
-        </form>
-      </FormModal>
+          </SheetGroup>
+        </SheetForm>
+      </FormSheet>
 
       <AlertDialog open={confirmId !== null} onOpenChange={(v) => !v && setConfirmId(null)}>
         <AlertDialogContent>

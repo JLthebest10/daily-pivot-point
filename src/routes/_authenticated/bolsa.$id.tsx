@@ -1,7 +1,21 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Bell, Check, Copy, Pencil, Pin, Plus, RotateCcw, Trash2 } from "lucide-react";
+import {
+  ArrowLeft,
+  Bell,
+  CalendarDays,
+  Check,
+  Copy,
+  Pencil,
+  Pin,
+  Plus,
+  RotateCcw,
+  Smile,
+  StickyNote,
+  Tag,
+  Trash2,
+} from "lucide-react";
 import { toast } from "sonner";
 import { db, useList, useRemove, useSave } from "@/lib/db";
 import { bagProgress, createBagList, type BagItem, type BagList, type BagListItem } from "@/lib/bag";
@@ -9,9 +23,20 @@ import { addDays, fromISODate, shortDate, toISODate, relativeDays } from "@/lib/
 import { openReminder } from "@/components/AlarmButton";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
-import { Bar, ErrorNote, Field, FormModal, LoadingList } from "@/components/ui-kit";
+import { Bar, ErrorNote, LoadingList } from "@/components/ui-kit";
+import {
+  FormSheet,
+  SheetAction,
+  SheetDate,
+  SheetForm,
+  SheetGroup,
+  SheetInput,
+  SheetName,
+  SheetRow,
+  SheetSwitch,
+  SheetText,
+} from "@/components/FormSheet";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -267,34 +292,59 @@ function ItemModal(p: {
     setIcon(p.item.icon ?? "");
   }
   return (
-    <FormModal open={!!p.item} onOpenChange={(v) => !v && (p.onClose(), setLoaded(null))} title="Item da lista" description="Mudanças valem só para esta lista.">
-      <div className="space-y-3">
-        <div className="grid grid-cols-[3.5rem_1fr] gap-2">
-          <Input value={icon} onChange={(e) => setIcon(e.target.value)} placeholder="🎒" maxLength={4} className="text-center" aria-label="Emoji" />
-          <Input value={name} onChange={(e) => setName(e.target.value)} aria-label="Nome" />
-        </div>
-        <Input value={category} onChange={(e) => setCategory(e.target.value)} placeholder="Categoria (opcional)" />
-        <Button
-          className="w-full"
-          onClick={() => {
-            if (!name.trim()) return;
-            p.onSave({ name: name.trim(), category: category.trim() || null, icon: icon.trim() || null });
-            p.onClose();
-            setLoaded(null);
-          }}
-        >
-          Salvar
-        </Button>
-        {!p.isFixed && (
-          <Button variant="outline" className="w-full" onClick={() => (p.onMakeFixed(), p.onClose(), setLoaded(null))}>
-            <Pin className="size-4" /> Tornar item fixo
-          </Button>
-        )}
-        <Button variant="ghost" className="w-full text-destructive" onClick={() => (p.onRemove(), p.onClose(), setLoaded(null))}>
-          <Trash2 className="size-4" /> Tirar desta lista
-        </Button>
-      </div>
-    </FormModal>
+    <FormSheet
+      open={!!p.item}
+      onOpenChange={(v) => !v && (p.onClose(), setLoaded(null))}
+      title="Item da lista"
+      description="Mudanças valem só para esta lista."
+    >
+      <SheetForm
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (!name.trim()) return;
+          p.onSave({
+            name: name.trim(),
+            category: category.trim() || null,
+            icon: icon.trim() || null,
+          });
+          p.onClose();
+          setLoaded(null);
+        }}
+      >
+        <SheetName label="Nome do item" value={name} onChange={(e) => setName(e.target.value)} />
+        <SheetGroup>
+          <SheetInput
+            icon={Smile}
+            label="Ícone"
+            value={icon}
+            onChange={(e) => setIcon(e.target.value)}
+            placeholder="🎒"
+            maxLength={4}
+          />
+          <SheetInput
+            icon={Tag}
+            label="Categoria"
+            value={category}
+            onChange={(e) => setCategory(e.target.value)}
+            placeholder="Opcional"
+          />
+        </SheetGroup>
+        <SheetGroup>
+          {!p.isFixed && (
+            <SheetAction icon={Pin} onClick={() => (p.onMakeFixed(), p.onClose(), setLoaded(null))}>
+              Tornar item fixo
+            </SheetAction>
+          )}
+          <SheetAction
+            icon={Trash2}
+            danger
+            onClick={() => (p.onRemove(), p.onClose(), setLoaded(null))}
+          >
+            Tirar desta lista
+          </SheetAction>
+        </SheetGroup>
+      </SheetForm>
+    </FormSheet>
   );
 }
 
@@ -303,29 +353,24 @@ function EditListModal(p: { open: boolean; onOpenChange: (v: boolean) => void; l
   const [date, setDate] = useState(p.list.date);
   const [note, setNote] = useState(p.list.note ?? "");
   return (
-    <FormModal open={p.open} onOpenChange={p.onOpenChange} title="Editar lista">
-      <div className="space-y-3">
-        <Field label="Nome">
-          <Input value={title} onChange={(e) => setTitle(e.target.value)} />
-        </Field>
-        <Field label="Data">
-          <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
-        </Field>
-        <Field label="Observações">
-          <Textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2} />
-        </Field>
-        <Button
-          className="w-full"
-          onClick={() => {
-            if (!title.trim() || !date) return;
-            p.onSave({ title: title.trim(), date, note: note.trim() || null });
-            p.onOpenChange(false);
-          }}
-        >
-          Salvar
-        </Button>
-      </div>
-    </FormModal>
+    <FormSheet open={p.open} onOpenChange={p.onOpenChange} title="Editar lista">
+      <SheetForm
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (!title.trim() || !date) return;
+          p.onSave({ title: title.trim(), date, note: note.trim() || null });
+          p.onOpenChange(false);
+        }}
+      >
+        <SheetName label="Nome da lista" value={title} onChange={(e) => setTitle(e.target.value)} />
+        <SheetGroup>
+          <SheetRow icon={CalendarDays} label="Data">
+            <SheetDate value={date} onChange={(e) => setDate(e.target.value)} />
+          </SheetRow>
+        </SheetGroup>
+        <SheetText label="Observações" value={note} onChange={(e) => setNote(e.target.value)} />
+      </SheetForm>
+    </FormSheet>
   );
 }
 
@@ -358,22 +403,38 @@ function DuplicateModal(p: { open: boolean; onOpenChange: (v: boolean) => void; 
     }
   }
   return (
-    <FormModal open={p.open} onOpenChange={p.onOpenChange} title="Duplicar lista" description={`${p.items.length} itens serão copiados, todos desmarcados.`}>
-      <div className="space-y-3">
-        <Field label="Novo nome">
-          <Input value={title} onChange={(e) => setTitle(e.target.value)} />
-        </Field>
-        <Field label="Nova data">
-          <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
-        </Field>
-        <label className="flex items-center justify-between rounded-xl border border-border px-3 py-2.5 text-sm">
-          Copiar observações
-          <Switch checked={keepNote} onCheckedChange={setKeepNote} />
-        </label>
-        <Button className="w-full" disabled={busy} onClick={() => void submit()}>
-          Duplicar
-        </Button>
-      </div>
-    </FormModal>
+    <FormSheet
+      open={p.open}
+      onOpenChange={p.onOpenChange}
+      title="Duplicar lista"
+      description={
+        p.items.length === 1
+          ? "1 item será copiado, desmarcado."
+          : `${p.items.length} itens serão copiados, todos desmarcados.`
+      }
+    >
+      <SheetForm
+        saving={busy}
+        saveLabel="Duplicar"
+        onSubmit={(e) => {
+          e.preventDefault();
+          void submit();
+        }}
+      >
+        <SheetName
+          label="Nome da nova lista"
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+        />
+        <SheetGroup>
+          <SheetRow icon={CalendarDays} label="Data">
+            <SheetDate value={date} onChange={(e) => setDate(e.target.value)} />
+          </SheetRow>
+          <SheetRow icon={StickyNote} label="Copiar observações">
+            <SheetSwitch checked={keepNote} onChange={setKeepNote} />
+          </SheetRow>
+        </SheetGroup>
+      </SheetForm>
+    </FormSheet>
   );
 }

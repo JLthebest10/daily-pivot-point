@@ -6,11 +6,14 @@ import {
   ArrowUp,
   Check,
   ChevronDown,
+  Layers,
   Minus,
   Pause,
   Pencil,
   Play,
   Plus,
+  Repeat,
+  Timer,
   Trash2,
   X,
 } from "lucide-react";
@@ -51,7 +54,16 @@ import { ExerciseThumb } from "@/components/treino/ExerciseMedia";
 import { ExerciseHistory } from "@/components/treino/ExerciseHistory";
 import { ExerciseForm } from "@/components/treino/ExerciseForm";
 import { AddExerciseModal } from "@/components/treino/AddExerciseModal";
-import { Bar, Field, FormModal, LoadingList, PageHeader, SectionTitle } from "@/components/ui-kit";
+import { Bar, LoadingList, PageHeader, SectionTitle } from "@/components/ui-kit";
+import {
+  FormSheet,
+  SheetAction,
+  SheetForm,
+  SheetGroup,
+  SheetInput,
+  SheetNote,
+  SheetText,
+} from "@/components/FormSheet";
 import { cn } from "@/lib/utils";
 
 import { Surface } from "@/components/Surface";
@@ -782,58 +794,67 @@ function WorkoutDetail() {
       )}
 
       <AddExerciseModal
-        key={adding ? "open" : "closed"}
         open={adding}
         onOpenChange={setAdding}
         library={library}
         onAdd={addFromLibrary}
       />
 
-      <FormModal open={!!editing} onOpenChange={(v) => !v && setEditing(null)} title={editing?.name ?? ""}>
-        <form className="space-y-4" onSubmit={savePrescription}>
-          <p className="text-xs text-muted-foreground">Vale só para este treino.</p>
-          <div className="grid grid-cols-3 gap-2">
-            <Field label="Séries">
-              <Input
-                inputMode="numeric"
-                value={pForm.sets}
-                onChange={(e) => setPForm({ ...pForm, sets: e.target.value.replace(/\D/g, "") })}
-              />
-            </Field>
-            <Field label="Reps">
-              <Input value={pForm.reps} onChange={(e) => setPForm({ ...pForm, reps: e.target.value })} />
-            </Field>
-            <Field label="Descanso (s)">
-              <Input
-                inputMode="numeric"
-                value={pForm.rest}
-                onChange={(e) => setPForm({ ...pForm, rest: e.target.value.replace(/\D/g, "") })}
-              />
-            </Field>
-          </div>
-          <Field label="Observação">
-            <Input value={pForm.note} onChange={(e) => setPForm({ ...pForm, note: e.target.value })} />
-          </Field>
-          <Button type="submit" className="w-full">
-            Salvar prescrição
-          </Button>
+      <FormSheet
+        open={!!editing}
+        onOpenChange={(v) => !v && setEditing(null)}
+        title={editing?.name ?? ""}
+      >
+        <SheetForm onSubmit={savePrescription}>
+          <SheetNote>Vale só para este treino.</SheetNote>
+          <SheetGroup>
+            <SheetInput
+              icon={Layers}
+              label="Séries"
+              inputMode="numeric"
+              value={pForm.sets}
+              onChange={(e) => setPForm({ ...pForm, sets: e.target.value.replace(/\D/g, "") })}
+            />
+            <SheetInput
+              icon={Repeat}
+              label="Repetições"
+              value={pForm.reps}
+              onChange={(e) => setPForm({ ...pForm, reps: e.target.value })}
+            />
+            <SheetInput
+              icon={Timer}
+              label="Descanso (s)"
+              inputMode="numeric"
+              value={pForm.rest}
+              onChange={(e) => setPForm({ ...pForm, rest: e.target.value.replace(/\D/g, "") })}
+            />
+          </SheetGroup>
+          <SheetText
+            label="Observação"
+            value={pForm.note}
+            onChange={(e) => setPForm({ ...pForm, note: e.target.value })}
+          />
           {editing?.library_id && libById.get(editing.library_id) && (
-            <Button
-              type="button"
-              variant="secondary"
-              className="w-full"
-              onClick={() => {
-                setEditLib(libById.get(editing.library_id!)!);
-                setEditing(null);
-              }}
-            >
-              Editar nome, mídia e informações
-            </Button>
+            <SheetGroup>
+              <SheetAction
+                icon={Pencil}
+                onClick={() => {
+                  setEditLib(libById.get(editing.library_id!)!);
+                  setEditing(null);
+                }}
+              >
+                Editar nome, mídia e informações
+              </SheetAction>
+            </SheetGroup>
           )}
-        </form>
-      </FormModal>
+        </SheetForm>
+      </FormSheet>
 
-      <FormModal open={!!editLib} onOpenChange={(v) => !v && setEditLib(null)} title="Editar exercício">
+      <FormSheet
+        open={!!editLib}
+        onOpenChange={(v) => !v && setEditLib(null)}
+        title="Editar exercício"
+      >
         {editLib && (
           <ExerciseForm
             initial={editLib}
@@ -844,7 +865,7 @@ function WorkoutDetail() {
             }}
           />
         )}
-      </FormModal>
+      </FormSheet>
 
       <AlertDialog open={!!removing} onOpenChange={(v) => !v && setRemoving(null)}>
         <AlertDialogContent>

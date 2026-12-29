@@ -1,12 +1,18 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { ChevronRight, Dumbbell, Library, Pencil, Plus, Trash2 } from "lucide-react";
+import { ChevronRight, Dumbbell, Library, Pencil, Plus, Target, Trash2 } from "lucide-react";
 import { useList, useRemove, useSave } from "@/lib/db";
 import { WEEKDAYS } from "@/lib/format";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { EmptyState, ErrorNote, Field, FormModal, LoadingList, PageHeader } from "@/components/ui-kit";
-import { cn } from "@/lib/utils";
+import { EmptyState, ErrorNote, LoadingList, PageHeader } from "@/components/ui-kit";
+import {
+  FormSheet,
+  SheetDays,
+  SheetForm,
+  SheetGroup,
+  SheetInput,
+  SheetName,
+} from "@/components/FormSheet";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -144,9 +150,14 @@ function WorkoutsPage() {
         </ul>
       )}
 
-      <FormModal open={open} onOpenChange={setOpen} title={editId ? "Editar treino" : "Novo treino"}>
-        <form
-          className="space-y-4"
+      <FormSheet
+        open={open}
+        onOpenChange={setOpen}
+        title={editId ? "Editar treino" : "Novo treino"}
+      >
+        <SheetForm
+          saving={save.isPending}
+
           onSubmit={async (e) => {
             e.preventDefault();
             await save.mutateAsync({
@@ -159,52 +170,27 @@ function WorkoutsPage() {
             setOpen(false);
           }}
         >
-          <Field label="Nome">
-            <Input
-              value={form.name}
-              onChange={(e) => setForm({ ...form, name: e.target.value })}
-              placeholder="Treino A"
-              required
-            />
-          </Field>
-          <Field label="Foco">
-            <Input
+          <SheetName
+            label="Nome do treino"
+            value={form.name}
+            onChange={(e) => setForm({ ...form, name: e.target.value })}
+            required
+          />
+          <SheetGroup>
+            <SheetInput
+              icon={Target}
+              label="Foco"
+              placeholder="Peito e tríceps"
               value={form.focus}
               onChange={(e) => setForm({ ...form, focus: e.target.value })}
-              placeholder="Peito e tríceps"
             />
-          </Field>
-          <Field label="Dias da semana">
-            <div className="flex gap-1.5">
-              {WEEKDAYS.map((d, i) => (
-                <button
-                  key={d}
-                  type="button"
-                  onClick={() =>
-                    setForm({
-                      ...form,
-                      weekdays: form.weekdays.includes(i)
-                        ? form.weekdays.filter((x) => x !== i)
-                        : [...form.weekdays, i],
-                    })
-                  }
-                  className={cn(
-                    "size-9 rounded-full border text-xs",
-                    form.weekdays.includes(i)
-                      ? "border-primary bg-primary text-primary-foreground"
-                      : "border-border text-muted-foreground",
-                  )}
-                >
-                  {d[0]}
-                </button>
-              ))}
-            </div>
-          </Field>
-          <Button type="submit" className="w-full" disabled={save.isPending}>
-            Salvar treino
-          </Button>
-        </form>
-      </FormModal>
+            <SheetDays
+              value={form.weekdays}
+              onChange={(weekdays) => setForm({ ...form, weekdays })}
+            />
+          </SheetGroup>
+        </SheetForm>
+      </FormSheet>
       <AlertDialog open={!!delW} onOpenChange={(v) => !v && setDelW(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>

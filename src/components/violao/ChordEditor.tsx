@@ -1,17 +1,20 @@
 import { useMemo, useState } from "react";
-import { Minus, Plus } from "lucide-react";
+import { Minus, Plus, Tag } from "lucide-react";
 import { CATEGORIES } from "@/lib/chords";
 import { useSave } from "@/lib/db";
 import { voicingFromEditor, type CustomChordRow, type FingerPos, type StringState } from "@/lib/guitar";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Field } from "@/components/ui-kit";
-import { selectCls } from "@/components/flashcards/TopicForm";
+import {
+  SheetForm,
+  SheetGroup,
+  SheetName,
+  SheetRow,
+  SheetSelect,
+  SheetText,
+} from "@/components/FormSheet";
 import { ChordDiagram } from "./ChordDiagram";
 import { cn } from "@/lib/utils";
 
-import { Surface } from "@/components/Surface";
 const ROWS = 5;
 const STRING_NAMES = ["6ª", "5ª", "4ª", "3ª", "2ª", "1ª"];
 const FINGER_NAMES = ["", "Indicador", "Médio", "Anelar", "Mínimo"];
@@ -55,8 +58,9 @@ export function ChordEditor({ initial, onDone }: { initial?: CustomChordRow | un
   }
 
   return (
-    <form
-      className="space-y-5"
+    <SheetForm
+      saving={save.isPending}
+      disabled={!name.trim() || pressedOut || allMuted}
       onSubmit={async (e) => {
         e.preventDefault();
         if (!name.trim() || pressedOut || allMuted) return;
@@ -75,7 +79,15 @@ export function ChordEditor({ initial, onDone }: { initial?: CustomChordRow | un
         onDone();
       }}
     >
-      <div>
+      <SheetName
+        label="Nome do acorde"
+        value={name}
+        onChange={(e) => setName(e.target.value)}
+        placeholder="Nome, ex.: F fácil, Am, G7"
+        maxLength={30}
+        required
+      />
+      <SheetGroup className="sheet-padded">
         <p className="mb-2 text-xs font-medium text-muted-foreground">Dedo que será colocado</p>
         <div className="grid grid-cols-4 gap-1.5">
           {[1, 2, 3, 4].map((n) => (
@@ -94,9 +106,9 @@ export function ChordEditor({ initial, onDone }: { initial?: CustomChordRow | un
             </button>
           ))}
         </div>
-      </div>
+      </SheetGroup>
 
-      <div>
+      <SheetGroup className="sheet-padded">
         <div className="mb-2 flex items-center justify-between">
           <p className="text-xs font-medium text-muted-foreground">Toque na casa para marcar o dedo</p>
           <div className="flex items-center gap-1">
@@ -176,32 +188,31 @@ export function ChordEditor({ initial, onDone }: { initial?: CustomChordRow | un
           Tocar de novo com o mesmo dedo remove a marcação. Com outro dedo, troca o número.
         </p>
         {pressedOut && <p className="mt-1 text-center text-xs text-destructive">Há dedos fora das casas visíveis. Ajuste a casa inicial.</p>}
-      </div>
+      </SheetGroup>
 
-      <Surface className="flex flex-col items-center py-3">
+      <SheetGroup className="flex flex-col items-center sheet-padded">
         <p className="mb-1 text-xs text-muted-foreground">Como vai ficar na biblioteca</p>
         <ChordDiagram voicing={preview} size="md" />
-      </Surface>
+      </SheetGroup>
 
-      <Field label="Nome do acorde">
-        <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex.: F fácil, Am, G7" maxLength={30} required />
-      </Field>
-      <Field label="Categoria (opcional)">
-        <select className={selectCls} value={category} onChange={(e) => setCategory(e.target.value)}>
-          <option value="">—</option>
-          {CATEGORIES.map((c) => (
-            <option key={c.key} value={c.key}>{c.label}</option>
-          ))}
-        </select>
-      </Field>
-      <Field label="Observação (opcional)">
-        <Textarea rows={2} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Ex.: versão que uso em Wonderwall" />
-      </Field>
-
-      <div className="grid grid-cols-2 gap-2">
-        <Button type="button" variant="outline" onClick={onDone}>Cancelar</Button>
-        <Button type="submit" disabled={!name.trim() || pressedOut || allMuted || save.isPending}>Salvar acorde</Button>
-      </div>
-    </form>
+      <SheetGroup>
+        <SheetRow icon={Tag} label="Categoria">
+          <SheetSelect
+            value={category}
+            options={[
+              { value: "", label: "Escolher" },
+              ...CATEGORIES.map((c) => ({ value: c.key, label: c.label })),
+            ]}
+            onChange={setCategory}
+          />
+        </SheetRow>
+      </SheetGroup>
+      <SheetText
+        label="Observação"
+        value={note}
+        onChange={(e) => setNote(e.target.value)}
+        placeholder="Observação, ex.: versão que uso em Wonderwall"
+      />
+    </SheetForm>
   );
 }

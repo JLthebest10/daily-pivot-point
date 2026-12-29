@@ -4,9 +4,8 @@ import { useQueryClient } from "@tanstack/react-query";
 import { GripVertical, Plus, Trash2 } from "lucide-react";
 import { db, useList, useRemove, useSave } from "@/lib/db";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { EmptyState, ErrorNote, Field, FormModal, LoadingList, PageHeader } from "@/components/ui-kit";
+import { EmptyState, ErrorNote, LoadingList, PageHeader } from "@/components/ui-kit";
+import { FormSheet, SheetForm, SheetName, SheetText } from "@/components/FormSheet";
 import { cn } from "@/lib/utils";
 
 import { Surface } from "@/components/Surface";
@@ -214,28 +213,21 @@ function ShoppingPage() {
         </div>
       )}
 
-      <FormModal open={open} onOpenChange={setOpen} title="Novo item para comprar">
-        <form onSubmit={submit} className="space-y-4">
-          <Field label="Item">
-            <Input
-              value={form.name}
-              onChange={(e) => setForm({ ...form, name: e.target.value })}
-              placeholder="Ex.: Whey protein"
-              required
-            />
-          </Field>
-          <Field label="Observação">
-            <Textarea
-              rows={2}
-              value={form.note}
-              onChange={(e) => setForm({ ...form, note: e.target.value })}
-            />
-          </Field>
-          <Button type="submit" className="w-full" disabled={save.isPending}>
-            Salvar item
-          </Button>
-        </form>
-      </FormModal>
+      <FormSheet open={open} onOpenChange={setOpen} title="Novo item para comprar">
+        <SheetForm saving={save.isPending} onSubmit={submit}>
+          <SheetName
+            label="O que você quer comprar?"
+            value={form.name}
+            onChange={(e) => setForm({ ...form, name: e.target.value })}
+            required
+          />
+          <SheetText
+            label="Observação"
+            value={form.note}
+            onChange={(e) => setForm({ ...form, note: e.target.value })}
+          />
+        </SheetForm>
+      </FormSheet>
     </>
   );
 }

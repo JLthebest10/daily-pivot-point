@@ -5,7 +5,8 @@ import { CATEGORIES, findVoicings, type Voicing } from "@/lib/chords";
 import { useList, useRemove } from "@/lib/db";
 import { songsUsingChord, type CustomChordRow, type Song } from "@/lib/guitar";
 import { Button } from "@/components/ui/button";
-import { FormModal, PageHeader, SectionTitle } from "@/components/ui-kit";
+import { PageHeader, SectionTitle } from "@/components/ui-kit";
+import { FormSheet, SheetAction, SheetGroup } from "@/components/FormSheet";
 import { ChordBrowser, useCustomChords } from "@/components/violao/ChordPicker";
 import { ChordDiagram } from "@/components/violao/ChordDiagram";
 import { ChordEditor } from "@/components/violao/ChordEditor";
@@ -131,7 +132,12 @@ function ChordsPage() {
 
       <ChordBrowser onSelect={setSel} size="md" />
 
-      <FormModal open={!!sel} onOpenChange={(v) => !v && setSel(null)} title={sel?.name ?? ""}>
+      <FormSheet
+        open={!!sel}
+        onOpenChange={(v) => !v && setSel(null)}
+        title={sel?.name ?? ""}
+        closeLabel="Fechar"
+      >
         {sel && (
           <ChordDetail
             chord={sel}
@@ -146,39 +152,61 @@ function ChordsPage() {
             }}
           />
         )}
-      </FormModal>
+      </FormSheet>
 
-      <FormModal open={editing !== null} onOpenChange={(v) => !v && setEditing(null)} title={editing === "new" ? "Criar acorde" : "Editar acorde"}>
-        {editing && <ChordEditor initial={editing === "new" ? undefined : editing} onDone={() => setEditing(null)} />}
-      </FormModal>
+      <FormSheet
+        open={editing !== null}
+        onOpenChange={(v) => !v && setEditing(null)}
+        title={editing === "new" ? "Criar acorde" : "Editar acorde"}
+      >
+        {editing && (
+          <ChordEditor
+            initial={editing === "new" ? undefined : editing}
+            onDone={() => setEditing(null)}
+          />
+        )}
+      </FormSheet>
 
-      <FormModal open={!!del} onOpenChange={(v) => !v && setDel(null)} title={`Excluir “${del?.name ?? ""}”?`}>
-        {del && (usedBy.length > 0 ? (
-          <div className="space-y-3 text-sm">
-            <p>Esse acorde está na cifra de {usedBy.length === 1 ? "uma música" : `${usedBy.length} músicas`}. Retire-o delas antes de excluir, para a cifra não ficar quebrada:</p>
-            <ul className="list-disc pl-5 text-muted-foreground">
-              {usedBy.map((s) => <li key={s.id}>{s.title}</li>)}
-            </ul>
-            <Button className="w-full" variant="outline" onClick={() => setDel(null)}>Entendi</Button>
-          </div>
-        ) : (
-          <div className="space-y-3 text-sm">
-            <p className="text-muted-foreground">O acorde sai da sua biblioteca. Não dá para desfazer.</p>
-            <div className="grid grid-cols-2 gap-2">
-              <Button variant="outline" onClick={() => setDel(null)}>Cancelar</Button>
-              <Button
-                variant="destructive"
-                onClick={() => {
-                  remove.mutate(del.id!);
-                  setDel(null);
-                }}
-              >
-                Excluir
-              </Button>
+      <FormSheet
+        open={!!del}
+        onOpenChange={(v) => !v && setDel(null)}
+        title={`Excluir “${del?.name ?? ""}”?`}
+        closeLabel={usedBy.length > 0 ? "Fechar" : "Cancelar"}
+      >
+        {del &&
+          (usedBy.length > 0 ? (
+            <div className="space-y-3 text-sm">
+              <p className="px-4">
+                Esse acorde está na cifra de{" "}
+                {usedBy.length === 1 ? "uma música" : `${usedBy.length} músicas`}. Retire-o delas
+                antes de excluir, para a cifra não ficar quebrada:
+              </p>
+              <ul className="list-disc pl-9 text-muted-foreground">
+                {usedBy.map((s) => (
+                  <li key={s.id}>{s.title}</li>
+                ))}
+              </ul>
             </div>
-          </div>
-        ))}
-      </FormModal>
+          ) : (
+            <div className="space-y-3 text-sm">
+              <p className="px-4 text-muted-foreground">
+                O acorde sai da sua biblioteca. Não dá para desfazer.
+              </p>
+              <SheetGroup>
+                <SheetAction
+                  icon={Trash2}
+                  danger
+                  onClick={() => {
+                    remove.mutate(del.id!);
+                    setDel(null);
+                  }}
+                >
+                  Excluir acorde
+                </SheetAction>
+              </SheetGroup>
+            </div>
+          ))}
+      </FormSheet>
     </>
   );
 }

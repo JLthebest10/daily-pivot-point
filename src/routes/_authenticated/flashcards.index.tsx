@@ -18,7 +18,8 @@ import {
 } from "@/lib/flashcards";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { EmptyState, ErrorNote, FormModal, LoadingList, PageHeader } from "@/components/ui-kit";
+import { EmptyState, ErrorNote, LoadingList, PageHeader } from "@/components/ui-kit";
+import { FormSheet } from "@/components/FormSheet";
 import { TopicForm, selectCls } from "@/components/flashcards/TopicForm";
 import { cn } from "@/lib/utils";
 
@@ -180,9 +181,9 @@ function FlashcardsPage() {
         </>
       )}
 
-      <FormModal open={open} onOpenChange={setOpen} title="Novo assunto">
+      <FormSheet open={open} onOpenChange={setOpen} title="Novo assunto">
         {open && <TopicForm onDone={() => setOpen(false)} />}
-      </FormModal>
+      </FormSheet>
     </>
   );
 }

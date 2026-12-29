@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { CalendarDays, ImagePlus, Pencil, PiggyBank, Plus, Trash2, X } from "lucide-react";
+import { CalendarDays, ImagePlus, Pencil, PiggyBank, Plus, Target, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { currentUserId } from "@/lib/db";
@@ -8,9 +8,17 @@ import { daysUntil, formatMoneyInput, goalProgress, parseMoney } from "@/lib/mon
 import { money } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Field, FormModal } from "@/components/ui-kit";
-import { MoneyInput } from "./MoneyInput";
+import {
+  FormSheet,
+  SheetDate,
+  SheetForm,
+  SheetGroup,
+  SheetMoney,
+  SheetName,
+  SheetNote,
+  SheetRow,
+  SheetText,
+} from "@/components/FormSheet";
 
 import { Surface } from "@/components/Surface";
 /* ---------------- storage ---------------- */
@@ -157,7 +165,7 @@ export type GoalFormValues = {
   note?: string | null;
 };
 
-export function GoalFormModal({
+export function GoalFormSheet({
   open,
   onOpenChange,
   title,
@@ -233,13 +241,34 @@ export function GoalFormModal({
   const shown = preview ?? (photo ? existingUrl : null);
 
   return (
-    <FormModal open={open} onOpenChange={onOpenChange} title={title}>
-      <form onSubmit={submit} className="space-y-4">
-        <div className="flex items-center gap-3">
+    <FormSheet open={open} onOpenChange={onOpenChange} title={title}>
+      <SheetForm saving={busy} onSubmit={submit}>
+        <SheetName
+          label={withDate ? "O que você quer comprar?" : "Para o que você está guardando?"}
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          required
+        />
+        <SheetGroup>
+          <SheetMoney
+            icon={Target}
+            label={targetLabel}
+            value={target}
+            onChange={setTarget}
+            required
+          />
+          <SheetMoney icon={PiggyBank} label="Já guardado" value={saved} onChange={setSaved} />
+          {withDate && (
+            <SheetRow icon={CalendarDays} label="Data prevista">
+              <SheetDate value={date} onChange={(e) => setDate(e.target.value)} />
+            </SheetRow>
+          )}
+        </SheetGroup>
+        <SheetGroup className="flex items-center gap-3 sheet-padded">
           <button
             type="button"
             onClick={() => fileRef.current?.click()}
-            className="relative flex size-24 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-dashed border-border bg-muted/50 transition-colors hover:bg-muted"
+            className="relative flex size-18 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-dashed border-border bg-muted/50 transition-colors hover:bg-muted"
             aria-label="Escolher foto"
           >
             {shown ? (
@@ -249,7 +278,7 @@ export function GoalFormModal({
             )}
           </button>
           <div className="space-y-1.5">
-            <p className="text-sm font-medium">Foto de capa</p>
+            <p className="font-medium">Foto de capa</p>
             <div className="flex gap-1.5">
               <Button type="button" size="sm" variant="secondary" onClick={() => fileRef.current?.click()}>
                 {shown ? "Trocar" : "Escolher"}
@@ -260,36 +289,15 @@ export function GoalFormModal({
                 </Button>
               )}
             </div>
-            <p className="text-[11px] text-muted-foreground">Opcional · até 10 MB</p>
+            <p className="text-xs text-muted-foreground">Opcional · até 10 MB</p>
           </div>
           <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={(e) => { pick(e.target.files?.[0]); e.target.value = ""; }} />
-        </div>
-        <Field label="Nome">
-          <Input value={name} onChange={(e) => setName(e.target.value)} placeholder={withDate ? "Ex.: Bolsa" : "Ex.: Tênis novo"} required />
-        </Field>
-        <div className="grid grid-cols-2 gap-3">
-          <Field label={targetLabel}>
-            <MoneyInput value={target} onChange={setTarget} required />
-          </Field>
-          <Field label="Já guardado">
-            <MoneyInput value={saved} onChange={setSaved} />
-          </Field>
-        </div>
+        </SheetGroup>
         {withDate && (
-          <>
-            <Field label="Data prevista">
-              <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} required />
-            </Field>
-            <Field label="Observações">
-              <Input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Opcional" />
-            </Field>
-          </>
+          <SheetText label="Observações" value={note} onChange={(e) => setNote(e.target.value)} />
         )}
-        <Button type="submit" className="w-full" disabled={busy}>
-          {busy ? "Salvando…" : "Salvar"}
-        </Button>
-      </form>
-    </FormModal>
+      </SheetForm>
+    </FormSheet>
   );
 }
 
@@ -307,9 +315,10 @@ export function AddMoneyModal({
   const [value, setValue] = useState("");
   useEffect(() => setValue(""), [item]);
   return (
-    <FormModal open={!!item} onOpenChange={onOpenChange} title={`Guardar em ${item?.name ?? ""}`}>
-      <form
-        className="space-y-4"
+    <FormSheet open={!!item} onOpenChange={onOpenChange} title={`Guardar em ${item?.name ?? ""}`}>
+      <SheetForm
+        saveLabel="Adicionar"
+
         onSubmit={async (e) => {
           e.preventDefault();
           const n = parseMoney(value);
@@ -319,15 +328,14 @@ export function AddMoneyModal({
           onOpenChange(false);
         }}
       >
-        <Field label="Valor a adicionar">
-          <MoneyInput value={value} onChange={setValue} autoFocus required />
-        </Field>
-        <p className="num text-xs text-muted-foreground">
+        <SheetGroup>
+          <SheetMoney icon={PiggyBank} label="Valor" value={value} onChange={setValue} required />
+        </SheetGroup>
+        <SheetNote>
           Guardado agora: {money(item?.saved ?? 0)}
           {parseMoney(value) ? ` → ${money((item?.saved ?? 0) + (parseMoney(value) ?? 0))}` : ""}
-        </p>
-        <Button type="submit" className="w-full">Adicionar</Button>
-      </form>
-    </FormModal>
+        </SheetNote>
+      </SheetForm>
+    </FormSheet>
   );
 }
