@@ -1,9 +1,4 @@
-export function isValidHex(v: string) {
-  return /^#[0-9a-fA-F]{6}$/.test(v);
-}
-
-/* ---------------- Background color ---------------- */
-const BG_KEY = "lifehub-background";
+/** Everything `adaptPaletteTo` may set. */
 const BG_VARS = [
   "--background", "--foreground", "--card", "--card-foreground", "--popover", "--popover-foreground",
   "--secondary", "--secondary-foreground", "--muted", "--muted-foreground", "--accent-foreground",
@@ -31,12 +26,6 @@ export const isDarkTheme = () => document.documentElement.classList.contains("da
 /** Glass, logo and dialogs follow the ground really on screen: a photo can be dark in the light theme. */
 export function setGround(dark: boolean) {
   document.documentElement.dataset.ground = dark ? "dark" : "light";
-}
-
-/** Over the system background the theme rules: a saved colour of the opposite tone would undo it. */
-export function colorForTheme(hex: string | null | undefined, dark: boolean, photo: boolean) {
-  if (!hex || !isValidHex(hex)) return null;
-  return photo || isDarkHex(hex) === dark ? hex : null;
 }
 
 /** Derived surface palette for a background hex; keeps cards/fields distinguishable. */
@@ -82,33 +71,10 @@ export function backgroundPalette(hex: string): Record<string, string> {
   };
 }
 
-export function applyBackgroundColor(hex: string | null | undefined) {
-  if (typeof document === "undefined") return;
-  const s = document.documentElement.style;
-  if (!hex || !isValidHex(hex)) {
-    BG_VARS.forEach((v) => s.removeProperty(v));
-    setGround(isDarkTheme());
-    return;
-  }
-  Object.entries(backgroundPalette(hex)).forEach(([k, v]) => s.setProperty(k, v));
-  setGround(isDarkHex(hex));
-}
-
-export function cacheBackgroundColor(hex: string | null) {
-  try {
-    if (hex) localStorage.setItem(BG_KEY, hex);
-    else localStorage.removeItem(BG_KEY);
-  } catch {
-    /* ignore */
-  }
-}
-
-export function cachedBackgroundColor(): string | null {
-  try {
-    return localStorage.getItem(BG_KEY);
-  } catch {
-    return null;
-  }
+/** Back to the theme's own palette. */
+export function resetPalette() {
+  BG_VARS.forEach((v) => document.documentElement.style.removeProperty(v));
+  setGround(isDarkTheme());
 }
 
 export const DEFAULT_GLASS_OPACITY = 12;
@@ -150,7 +116,7 @@ export function applyGlassOpacity(value: number | null | undefined) {
   Object.entries(glassOpacityVariables(value)).forEach(([key, v]) => document.documentElement.style.setProperty(key, v));
 }
 
-/** Text and surfaces readable over the colour really on screen, keeping the chosen base colour. */
+/** Text and surfaces readable over the colour really on screen, keeping the base colour. */
 export function adaptPaletteTo(hex: string) {
   Object.entries(backgroundPalette(hex)).forEach(([key, value]) => {
     if (key !== "--background") document.documentElement.style.setProperty(key, value);

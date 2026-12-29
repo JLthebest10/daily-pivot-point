@@ -8,7 +8,7 @@ import {
   LayoutGrid,
   LogOut,
   Mic,
-  Palette,
+  SunMoon,
   Type,
   UserRound,
   type LucideIcon,
@@ -23,7 +23,7 @@ import { GlassOpacitySettings } from "@/components/settings/GlassOpacitySettings
 import { MenuSettings } from "@/components/settings/MenuSettings";
 import { ProfileSettings } from "@/components/settings/ProfileSettings";
 import { SiriSettings } from "@/components/settings/SiriSettings";
-import { ThemeColorPicker, ThemeModePicker } from "@/components/settings/ThemeColorPicker";
+import { ThemeSettings } from "@/components/settings/ThemeSettings";
 import { Surface } from "@/components/Surface";
 import { PageHeader, SectionTitle } from "@/components/ui-kit";
 import { useProfile } from "@/hooks/use-profile";
@@ -38,7 +38,7 @@ import { cn } from "@/lib/utils";
 /** Each subject has a screen of its own; the first page only lists them. */
 const SCREENS = {
   perfil: { title: "Perfil e metas", subtitle: "Sua foto, seu nome e suas metas.", View: ProfileSettings },
-  cores: { title: "Tema e cor", subtitle: "Claro ou escuro, e a cor do fundo.", View: ColorSettings },
+  tema: { title: "Tema", subtitle: "Automático segue o celular.", View: ThemeSettings },
   fundo: { title: "Imagem de fundo", subtitle: "A imagem que fica atrás de tudo.", View: BackgroundSettings },
   vidro: { title: "Vidro dos cartões", subtitle: "O quanto o fundo aparece por trás.", View: GlassOpacitySettings },
   menu: { title: "Menu e módulos", subtitle: "O que aparece no app e na barra de baixo.", View: MenuSettings },
@@ -62,21 +62,6 @@ export const Route = createFileRoute("/_authenticated/configuracoes")({
   }),
   component: SettingsPage,
 });
-
-function ColorSettings() {
-  return (
-    <div className="space-y-8">
-      <section>
-        <SectionTitle>Tema</SectionTitle>
-        <ThemeModePicker />
-      </section>
-      <section>
-        <SectionTitle>Cor</SectionTitle>
-        <ThemeColorPicker />
-      </section>
-    </div>
-  );
-}
 
 function SettingsPage() {
   const { tela } = Route.useSearch();
@@ -168,7 +153,7 @@ function SettingsList({ onOpen }: { onOpen: () => void }) {
         </Group>
 
         <Group title="Aparência">
-          <Row icon={Palette} label="Tema e cor" value={themeName} tela="cores" onOpen={onOpen} />
+          <Row icon={SunMoon} label="Tema" value={themeName} tela="tema" onOpen={onOpen} />
           <Row
             icon={Image}
             label="Imagem de fundo"

@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
-import { cachedBackgroundColor, colorForTheme, themeGround } from "@/lib/theme-color";
+import { themeGround } from "@/lib/theme-color";
 import { systemBackgroundImage } from "@/lib/system-background";
 
 export type Theme = "light" | "dark" | "system";
@@ -31,7 +31,7 @@ const getState = () => (state ??= resolve(stored()));
 function paint({ dark }: State) {
   const root = document.documentElement;
   root.classList.toggle("dark", dark);
-  const ground = colorForTheme(cachedBackgroundColor(), dark, false) ?? themeGround(dark);
+  const ground = themeGround(dark);
   root.style.backgroundColor = ground;
   document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => meta.setAttribute("content", ground));
 }
