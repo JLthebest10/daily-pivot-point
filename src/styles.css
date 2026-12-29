@@ -474,9 +474,10 @@
   to { transform: scale(1.4); opacity: 0; }
 }
 .productivity-number {
-  font-family: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
-  font-size: 2.5rem;
-  letter-spacing: -0.06em;
+  font-family: "Chakra Petch", ui-sans-serif, system-ui, sans-serif;
+  font-size: 2.625rem;
+  font-weight: 600;
+  letter-spacing: -0.05em;
 }
 .quick-check-name { transition: color 0.3s ease, opacity 0.3s ease; }
 .quick-check-name::after {
