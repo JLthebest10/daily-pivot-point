@@ -38,7 +38,7 @@ import { cn } from "@/lib/utils";
 /** Each subject has a screen of its own; the first page only lists them. */
 const SCREENS = {
   perfil: { title: "Perfil e metas", subtitle: "Sua foto, seu nome e suas metas.", View: ProfileSettings },
-  cores: { title: "Tema e cores", subtitle: "Claro ou escuro, e as cores do app.", View: ColorSettings },
+  cores: { title: "Tema e cor", subtitle: "Claro ou escuro, e a cor do fundo.", View: ColorSettings },
   fundo: { title: "Imagem de fundo", subtitle: "A imagem que fica atrás de tudo.", View: BackgroundSettings },
   vidro: { title: "Vidro dos cartões", subtitle: "O quanto o fundo aparece por trás.", View: GlassOpacitySettings },
   menu: { title: "Menu e módulos", subtitle: "O que aparece no app e na barra de baixo.", View: MenuSettings },
@@ -71,7 +71,7 @@ function ColorSettings() {
         <ThemeModePicker />
       </section>
       <section>
-        <SectionTitle>Cores</SectionTitle>
+        <SectionTitle>Cor</SectionTitle>
         <ThemeColorPicker />
       </section>
     </div>
@@ -168,7 +168,7 @@ function SettingsList({ onOpen }: { onOpen: () => void }) {
         </Group>
 
         <Group title="Aparência">
-          <Row icon={Palette} label="Tema e cores" value={themeName} tela="cores" onOpen={onOpen} />
+          <Row icon={Palette} label="Tema e cor" value={themeName} tela="cores" onOpen={onOpen} />
           <Row
             icon={Image}
             label="Imagem de fundo"
