@@ -50,6 +50,7 @@ import {
 import { cn } from "@/lib/utils";
 
 import { Surface } from "@/components/Surface";
+import { tapHaptic } from "@/lib/tap-haptic";
 export const Route = createFileRoute("/_authenticated/bolsa/$id")({
   head: () => ({
     meta: [
@@ -167,6 +168,7 @@ function BagListPage() {
               {group.map((r) => (
                 <div key={r.id} className="flex items-center gap-3 px-3 py-2">
                   <button
+                    ref={tapHaptic}
                     onClick={() => saveItem.mutate({ id: r.id, checked: !r.checked })}
                     aria-label={r.checked ? `Tirar ${r.name} da bolsa` : `Colocar ${r.name} na bolsa`}
                     aria-pressed={r.checked}

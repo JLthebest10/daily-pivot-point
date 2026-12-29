@@ -27,6 +27,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { cn } from "@/lib/utils";
+import { tapHaptic } from "@/lib/tap-haptic";
 import { ExerciseMedia } from "./ExerciseMedia";
 import { Confirm } from "./PlanSheets";
 import { RestBar, type RestHandle } from "./RestBar";
@@ -210,6 +211,7 @@ export function WorkoutRun({
                             }
                           />
                           <button
+                            ref={tapHaptic}
                             type="button"
                             aria-label={`Série ${i + 1} feita`}
                             aria-pressed={r.done}
