@@ -24,7 +24,7 @@ import {
   Guitar,
 } from "lucide-react";
 import type { ReactNode } from "react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   applyBackgroundColor,
   applyGlassOpacity,
@@ -47,6 +47,7 @@ import { CEREBRUM_LOGO } from "@/lib/cerebrum-logo";
 import { signOutAndClear } from "@/lib/account-cache";
 import { toast } from "sonner";
 import { useProfile } from "@/hooks/use-profile";
+import { applyHomeLayout } from "@/lib/home-layout";
 import { useTheme } from "@/hooks/use-theme";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -137,6 +138,8 @@ export function AppShell({ children }: { children: ReactNode }) {
     cacheBackgroundColor(bg);
     applyGlassOpacity(profile?.glass_opacity);
   }, [profile, photo, systemDark]);
+  // Before the first paint, so the texts of Hoje do not jump on a cold open.
+  useLayoutEffect(() => applyHomeLayout(profile?.home_layout), [profile?.home_layout]);
   // Warm the tab modules' data while idle, so switching tabs is instant.
   useEffect(() => {
     const warm = () => {
@@ -247,7 +250,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </header>
 
-      <main ref={mainRef} className="relative z-10 pb-[calc(7rem+env(safe-area-inset-bottom))] lg:pb-10 lg:pl-60">
+      <main ref={mainRef} className="relative z-10 overflow-x-clip pb-[calc(7rem+env(safe-area-inset-bottom))] lg:pb-10 lg:pl-60">
         <div className="mx-auto w-full max-w-4xl px-5 py-6 lg:px-10 lg:py-10">{children}</div>
       </main>
 

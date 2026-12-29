@@ -1498,6 +1498,7 @@ export type Database = {
           created_at: string
           glass_opacity: number
           hidden_modules: string[]
+          home_layout: Json | null
           id: string
           modules: string[]
           monthly_savings_goal: number
@@ -1517,6 +1518,7 @@ export type Database = {
           created_at?: string
           glass_opacity?: number
           hidden_modules?: string[]
+          home_layout?: Json | null
           id: string
           modules?: string[]
           monthly_savings_goal?: number
@@ -1535,6 +1537,7 @@ export type Database = {
           created_at?: string
           glass_opacity?: number
           hidden_modules?: string[]
+          home_layout?: Json | null
           id?: string
           modules?: string[]
           monthly_savings_goal?: number

@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { CalendarDays, ChevronRight, Wallet, CircleCheckBig, ListTodo } from "lucide-react";
 import { useRef, useState } from "react";
 import { z } from "zod";
@@ -12,6 +12,7 @@ import { type Completion, type Habit } from "@/lib/habits";
 import { calculateDayProductivity, type DailyExclusion } from "@/lib/productivity";
 import { useToggleCompletion } from "@/components/habits/HabitCheck";
 import { QuickCheckSheet } from "@/components/home/QuickCheckSheet";
+import { HomeTextEditor } from "@/components/home/HomeTextEditor";
 import { DayList } from "@/components/home/DayList";
 import { useHistoryMotion } from "@/hooks/use-history-motion";
 import { MiniCalendar } from "@/components/home/MiniCalendar";
@@ -25,7 +26,7 @@ import { ProfilePhoto } from "@/components/ProfilePhoto";
 
 import { Surface } from "@/components/Surface";
 export const Route = createFileRoute("/_authenticated/hoje")({
-  validateSearch: z.object({ history: z.boolean().optional() }),
+  validateSearch: z.object({ history: z.boolean().optional(), textos: z.boolean().optional() }),
   head: () => ({
     meta: [
       { title: "Hoje — Cerebrum" },
@@ -39,10 +40,14 @@ export const Route = createFileRoute("/_authenticated/hoje")({
   component: TodayPage,
 });
 
+/** On an empty day, something to size the tasks by. */
+const EXAMPLE = [{ id: "example", title: "Exemplo de tarefa", date: "", start_time: "15:00" }];
+
 type Tx = { id: string; amount: number; date: string; type?: string };
 
 function TodayPage() {
-  const { history = false } = Route.useSearch();
+  const { history = false, textos: editingTexts = false } = Route.useSearch();
+  const navigate = useNavigate();
   const stage = useRef<HTMLDivElement>(null);
   useHistoryMotion(stage);
   const [editingTask, setEditingTask] = useState<Task | null>(null);
@@ -102,7 +107,7 @@ function TodayPage() {
       <div hidden={history} data-testid="today-summary">
       <div className="mb-6 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4" data-testid="today-greeting">
         <div className="min-w-0">
-          <h1 data-text="greeting" className="font-bold tracking-tight">Olá, {profile?.name || "você"}</h1>
+          <h1 data-text="greeting" className="w-fit max-w-full font-bold tracking-tight">Olá, {profile?.name || "você"}</h1>
           <div className="mt-2 flex items-center gap-3">
             <p data-text="date" className="text-muted-foreground">{now.toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "long" })}</p>
             <span aria-hidden="true" className="hidden h-px flex-1 bg-border sm:block" />
@@ -117,10 +122,10 @@ function TodayPage() {
             <span data-ring-home className="block"><CircularProgress value={productivity} label="do dia" prominent /></span>
           </Link>
           <div className="min-w-0 flex-1">
-            <Link to="/hoje" search={{ history: true }} data-text="productivity" className="flex items-center gap-1 font-semibold">
+            <Link to="/hoje" search={{ history: true }} data-text="productivity" className="w-fit flex items-center gap-1 font-semibold">
               Produtividade de hoje <ChevronRight className="size-3.5 shrink-0 text-muted-foreground" />
             </Link>
-            <p data-text="goals" className="mt-1 text-muted-foreground">
+            <p data-text="goals" className="w-fit mt-1 text-muted-foreground">
               {completedGoals} de {totalGoals || 0} objetivos concluídos
             </p>
           </div>
@@ -129,7 +134,7 @@ function TodayPage() {
           <button type="button" aria-haspopup="dialog" onClick={() => setQuickPanel("habits")} className="grid border-0 border-r bg-transparent text-left shadow-none backdrop-filter-none min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-x-2 rounded-none rounded-l-xl border-border py-1 pr-3 transition-colors hover:bg-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring sm:gap-x-3 sm:pr-5">
             <CircleCheckBig className="mt-1 size-7 shrink-0 sm:size-9" strokeWidth={1.5} />
             <span className="block min-w-0">
-              <span data-text="labels" className="block">Hábitos</span>
+              <span data-text="labels" className="block w-fit">Hábitos</span>
               <span className="mt-0.5 flex items-center gap-2"><span data-text="counts" className="num productivity-count">{habitsDone}/{todayHabits.length}</span>{habitsDone > 0 && <span className="size-2 shrink-0 rounded-full bg-success" aria-hidden="true" />}</span>
             </span>
             <ChevronRight className="mt-7 size-4 shrink-0 text-muted-foreground" strokeWidth={1.5} />
@@ -140,8 +145,8 @@ function TodayPage() {
           <button type="button" aria-haspopup="dialog" onClick={() => setQuickPanel("tasks")} className="grid border-0 bg-transparent text-left shadow-none backdrop-filter-none min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-x-2 rounded-none rounded-r-xl py-1 pl-3 transition-colors hover:bg-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring sm:gap-x-3 sm:pl-5">
             <ListTodo className="mt-1 size-7 shrink-0 sm:size-9" strokeWidth={1.5} />
             <span className="block min-w-0">
-              <span data-text="labels" className="block">Tarefas</span>
-              <span data-text="counts" className="mt-0.5 block num productivity-count">{doneTasks.length}/{todayTasks.length}</span>
+              <span data-text="labels" className="block w-fit">Tarefas</span>
+              <span data-text="counts" className="mt-0.5 block w-fit num productivity-count">{doneTasks.length}/{todayTasks.length}</span>
             </span>
             <ChevronRight className="mt-7 size-4 shrink-0 text-muted-foreground" strokeWidth={1.5} />
             <span role="progressbar" aria-label="Progresso das tarefas" aria-valuemin={0} aria-valuemax={todayTasks.length || 1} aria-valuenow={doneTasks.length} className="block col-start-2 col-end-4 mt-3 h-1.5 overflow-hidden rounded-full bg-foreground/15">
@@ -157,11 +162,11 @@ function TodayPage() {
             <CalendarDays className="size-3.5" /> Seu dia
           </span>
         </SectionTitle>
-        {todayEvents.length === 0 && todayTasks.length === 0 ? (
+        {todayEvents.length === 0 && todayTasks.length === 0 && !editingTexts ? (
           <p className="text-sm text-muted-foreground">Nada marcado para hoje.</p>
         ) : (
           <DayList
-            events={todayEvents}
+            events={todayEvents.length + todayTasks.length > 0 ? todayEvents : EXAMPLE}
             tasks={todayTasks}
             onToggleTask={(t) => saveTask.mutate({ id: t.id, done: !t.done })}
             onEditTask={setEditingTask}
@@ -210,6 +215,10 @@ function TodayPage() {
 
       </div>
       </div>
+
+      {editingTexts && !history && profile && (
+        <HomeTextEditor stage={stage} onClose={() => void navigate({ to: "/hoje", search: {}, replace: true })} />
+      )}
 
       <QuickCheckSheet
         open={quickPanel === "habits"}

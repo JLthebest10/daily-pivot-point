@@ -852,6 +852,71 @@
   [data-text="labels"] { --size: 16px; }
   [data-text="counts"] { --size: 25px; }
 }
+/* The editor of those texts (components/home/HomeTextEditor.tsx). Solid, like the app's windows. */
+[data-editing] { -webkit-touch-callout: none; user-select: none; }
+[data-editing] :is(.day-list, .day-row, .day-heading) { transition: none; }
+[data-editing] [data-text] { cursor: pointer; }
+.text-editor {
+  --key: oklch(1 0 0);
+  position: fixed;
+  inset-inline: 0;
+  z-index: 45;
+  width: 100%;
+  max-width: 480px;
+  margin-inline: auto;
+  border: 0 solid var(--border);
+  background: oklch(0.95 0 0);
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+[data-ground="dark"] .text-editor { --key: oklch(0.27 0 0); background: oklch(0.18 0 0); }
+.text-editor-top {
+  top: 0;
+  display: grid;
+  grid-template-columns: auto auto auto 1fr;
+  gap: 8px;
+  padding: calc(8px + env(safe-area-inset-top)) 12px 8px;
+  border-bottom-width: 1px;
+}
+.text-editor-panel {
+  bottom: 0;
+  display: grid;
+  gap: 12px;
+  padding: 14px 16px calc(16px + env(safe-area-inset-bottom));
+  border-top-width: 1px;
+  border-radius: 24px 24px 0 0;
+  box-shadow: 0 -16px 48px oklch(0 0 0 / 40%);
+  animation: sheet-rise 0.36s cubic-bezier(0.22, 0.8, 0.24, 1);
+}
+.text-editor-panel > div { display: flex; align-items: center; gap: 10px; }
+.text-editor h2 { min-width: 0; flex: 1; overflow: hidden; font-size: 17px; font-weight: 600; line-height: 24px; text-overflow: ellipsis; white-space: nowrap; }
+.text-editor p { font-size: 15px; line-height: 21px; }
+.text-editor > div > p { flex: 1; color: var(--muted-foreground); font-size: 13px; text-align: right; }
+.text-editor output { width: 60px; flex: none; font-size: 15px; text-align: right; }
+.text-editor button {
+  display: grid;
+  min-width: 44px;
+  height: 44px;
+  flex: none;
+  place-items: center;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--key);
+  box-shadow: none;
+  backdrop-filter: none;
+  font-size: 15px;
+  font-weight: 500;
+  touch-action: manipulation;
+}
+.text-editor button:active { background: color-mix(in oklab, var(--foreground) 22%, var(--key)); }
+.text-editor button:disabled { opacity: 0.45; }
+.text-editor button:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.text-editor button > svg { width: 20px; height: 20px; }
+.text-editor :is(button[aria-pressed="true"], button[data-main]) { background: var(--primary); color: var(--primary-foreground); }
+.text-editor button[data-main] { min-width: 92px; justify-self: end; font-weight: 600; }
+@media (width >= 64rem) { .text-editor { inset-inline: 15rem 0; } }
+@media (prefers-reduced-motion: reduce) { .text-editor-panel { animation: none; } }
 .quick-check-name { transition: color 0.3s ease, opacity 0.3s ease; }
 .quick-check-name::after {
   content: "";
