@@ -6,6 +6,7 @@ import { applyBackgroundColor, backgroundPalette } from "@/lib/theme-color";
 import { backgroundOverlay, getBackgroundPreview, normalizeBackground, subscribeBackgroundPreview } from "@/lib/background";
 import { SYSTEM_BACKGROUND_IMAGE } from "@/lib/system-background";
 import { WALLPAPER_CACHE_KEY, canvasToCacheUrl, readMediaCache, writeMediaCache } from "@/lib/media-cache";
+import { clearWallpaperFrost, publishWallpaperFrost } from "@/lib/wallpaper-frost";
 
 export function useBackgroundImage(path: string | null) {
   return useQuery({ queryKey: ["background-image", path], enabled: !!path, staleTime: 50 * 60 * 1000, refetchInterval: 50 * 60 * 1000,
@@ -35,6 +36,7 @@ export function PersonalBackground() {
     const body = document.body;
     const reset = () => {
       setFixedImage(null);
+      clearWallpaperFrost();
       applyBackgroundColor(profile?.background_color);
       body.style.removeProperty("background-image");
       body.style.removeProperty("background-size");
@@ -116,6 +118,7 @@ export function PersonalBackground() {
           }
         }
         setFixedImage(bgImage);
+        publishWallpaperFrost(bgImage, src);
         window.dispatchEvent(new Event("resize"));
       } catch { reset(); }
     };
@@ -139,6 +142,7 @@ export function PersonalBackground() {
         const overlay = gridOverlay;
         body.style.backgroundImage = `linear-gradient(rgb(${overlay.color === "white" ? "255 255 255" : "0 0 0"} / ${overlay.alpha}), rgb(${overlay.color === "white" ? "255 255 255" : "0 0 0"} / ${overlay.alpha})), ${body.style.backgroundImage}`;
       }
+      publishWallpaperFrost(body.style.backgroundImage, SYSTEM_BACKGROUND_IMAGE);
       window.dispatchEvent(new Event("resize"));
     }
     return () => { cancelled = true; image.onload = null; image.onerror = null; reset(); };

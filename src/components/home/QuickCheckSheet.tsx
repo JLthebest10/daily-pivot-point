@@ -41,19 +41,11 @@ export function QuickCheckSheet({
   emptyText: string;
 }) {
   const done = items.filter((item) => item.checked).length;
-  const handleOpenChange = (next: boolean) => {
-    onOpenChange(next);
-    if (!next) {
-      // Once the sheet is gone, ask the glass cards to re-read what is behind
-      // them (they listen to `resize`), so no ghost of the sheet stays refracted.
-      window.setTimeout(() => window.dispatchEvent(new Event("resize")), 380);
-    }
-  };
   return (
-    <Drawer.Root open={open} onOpenChange={handleOpenChange} shouldScaleBackground={false}>
+    <Drawer.Root open={open} onOpenChange={onOpenChange} shouldScaleBackground={false}>
       <Drawer.Portal>
         {/* data-glass-skip: the sheet and its veil never enter the glass cards' picture. */}
-        <Drawer.Overlay data-glass-skip="" className="fixed inset-0 z-50 bg-black/45 backdrop-blur-sm" />
+        <Drawer.Overlay data-glass-skip="" className="quick-sheet-veil fixed inset-0 z-50 bg-black/65" />
         <Drawer.Content
           data-glass-skip=""
           data-testid="quick-check-sheet"
@@ -62,7 +54,7 @@ export function QuickCheckSheet({
           <button
             type="button"
             aria-label="Fechar painel"
-            onClick={() => handleOpenChange(false)}
+            onClick={() => onOpenChange(false)}
             className="mx-auto flex h-8 w-24 shrink-0 items-center justify-center rounded-full border-0 bg-transparent shadow-none backdrop-filter-none focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
           >
             <span className="h-1.5 w-11 rounded-full bg-foreground/30" />
