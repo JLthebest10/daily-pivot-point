@@ -181,7 +181,9 @@ function WorkoutPage() {
               <li key={ex.id}>
                 <Surface glass="liquid" className="overflow-hidden">
                   <ExerciseMedia
-                    exercise={lib ?? { name: ex.name, media_path: null, media_type: null }}
+                    path={lib?.media_path}
+                    type={lib?.media_type}
+                    name={ex.name}
                     onAdd={lib && (() => setEditLib(lib))}
                   />
                   <div className="flex items-center gap-3 p-4">
