@@ -1,7 +1,28 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, ChevronLeft, ChevronRight, Copy, Pencil, Plus, Star, Trash2 } from "lucide-react";
+import {
+  ArrowLeft,
+  Beef,
+  CalendarDays,
+  ChevronLeft,
+  ChevronRight,
+  Clock,
+  Copy,
+  Droplet,
+  Flame,
+  Hourglass,
+  PartyPopper,
+  Pencil,
+  Percent,
+  Plus,
+  Scale,
+  Star,
+  Tag,
+  Trash2,
+  Weight,
+  Wheat,
+} from "lucide-react";
 import {
   Bar as RBar,
   BarChart,
@@ -35,9 +56,21 @@ import {
 } from "@/lib/calories";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
-import { Bar, EmptyState, Field, FormModal, PageHeader, SectionTitle, StatCard } from "@/components/ui-kit";
+import { Bar, EmptyState, Field, PageHeader, SectionTitle, StatCard } from "@/components/ui-kit";
+import {
+  FormSheet,
+  SheetDate,
+  SheetForm,
+  SheetGroup,
+  SheetInput,
+  SheetName,
+  SheetRow,
+  SheetSelect,
+  SheetSwitch,
+  SheetText,
+  SheetTime,
+} from "@/components/FormSheet";
 import { cn } from "@/lib/utils";
 
 import { Surface } from "@/components/Surface";
@@ -399,9 +432,14 @@ function DayView({ paramsFor, profile }: { paramsFor: ParamsFor; profile: Profil
         </section>
       )}
 
-      <FormModal open={mealOpen} onOpenChange={setMealOpen} title={editing ? "Editar refeição" : "Nova refeição"}>
-        <form
-          className="space-y-4"
+      <FormSheet
+        open={mealOpen}
+        onOpenChange={setMealOpen}
+        title={editing ? "Editar refeição" : "Nova refeição"}
+      >
+        <SheetForm
+          saving={save.isPending}
+
           onSubmit={async (e) => {
             e.preventDefault();
             const values = {
@@ -425,53 +463,93 @@ function DayView({ paramsFor, profile }: { paramsFor: ParamsFor; profile: Profil
             setMealOpen(false);
           }}
         >
-          <div className="grid grid-cols-2 gap-3">
-            <Field label="Calorias (kcal)">
-              <Input autoFocus inputMode="decimal" required value={mf.kcal} onChange={(e) => setMf({ ...mf, kcal: e.target.value })} placeholder="650" />
-            </Field>
-            <Field label="Horário">
-              <Input type="time" value={mf.time} onChange={(e) => setMf({ ...mf, time: e.target.value })} />
-            </Field>
-          </div>
-          <Field label="Categoria">
-            <div className="flex flex-wrap gap-1.5">
-              {MEAL_CATEGORIES.map((c) => (
-                <button type="button" key={c} onClick={() => setMf({ ...mf, category: c, is_free: c === "Livre" ? true : mf.is_free })}
-                  className={cn("rounded-full border px-3 py-1 text-xs", mf.category === c ? "border-primary bg-primary text-primary-foreground" : "border-border text-muted-foreground")}>
-                  {c}
-                </button>
-              ))}
-            </div>
-          </Field>
-          <Field label="Nome">
-            <Input value={mf.name} onChange={(e) => setMf({ ...mf, name: e.target.value })} placeholder="Almoço" />
-          </Field>
-          <Field label="Alimentos / descrição">
-            <Input value={mf.description} onChange={(e) => setMf({ ...mf, description: e.target.value })} placeholder="Arroz + feijão + frango" />
-          </Field>
-          <Field label="Quantidade (opcional)">
-            <Input value={mf.quantity} onChange={(e) => setMf({ ...mf, quantity: e.target.value })} placeholder="1 prato" />
-          </Field>
-          <div className="grid grid-cols-3 gap-2">
-            <Field label="Proteína (g)"><Input inputMode="decimal" value={mf.protein} onChange={(e) => setMf({ ...mf, protein: e.target.value })} /></Field>
-            <Field label="Carbo (g)"><Input inputMode="decimal" value={mf.carbs} onChange={(e) => setMf({ ...mf, carbs: e.target.value })} /></Field>
-            <Field label="Gordura (g)"><Input inputMode="decimal" value={mf.fat} onChange={(e) => setMf({ ...mf, fat: e.target.value })} /></Field>
-          </div>
-          <label className="flex items-center justify-between text-sm">
-            Refeição livre <Switch checked={mf.is_free} onCheckedChange={(v) => setMf({ ...mf, is_free: v })} />
-          </label>
-          {!editing && (
-            <label className="flex items-center justify-between text-sm">
-              Salvar no banco de refeições <Switch checked={mf.save} onCheckedChange={(v) => setMf({ ...mf, save: v })} />
-            </label>
-          )}
-          <Button type="submit" className="w-full" disabled={save.isPending}>Salvar</Button>
-        </form>
-      </FormModal>
+          <SheetName
+            label="O que você comeu?"
+            value={mf.name}
+            onChange={(e) => setMf({ ...mf, name: e.target.value })}
+          />
+          <SheetGroup>
+            <SheetInput
+              icon={Flame}
+              label="Calorias (kcal)"
+              inputMode="decimal"
+              placeholder="650"
+              required
+              value={mf.kcal}
+              onChange={(e) => setMf({ ...mf, kcal: e.target.value })}
+            />
+            <SheetRow icon={Clock} label="Horário">
+              <SheetTime value={mf.time} onChange={(e) => setMf({ ...mf, time: e.target.value })} />
+            </SheetRow>
+            <SheetRow icon={Tag} label="Categoria">
+              <SheetSelect
+                value={mf.category}
+                options={MEAL_CATEGORIES}
+                onChange={(c) =>
+                  setMf({ ...mf, category: c, is_free: c === "Livre" ? true : mf.is_free })
+                }
+              />
+            </SheetRow>
+            <SheetInput
+              icon={Scale}
+              label="Quantidade"
+              placeholder="1 prato"
+              value={mf.quantity}
+              onChange={(e) => setMf({ ...mf, quantity: e.target.value })}
+            />
+          </SheetGroup>
+          <SheetText
+            label="Alimentos e descrição"
+            value={mf.description}
+            onChange={(e) => setMf({ ...mf, description: e.target.value })}
+          />
+          <SheetGroup>
+            <SheetInput
+              icon={Beef}
+              label="Proteína (g)"
+              inputMode="decimal"
+              placeholder="Opcional"
+              value={mf.protein}
+              onChange={(e) => setMf({ ...mf, protein: e.target.value })}
+            />
+            <SheetInput
+              icon={Wheat}
+              label="Carboidrato (g)"
+              inputMode="decimal"
+              placeholder="Opcional"
+              value={mf.carbs}
+              onChange={(e) => setMf({ ...mf, carbs: e.target.value })}
+            />
+            <SheetInput
+              icon={Droplet}
+              label="Gordura (g)"
+              inputMode="decimal"
+              placeholder="Opcional"
+              value={mf.fat}
+              onChange={(e) => setMf({ ...mf, fat: e.target.value })}
+            />
+          </SheetGroup>
+          <SheetGroup>
+            <SheetRow icon={PartyPopper} label="Refeição livre">
+              <SheetSwitch checked={mf.is_free} onChange={(v) => setMf({ ...mf, is_free: v })} />
+            </SheetRow>
+            {!editing && (
+              <SheetRow icon={Star} label="Salvar para usar de novo">
+                <SheetSwitch checked={mf.save} onChange={(v) => setMf({ ...mf, save: v })} />
+              </SheetRow>
+            )}
+          </SheetGroup>
+        </SheetForm>
+      </FormSheet>
 
-      <FormModal open={exOpen} onOpenChange={setExOpen} title={editing ? "Editar exercício" : "Novo exercício"}>
-        <form
-          className="space-y-4"
+      <FormSheet
+        open={exOpen}
+        onOpenChange={setExOpen}
+        title={editing ? "Editar exercício" : "Novo exercício"}
+      >
+        <SheetForm
+          saving={save.isPending}
+
           onSubmit={async (e) => {
             e.preventDefault();
             const values = {
@@ -488,30 +566,47 @@ function DayView({ paramsFor, profile }: { paramsFor: ParamsFor; profile: Profil
             setExOpen(false);
           }}
         >
-          <div className="grid grid-cols-2 gap-3">
-            <Field label="Calorias gastas">
-              <Input autoFocus inputMode="decimal" required value={ef.kcal} onChange={(e) => setEf({ ...ef, kcal: e.target.value })} placeholder="300" />
-            </Field>
-            <Field label="Duração (min)">
-              <Input inputMode="numeric" value={ef.duration_min} onChange={(e) => setEf({ ...ef, duration_min: e.target.value })} placeholder="60" />
-            </Field>
-          </div>
-          <Field label="Tipo">
-            <div className="flex flex-wrap gap-1.5">
-              {EXERCISE_TYPES.map((c) => (
-                <button type="button" key={c} onClick={() => setEf({ ...ef, category: c })}
-                  className={cn("rounded-full border px-3 py-1 text-xs", ef.category === c ? "border-primary bg-primary text-primary-foreground" : "border-border text-muted-foreground")}>
-                  {c}
-                </button>
-              ))}
-            </div>
-          </Field>
-          <Field label="Nome / descrição"><Input value={ef.name} onChange={(e) => setEf({ ...ef, name: e.target.value })} placeholder="Treino A" /></Field>
-          <Field label="Horário"><Input type="time" value={ef.time} onChange={(e) => setEf({ ...ef, time: e.target.value })} /></Field>
-          <Field label="Observações"><Textarea rows={2} value={ef.note} onChange={(e) => setEf({ ...ef, note: e.target.value })} /></Field>
-          <Button type="submit" className="w-full" disabled={save.isPending}>Salvar</Button>
-        </form>
-      </FormModal>
+          <SheetName
+            label="Qual foi o exercício?"
+            value={ef.name}
+            onChange={(e) => setEf({ ...ef, name: e.target.value })}
+          />
+          <SheetGroup>
+            <SheetInput
+              icon={Flame}
+              label="Calorias gastas"
+              inputMode="decimal"
+              placeholder="300"
+              required
+              value={ef.kcal}
+              onChange={(e) => setEf({ ...ef, kcal: e.target.value })}
+            />
+            <SheetInput
+              icon={Hourglass}
+              label="Duração (min)"
+              inputMode="numeric"
+              placeholder="60"
+              value={ef.duration_min}
+              onChange={(e) => setEf({ ...ef, duration_min: e.target.value })}
+            />
+            <SheetRow icon={Clock} label="Horário">
+              <SheetTime value={ef.time} onChange={(e) => setEf({ ...ef, time: e.target.value })} />
+            </SheetRow>
+            <SheetRow icon={Tag} label="Tipo">
+              <SheetSelect
+                value={ef.category}
+                options={EXERCISE_TYPES}
+                onChange={(v) => setEf({ ...ef, category: v })}
+              />
+            </SheetRow>
+          </SheetGroup>
+          <SheetText
+            label="Observações"
+            value={ef.note}
+            onChange={(e) => setEf({ ...ef, note: e.target.value })}
+          />
+        </SheetForm>
+      </FormSheet>
     </div>
   );
 }
@@ -732,21 +827,49 @@ function WeightView({ profile }: { profile: Profile | null }) {
         )}
       </section>
 
-      <FormModal open={open} onOpenChange={setOpen} title="Registrar peso">
-        <form className="space-y-4" onSubmit={async (e) => {
-          e.preventDefault();
-          await save.mutateAsync({ date: f.date, weight_kg: num(f.weight_kg), body_fat: num(f.body_fat), note: f.note || null });
-          setOpen(false);
-        }}>
-          <div className="grid grid-cols-2 gap-3">
-            <Field label="Peso (kg)"><Input autoFocus required inputMode="decimal" value={f.weight_kg} onChange={(e) => setF({ ...f, weight_kg: e.target.value })} /></Field>
-            <Field label="% gordura (opcional)"><Input inputMode="decimal" value={f.body_fat} onChange={(e) => setF({ ...f, body_fat: e.target.value })} /></Field>
-          </div>
-          <Field label="Data"><Input type="date" value={f.date} onChange={(e) => setF({ ...f, date: e.target.value })} /></Field>
-          <Field label="Observação"><Input value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} /></Field>
-          <Button type="submit" className="w-full" disabled={save.isPending}>Salvar</Button>
-        </form>
-      </FormModal>
+      <FormSheet open={open} onOpenChange={setOpen} title="Registrar peso">
+        <SheetForm
+          saving={save.isPending}
+          onSubmit={async (e) => {
+            e.preventDefault();
+            await save.mutateAsync({
+              date: f.date,
+              weight_kg: num(f.weight_kg),
+              body_fat: num(f.body_fat),
+              note: f.note || null,
+            });
+            setOpen(false);
+          }}
+        >
+          <SheetGroup>
+            <SheetInput
+              icon={Weight}
+              label="Peso (kg)"
+              inputMode="decimal"
+              placeholder="0,0"
+              required
+              value={f.weight_kg}
+              onChange={(e) => setF({ ...f, weight_kg: e.target.value })}
+            />
+            <SheetInput
+              icon={Percent}
+              label="Gordura (%)"
+              inputMode="decimal"
+              placeholder="Opcional"
+              value={f.body_fat}
+              onChange={(e) => setF({ ...f, body_fat: e.target.value })}
+            />
+            <SheetRow icon={CalendarDays} label="Data">
+              <SheetDate value={f.date} onChange={(e) => setF({ ...f, date: e.target.value })} />
+            </SheetRow>
+          </SheetGroup>
+          <SheetText
+            label="Observação"
+            value={f.note}
+            onChange={(e) => setF({ ...f, note: e.target.value })}
+          />
+        </SheetForm>
+      </FormSheet>
     </div>
   );
 }

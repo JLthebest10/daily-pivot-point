@@ -12,7 +12,6 @@ import {
   RotateCcw,
   Sparkles,
   Trash2,
-  X,
 } from "lucide-react";
 import { toast } from "sonner";
 import { currentUserId, db, useList, useRemove, useSave } from "@/lib/db";
@@ -28,7 +27,6 @@ import {
 } from "@/lib/flashcards";
 import { suggestCards, type Suggestion } from "@/lib/flashcards.functions";
 import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -39,7 +37,15 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { Field, FormModal, LoadingList, PageHeader, SectionTitle } from "@/components/ui-kit";
+import { LoadingList, PageHeader, SectionTitle } from "@/components/ui-kit";
+import {
+  FormSheet,
+  SheetAction,
+  SheetForm,
+  SheetGroup,
+  SheetNote,
+  SheetText,
+} from "@/components/FormSheet";
 import { TopicForm } from "@/components/flashcards/TopicForm";
 import { cn } from "@/lib/utils";
 
@@ -237,14 +243,21 @@ function TopicPage() {
         </Button>
       </div>
 
-      <FormModal open={editing} onOpenChange={setEditing} title="Editar assunto">
+      <FormSheet open={editing} onOpenChange={setEditing} title="Editar assunto">
         {editing && <TopicForm initial={topic} onDone={() => setEditing(false)} />}
-      </FormModal>
+      </FormSheet>
 
-      <FormModal open={!!cardForm} onOpenChange={(v) => !v && setCardForm(null)} title={cardForm?.id ? "Editar cartão" : "Novo cartão"}>
+      <FormSheet
+        open={!!cardForm}
+        onOpenChange={(v) => !v && setCardForm(null)}
+        title={cardForm?.id ? "Editar cartão" : "Novo cartão"}
+        closeLabel={cardForm?.id ? "Cancelar" : "Fechar"}
+      >
         {cardForm && (
-          <form
-            className="space-y-4"
+          <SheetForm
+            saving={saveCard.isPending}
+            saveLabel={cardForm.id ? "Salvar" : "Adicionar"}
+
             onSubmit={async (e) => {
               e.preventDefault();
               const front = cardForm.front.trim();
@@ -260,83 +273,125 @@ function TopicPage() {
               }
             }}
           >
-            <Field label="Frente (pergunta)">
-              <Textarea rows={2} value={cardForm.front} maxLength={1000} onChange={(e) => setCardForm({ ...cardForm, front: e.target.value })} required />
-            </Field>
-            <Field label="Verso (resposta)">
-              <Textarea rows={3} value={cardForm.back} maxLength={2000} onChange={(e) => setCardForm({ ...cardForm, back: e.target.value })} required />
-            </Field>
-            <Button type="submit" className="w-full" disabled={saveCard.isPending}>
-              {cardForm.id ? "Salvar cartão" : "Adicionar e criar outro"}
-            </Button>
-          </form>
+            <SheetText
+              label="Frente (pergunta)"
+              caption
+              rows={3}
+              maxLength={1000}
+              required
+              placeholder="Escreva a pergunta"
+              value={cardForm.front}
+              onChange={(e) => setCardForm({ ...cardForm, front: e.target.value })}
+            />
+            <SheetText
+              label="Verso (resposta)"
+              caption
+              rows={4}
+              maxLength={2000}
+              required
+              placeholder="Escreva a resposta"
+              value={cardForm.back}
+              onChange={(e) => setCardForm({ ...cardForm, back: e.target.value })}
+            />
+            {!cardForm.id && (
+              <SheetNote>
+                Depois de adicionar, a janela continua aberta para o próximo cartão.
+              </SheetNote>
+            )}
+          </SheetForm>
         )}
-      </FormModal>
+      </FormSheet>
 
-      <FormModal open={importOpen} onOpenChange={setImportOpen} title="Importar cartões" description="Uma linha por cartão: pergunta e resposta separadas por tab, “ :: ”, “ ; ” ou “ - ”.">
-        <div className="space-y-3">
-          <Textarea
-            rows={8}
+      <FormSheet
+        open={importOpen}
+        onOpenChange={setImportOpen}
+        title="Importar cartões"
+        description="Uma linha por cartão: pergunta e resposta separadas por tab, “ :: ”, “ ; ” ou “ - ”."
+      >
+        <SheetForm
+          saving={bulkBusy}
+          disabled={!imported.length}
+          saveLabel="Adicionar"
+          onSubmit={async (e) => {
+            e.preventDefault();
+            await insertMany(imported);
+            setImportText("");
+            setImportOpen(false);
+          }}
+        >
+          <SheetText
+            label="Cartões"
+            rows={9}
             value={importText}
             onChange={(e) => setImportText(e.target.value)}
-            placeholder={"Plano sagital :: divide o corpo em direita e esquerda\nMúsculo agonista - principal responsável pelo movimento"}
+            placeholder={
+              "Plano sagital :: divide o corpo em direita e esquerda\nMúsculo agonista - principal responsável pelo movimento"
+            }
           />
-          <p className="text-xs text-muted-foreground">{imported.length} cartões reconhecidos</p>
-          <Button
-            className="w-full"
-            disabled={!imported.length || bulkBusy}
-            onClick={async () => {
-              await insertMany(imported);
-              setImportText("");
-              setImportOpen(false);
+          <SheetNote>
+            {imported.length === 1
+              ? "1 cartão reconhecido"
+              : `${imported.length} cartões reconhecidos`}
+          </SheetNote>
+        </SheetForm>
+      </FormSheet>
+
+      <FormSheet
+        open={!!suggestions}
+        onOpenChange={(v) => !v && setSuggestions(null)}
+        title="Sugestões da IA"
+        description="Revise e edite antes de salvar. Remova as que não quiser."
+      >
+        {suggestions && (
+          <SheetForm
+            saving={bulkBusy}
+            disabled={!suggestions.some((s) => s.front.trim() && s.back.trim())}
+            onSubmit={async (e) => {
+              e.preventDefault();
+              await insertMany(
+                suggestions
+                  .map((s) => ({ front: s.front.trim(), back: s.back.trim() }))
+                  .filter((s) => s.front && s.back),
+              );
+              setSuggestions(null);
             }}
           >
-            Adicionar {imported.length || ""} cartões
-          </Button>
-        </div>
-      </FormModal>
-
-      <FormModal open={!!suggestions} onOpenChange={(v) => !v && setSuggestions(null)} title="Sugestões da IA" description="Revise e edite antes de salvar. Remova as que não quiser.">
-        {suggestions && (
-          <div className="space-y-3">
             {suggestions.map((s, i) => (
-              <div key={i} className="space-y-1.5 rounded-lg border border-border p-2.5">
-                <div className="flex items-start gap-2">
-                  <Textarea
-                    rows={2}
-                    aria-label={`Pergunta ${i + 1}`}
-                    value={s.front}
-                    onChange={(e) => setSuggestions(suggestions.map((x, j) => (j === i ? { ...x, front: e.target.value } : x)))}
-                    className="text-sm font-medium"
-                  />
-                  <Button size="icon" variant="ghost" aria-label="Remover sugestão" onClick={() => setSuggestions(suggestions.filter((_, j) => j !== i))}>
-                    <X className="size-4" />
-                  </Button>
-                </div>
-                <Textarea
+              <SheetGroup key={i}>
+                <textarea
+                  rows={2}
+                  aria-label={`Pergunta ${i + 1}`}
+                  value={s.front}
+                  onChange={(e) =>
+                    setSuggestions(
+                      suggestions.map((x, j) => (j === i ? { ...x, front: e.target.value } : x)),
+                    )
+                  }
+                  className="font-medium"
+                />
+                <textarea
                   rows={2}
                   aria-label={`Resposta ${i + 1}`}
                   value={s.back}
-                  onChange={(e) => setSuggestions(suggestions.map((x, j) => (j === i ? { ...x, back: e.target.value } : x)))}
-                  className="text-sm"
+                  onChange={(e) =>
+                    setSuggestions(
+                      suggestions.map((x, j) => (j === i ? { ...x, back: e.target.value } : x)),
+                    )
+                  }
+                  className="border-t! border-border!"
                 />
-              </div>
+                <SheetAction
+                  icon={Trash2}
+                  danger
+                  onClick={() => setSuggestions(suggestions.filter((_, j) => j !== i))}
+                >
+                  Remover sugestão
+                </SheetAction>
+              </SheetGroup>
             ))}
-            <Button
-              className="w-full"
-              disabled={bulkBusy || !suggestions.some((s) => s.front.trim() && s.back.trim())}
-              onClick={async () => {
-                await insertMany(
-                  suggestions.map((s) => ({ front: s.front.trim(), back: s.back.trim() })).filter((s) => s.front && s.back),
-                );
-                setSuggestions(null);
-              }}
-            >
-              Salvar {suggestions.length} cartões
-            </Button>
-          </div>
+          </SheetForm>
         )}
-      </FormModal>
+      </FormSheet>
 
       <AlertDialog open={confirmDel} onOpenChange={setConfirmDel}>
         <AlertDialogContent>

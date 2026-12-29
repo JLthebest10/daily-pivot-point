@@ -1,6 +1,17 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { ArrowLeft, Plus, Trash2 } from "lucide-react";
+import {
+  ArrowLeft,
+  Banknote,
+  CalendarClock,
+  CalendarDays,
+  CalendarRange,
+  Percent,
+  Plus,
+  Trash2,
+  Wallet,
+  Weight,
+} from "lucide-react";
 import { useList, useRemove, useSave } from "@/lib/db";
 import { shortDate, toISODate } from "@/lib/format";
 import {
@@ -16,8 +27,6 @@ import {
   type Student,
 } from "@/lib/students";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import {
   AlertDialog,
@@ -29,15 +38,17 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { ErrorNote, LoadingList, PageHeader, SectionTitle, StatCard } from "@/components/ui-kit";
 import {
-  ErrorNote,
-  Field,
-  FormModal,
-  LoadingList,
-  PageHeader,
-  SectionTitle,
-  StatCard,
-} from "@/components/ui-kit";
+  FormSheet,
+  SheetDate,
+  SheetForm,
+  SheetGroup,
+  SheetInput,
+  SheetMonth,
+  SheetRow,
+  SheetText,
+} from "@/components/FormSheet";
 import { cn } from "@/lib/utils";
 
 import { Surface } from "@/components/Surface";
@@ -287,9 +298,10 @@ function StudentPage() {
         </ul>
       )}
 
-      <FormModal open={aOpen} onOpenChange={setAOpen} title="Nova avaliação física">
-        <form
-          className="space-y-4"
+      <FormSheet open={aOpen} onOpenChange={setAOpen} title="Nova avaliação física">
+        <SheetForm
+          saving={saveAssessment.isPending}
+
           onSubmit={async (e) => {
             e.preventDefault();
             await saveAssessment.mutateAsync({
@@ -303,10 +315,9 @@ function StudentPage() {
             setAOpen(false);
           }}
         >
-          <div className="grid grid-cols-2 gap-3">
-            <Field label="Data da avaliação">
-              <Input
-                type="date"
+          <SheetGroup>
+            <SheetRow icon={CalendarDays} label="Data">
+              <SheetDate
                 value={aForm.date}
                 onChange={(e) =>
                   setAForm({
@@ -316,47 +327,45 @@ function StudentPage() {
                   })
                 }
               />
-            </Field>
-            <Field label="Próxima avaliação">
-              <Input
-                type="date"
+            </SheetRow>
+            <SheetRow icon={CalendarClock} label="Próxima">
+              <SheetDate
                 value={aForm.next_date}
                 onChange={(e) => setAForm({ ...aForm, next_date: e.target.value })}
               />
-            </Field>
-          </div>
-          <div className="grid grid-cols-2 gap-3">
-            <Field label="Peso (kg)">
-              <Input
-                inputMode="decimal"
-                value={aForm.weight_kg}
-                onChange={(e) => setAForm({ ...aForm, weight_kg: e.target.value })}
-              />
-            </Field>
-            <Field label="% de gordura">
-              <Input
-                inputMode="decimal"
-                value={aForm.body_fat}
-                onChange={(e) => setAForm({ ...aForm, body_fat: e.target.value })}
-              />
-            </Field>
-          </div>
-          <Field label="Observações">
-            <Textarea
-              value={aForm.notes}
-              onChange={(e) => setAForm({ ...aForm, notes: e.target.value })}
-              placeholder="Medidas, evolução, metas..."
+            </SheetRow>
+          </SheetGroup>
+          <SheetGroup>
+            <SheetInput
+              icon={Weight}
+              label="Peso (kg)"
+              inputMode="decimal"
+              placeholder="Opcional"
+              value={aForm.weight_kg}
+              onChange={(e) => setAForm({ ...aForm, weight_kg: e.target.value })}
             />
-          </Field>
-          <Button type="submit" className="w-full">
-            Salvar avaliação
-          </Button>
-        </form>
-      </FormModal>
+            <SheetInput
+              icon={Percent}
+              label="Gordura (%)"
+              inputMode="decimal"
+              placeholder="Opcional"
+              value={aForm.body_fat}
+              onChange={(e) => setAForm({ ...aForm, body_fat: e.target.value })}
+            />
+          </SheetGroup>
+          <SheetText
+            label="Observações"
+            placeholder="Observações: medidas, evolução, metas…"
+            value={aForm.notes}
+            onChange={(e) => setAForm({ ...aForm, notes: e.target.value })}
+          />
+        </SheetForm>
+      </FormSheet>
 
-      <FormModal open={pOpen} onOpenChange={setPOpen} title="Novo pagamento">
-        <form
-          className="space-y-4"
+      <FormSheet open={pOpen} onOpenChange={setPOpen} title="Novo pagamento">
+        <SheetForm
+          saving={savePayment.isPending}
+
           onSubmit={async (e) => {
             e.preventDefault();
             await savePayment.mutateAsync({
@@ -370,49 +379,42 @@ function StudentPage() {
             setPOpen(false);
           }}
         >
-          <div className="grid grid-cols-2 gap-3">
-            <Field label="Valor">
-              <Input
-                inputMode="decimal"
-                value={pForm.amount}
-                onChange={(e) => setPForm({ ...pForm, amount: e.target.value })}
-              />
-            </Field>
-            <Field label="Data">
-              <Input
-                type="date"
+          <SheetGroup>
+            <SheetInput
+              icon={Banknote}
+              label="Valor (R$)"
+              inputMode="decimal"
+              placeholder="0,00"
+              value={pForm.amount}
+              onChange={(e) => setPForm({ ...pForm, amount: e.target.value })}
+            />
+            <SheetRow icon={CalendarDays} label="Data">
+              <SheetDate
                 value={pForm.date}
                 onChange={(e) => setPForm({ ...pForm, date: e.target.value })}
               />
-            </Field>
-          </div>
-          <div className="grid grid-cols-2 gap-3">
-            <Field label="Mês de referência">
-              <Input
-                type="month"
+            </SheetRow>
+            <SheetRow icon={CalendarRange} label="Mês pago">
+              <SheetMonth
                 value={pForm.ref_month}
                 onChange={(e) => setPForm({ ...pForm, ref_month: e.target.value })}
               />
-            </Field>
-            <Field label="Forma">
-              <Input
-                value={pForm.method}
-                onChange={(e) => setPForm({ ...pForm, method: e.target.value })}
-                placeholder="Pix, dinheiro..."
-              />
-            </Field>
-          </div>
-          <Field label="Observação">
-            <Input
-              value={pForm.note}
-              onChange={(e) => setPForm({ ...pForm, note: e.target.value })}
+            </SheetRow>
+            <SheetInput
+              icon={Wallet}
+              label="Forma"
+              placeholder="Pix, dinheiro…"
+              value={pForm.method}
+              onChange={(e) => setPForm({ ...pForm, method: e.target.value })}
             />
-          </Field>
-          <Button type="submit" className="w-full">
-            Salvar pagamento
-          </Button>
-        </form>
-      </FormModal>
+          </SheetGroup>
+          <SheetText
+            label="Observação"
+            value={pForm.note}
+            onChange={(e) => setPForm({ ...pForm, note: e.target.value })}
+          />
+        </SheetForm>
+      </FormSheet>
 
       <AlertDialog open={delOpen} onOpenChange={setDelOpen}>
         <AlertDialogContent>

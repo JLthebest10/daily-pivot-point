@@ -19,7 +19,8 @@ function useOfflineIds() {
 }
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { EmptyState, ErrorNote, FormModal, LoadingList, PageHeader } from "@/components/ui-kit";
+import { EmptyState, ErrorNote, LoadingList, PageHeader } from "@/components/ui-kit";
+import { FormSheet } from "@/components/FormSheet";
 import { SongForm } from "@/components/violao/SongForm";
 import { cn } from "@/lib/utils";
 
@@ -152,7 +153,7 @@ function RepertoirePage() {
         </>
       )}
 
-      <FormModal open={open} onOpenChange={setOpen} title="Adicionar música">
+      <FormSheet open={open} onOpenChange={setOpen} title="Adicionar música">
         {open && (
           <SongForm
             onDone={(id) => {
@@ -161,7 +162,7 @@ function RepertoirePage() {
             }}
           />
         )}
-      </FormModal>
+      </FormSheet>
     </>
   );
 }

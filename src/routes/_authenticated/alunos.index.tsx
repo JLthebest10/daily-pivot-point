@@ -1,6 +1,15 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { AlertTriangle, ChevronRight, Plus } from "lucide-react";
+import {
+  AlertTriangle,
+  Banknote,
+  CalendarClock,
+  CalendarDays,
+  ChevronRight,
+  ClipboardList,
+  Phone,
+  Plus,
+} from "lucide-react";
 import { useList, useSave } from "@/lib/db";
 import { shortDate, toISODate } from "@/lib/format";
 import {
@@ -14,17 +23,17 @@ import {
   type Student,
 } from "@/lib/students";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
+import { EmptyState, ErrorNote, LoadingList, PageHeader, StatCard } from "@/components/ui-kit";
 import {
-  EmptyState,
-  ErrorNote,
-  Field,
-  FormModal,
-  LoadingList,
-  PageHeader,
-  StatCard,
-} from "@/components/ui-kit";
+  FormSheet,
+  SheetDate,
+  SheetForm,
+  SheetGroup,
+  SheetInput,
+  SheetName,
+  SheetRow,
+  SheetText,
+} from "@/components/FormSheet";
 import { cn } from "@/lib/utils";
 
 import { Surface } from "@/components/Surface";
@@ -210,9 +219,10 @@ function StudentsPage() {
         </ul>
       )}
 
-      <FormModal open={open} onOpenChange={setOpen} title="Novo aluno">
-        <form
-          className="space-y-4"
+      <FormSheet open={open} onOpenChange={setOpen} title="Novo aluno">
+        <SheetForm
+          saving={save.isPending}
+
           onSubmit={async (e) => {
             e.preventDefault();
             if (!form.name.trim()) return;
@@ -230,66 +240,60 @@ function StudentsPage() {
             setOpen(false);
           }}
         >
-          <Field label="Nome">
-            <Input
-              value={form.name}
-              onChange={(e) => setForm({ ...form, name: e.target.value })}
-              placeholder="Nome do aluno"
-              required
+          <SheetName
+            label="Nome do aluno"
+            value={form.name}
+            onChange={(e) => setForm({ ...form, name: e.target.value })}
+            required
+          />
+          <SheetGroup>
+            <SheetInput
+              icon={Phone}
+              label="Telefone"
+              type="tel"
+              placeholder="(00) 00000-0000"
+              value={form.phone}
+              onChange={(e) => setForm({ ...form, phone: e.target.value })}
             />
-          </Field>
-          <div className="grid grid-cols-2 gap-3">
-            <Field label="Telefone">
-              <Input
-                value={form.phone}
-                onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                placeholder="(00) 00000-0000"
-              />
-            </Field>
-            <Field label="Plano">
-              <Input
-                value={form.plan}
-                onChange={(e) => setForm({ ...form, plan: e.target.value })}
-                placeholder="2x na semana"
-              />
-            </Field>
-          </div>
-          <div className="grid grid-cols-3 gap-3">
-            <Field label="Mensalidade">
-              <Input
-                inputMode="decimal"
-                value={form.monthly_fee}
-                onChange={(e) => setForm({ ...form, monthly_fee: e.target.value })}
-                placeholder="0,00"
-              />
-            </Field>
-            <Field label="Dia venc.">
-              <Input
-                inputMode="numeric"
-                value={form.due_day}
-                onChange={(e) => setForm({ ...form, due_day: e.target.value })}
-              />
-            </Field>
-            <Field label="Início">
-              <Input
-                type="date"
+            <SheetInput
+              icon={ClipboardList}
+              label="Plano"
+              placeholder="2x na semana"
+              value={form.plan}
+              onChange={(e) => setForm({ ...form, plan: e.target.value })}
+            />
+          </SheetGroup>
+          <SheetGroup>
+            <SheetInput
+              icon={Banknote}
+              label="Mensalidade (R$)"
+              inputMode="decimal"
+              placeholder="0,00"
+              value={form.monthly_fee}
+              onChange={(e) => setForm({ ...form, monthly_fee: e.target.value })}
+            />
+            <SheetInput
+              icon={CalendarClock}
+              label="Dia do vencimento"
+              inputMode="numeric"
+              value={form.due_day}
+              onChange={(e) => setForm({ ...form, due_day: e.target.value })}
+            />
+            <SheetRow icon={CalendarDays} label="Início">
+              <SheetDate
                 value={form.start_date}
                 onChange={(e) => setForm({ ...form, start_date: e.target.value })}
               />
-            </Field>
-          </div>
-          <Field label="Observações">
-            <Textarea
-              value={form.notes}
-              onChange={(e) => setForm({ ...form, notes: e.target.value })}
-              placeholder="Objetivos, restrições, lesões..."
-            />
-          </Field>
-          <Button type="submit" className="w-full">
-            Salvar aluno
-          </Button>
-        </form>
-      </FormModal>
+            </SheetRow>
+          </SheetGroup>
+          <SheetText
+            label="Observações"
+            placeholder="Observações: objetivos, restrições, lesões…"
+            value={form.notes}
+            onChange={(e) => setForm({ ...form, notes: e.target.value })}
+          />
+        </SheetForm>
+      </FormSheet>
     </>
   );
 }

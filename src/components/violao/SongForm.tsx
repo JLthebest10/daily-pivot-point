@@ -1,5 +1,17 @@
 import { useState } from "react";
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Plus, Trash2, X } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowLeft,
+  ArrowRight,
+  ArrowUp,
+  Gauge,
+  Mic,
+  Music,
+  Plus,
+  Trash2,
+  X,
+  Youtube,
+} from "lucide-react";
 import { useSave } from "@/lib/db";
 import {
   DIFFICULTY_LABEL,
@@ -15,11 +27,18 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Field } from "@/components/ui-kit";
-import { selectCls } from "@/components/flashcards/TopicForm";
+import {
+  SheetForm,
+  SheetGroup,
+  SheetInput,
+  SheetName,
+  SheetRow,
+  SheetSegments,
+  SheetSelect,
+  SheetText,
+} from "@/components/FormSheet";
 import { ChordPickerDialog, useCustomChords } from "./ChordPicker";
 import { ChordDiagram } from "./ChordDiagram";
-import { cn } from "@/lib/utils";
 
 import { Surface } from "@/components/Surface";
 type PickTarget = { kind: "full"; index: number } | { kind: "section"; id: string };
@@ -119,8 +138,9 @@ export function SongForm({ initial, onDone }: { initial?: Song; onDone: (id?: st
     });
 
   return (
-    <form
-      className="space-y-5"
+    <SheetForm
+      saving={save.isPending}
+      disabled={videoBad}
       onSubmit={async (e) => {
         e.preventDefault();
         if (!f.title.trim() || videoBad) return;
@@ -140,68 +160,87 @@ export function SongForm({ initial, onDone }: { initial?: Song; onDone: (id?: st
         onDone((row as { id?: string } | undefined)?.id);
       }}
     >
-      <section className="space-y-3">
-        <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Informações básicas</h3>
-        <Field label="Nome da música">
-          <Input value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} maxLength={200} required />
-        </Field>
-        <Field label="Artista ou banda">
-          <Input value={f.artist} onChange={(e) => setF({ ...f, artist: e.target.value })} maxLength={200} />
-        </Field>
-        <div className="grid grid-cols-2 gap-3">
-          <Field label="Tom original">
-            <Input value={f.song_key} onChange={(e) => setF({ ...f, song_key: e.target.value })} placeholder="Ex.: G" maxLength={12} />
-          </Field>
-          <Field label="Dificuldade">
-            <select className={selectCls} value={f.difficulty} onChange={(e) => setF({ ...f, difficulty: e.target.value as typeof f.difficulty })}>
-              <option value="">—</option>
-              {Object.entries(DIFFICULTY_LABEL).map(([k, l]) => (
-                <option key={k} value={k}>{l}</option>
-              ))}
-            </select>
-          </Field>
-        </div>
-      </section>
-
-      <section className="space-y-2">
-        <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Videoaula</h3>
-        <Field label="Link do YouTube">
-          <Input
-            type="url"
-            inputMode="url"
-            value={f.video_url}
-            onChange={(e) => setF({ ...f, video_url: e.target.value })}
-            placeholder="https://youtu.be/..."
-            aria-invalid={videoBad}
+      <SheetName
+        label="Nome da música"
+        value={f.title}
+        onChange={(e) => setF({ ...f, title: e.target.value })}
+        maxLength={200}
+        required
+      />
+      <SheetGroup>
+        <SheetInput
+          icon={Mic}
+          label="Artista"
+          placeholder="Artista ou banda"
+          maxLength={200}
+          value={f.artist}
+          onChange={(e) => setF({ ...f, artist: e.target.value })}
+        />
+        <SheetInput
+          icon={Music}
+          label="Tom original"
+          placeholder="Ex.: G"
+          maxLength={12}
+          value={f.song_key}
+          onChange={(e) => setF({ ...f, song_key: e.target.value })}
+        />
+        <SheetRow icon={Gauge} label="Dificuldade">
+          <SheetSelect
+            value={f.difficulty}
+            options={[
+              { value: "", label: "Escolher" },
+              ...Object.entries(DIFFICULTY_LABEL).map(([value, label]) => ({ value, label })),
+            ]}
+            onChange={(v) => setF({ ...f, difficulty: v as typeof f.difficulty })}
           />
-        </Field>
-        {videoBad && <p className="text-xs text-destructive">Esse endereço não é um link válido do YouTube.</p>}
-        {vid && (
-          <div className="flex items-center gap-3">
-            <img src={`https://i.ytimg.com/vi/${vid}/mqdefault.jpg`} alt="Prévia do vídeo" className="h-14 w-24 rounded-md object-cover" />
-            <Button type="button" variant="ghost" size="sm" onClick={() => setF({ ...f, video_url: "" })}>
-              <X className="size-4" /> Remover link
-            </Button>
-          </div>
-        )}
-      </section>
+        </SheetRow>
+        <SheetInput
+          icon={Youtube}
+          label="Vídeo"
+          type="url"
+          inputMode="url"
+          placeholder="Link do YouTube"
+          aria-invalid={videoBad}
+          value={f.video_url}
+          onChange={(e) => setF({ ...f, video_url: e.target.value })}
+        />
+      </SheetGroup>
+      {videoBad && (
+        <p className="px-4 text-sm text-destructive">
+          Esse endereço não é um link válido do YouTube.
+        </p>
+      )}
+      {vid && (
+        <SheetGroup className="flex items-center gap-3 sheet-padded">
+          <img
+            src={`https://i.ytimg.com/vi/${vid}/mqdefault.jpg`}
+            alt="Prévia do vídeo"
+            className="h-14 w-24 rounded-md object-cover"
+          />
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() => setF({ ...f, video_url: "" })}
+          >
+            <X className="size-4" /> Remover link
+          </Button>
+        </SheetGroup>
+      )}
 
       <section className="space-y-3">
-        <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Cifras da música</h3>
-        <div className="grid grid-cols-2 gap-1 rounded-lg bg-muted p-1" role="radiogroup" aria-label="Forma de organizar a cifra">
-          {([["full", "Cifra completa"], ["parts", "Cifra por partes"]] as const).map(([k, l]) => (
-            <button
-              key={k}
-              type="button"
-              role="radio"
-              aria-checked={mode === k}
-              onClick={() => setMode(k)}
-              className={cn("rounded-md py-2 text-sm transition-colors", mode === k ? "bg-background font-medium shadow-sm" : "text-muted-foreground")}
-            >
-              {l}
-            </button>
-          ))}
-        </div>
+        <h3 className="sheet-heading">Cifra</h3>
+        <SheetGroup>
+          <SheetSegments
+            label="Forma de organizar a cifra"
+            value={mode}
+            options={[
+              ["full", "Completa"],
+              ["parts", "Por partes"],
+            ]}
+            onChange={setMode}
+          />
+        </SheetGroup>
         {mode === "full" && (
           <>
             <p className="text-xs text-muted-foreground">Adicione os acordes na ordem em que aparecem. Pode repetir o mesmo acorde.</p>
@@ -279,19 +318,22 @@ export function SongForm({ initial, onDone }: { initial?: Song; onDone: (id?: st
         </div>}
       </section>
 
-      <section className="space-y-3">
-        <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Letra e observações</h3>
-        <Field label="Letra (opcional)">
-          <Textarea rows={8} value={f.lyrics} onChange={(e) => setF({ ...f, lyrics: e.target.value })} placeholder="Cole aqui a letra" />
-        </Field>
-        <Field label="Observações pessoais">
-          <Textarea rows={3} value={f.notes} onChange={(e) => setF({ ...f, notes: e.target.value })} placeholder="Capotraste na 2ª casa, batida..." />
-        </Field>
-      </section>
-
-      <Button type="submit" className="w-full" disabled={save.isPending || videoBad}>
-        {initial ? "Salvar alterações" : "Salvar música"}
-      </Button>
+      <SheetText
+        label="Letra"
+        caption
+        rows={8}
+        placeholder="Cole aqui a letra"
+        value={f.lyrics}
+        onChange={(e) => setF({ ...f, lyrics: e.target.value })}
+      />
+      <SheetText
+        label="Observações pessoais"
+        caption
+        rows={3}
+        placeholder="Capotraste na 2ª casa, batida…"
+        value={f.notes}
+        onChange={(e) => setF({ ...f, notes: e.target.value })}
+      />
 
       <ChordPickerDialog
         open={pick !== null}
@@ -302,6 +344,6 @@ export function SongForm({ initial, onDone }: { initial?: Song; onDone: (id?: st
           else setSections((x) => x.map((s) => (s.id === pick.id ? { ...s, chords: [...s.chords, ref] } : s)));
         }}
       />
-    </form>
+    </SheetForm>
   );
 }

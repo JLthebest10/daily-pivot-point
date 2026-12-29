@@ -24,7 +24,8 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { EmptyState, FormModal, LoadingList, PageHeader } from "@/components/ui-kit";
+import { EmptyState, LoadingList, PageHeader } from "@/components/ui-kit";
+import { FormSheet } from "@/components/FormSheet";
 import { ExerciseForm, selectClass } from "@/components/treino/ExerciseForm";
 import { ExerciseThumb, deleteExerciseMedia } from "@/components/treino/ExerciseMedia";
 import { ExerciseHistory } from "@/components/treino/ExerciseHistory";
@@ -172,7 +173,7 @@ function LibraryPage() {
         </ul>
       )}
 
-      <FormModal open={creating} onOpenChange={setCreating} title="Novo exercício">
+      <FormSheet open={creating} onOpenChange={setCreating} title="Novo exercício">
         {creating && (
           <ExerciseForm
             library={library}
@@ -186,8 +187,12 @@ function LibraryPage() {
             }}
           />
         )}
-      </FormModal>
-      <FormModal open={!!editing} onOpenChange={(v) => !v && setEditing(null)} title="Editar exercício">
+      </FormSheet>
+      <FormSheet
+        open={!!editing}
+        onOpenChange={(v) => !v && setEditing(null)}
+        title="Editar exercício"
+      >
         {editing && (
           <ExerciseForm
             key={editing.id}
@@ -199,7 +204,7 @@ function LibraryPage() {
             }}
           />
         )}
-      </FormModal>
+      </FormSheet>
       <AlertDialog open={!!deleting} onOpenChange={(v) => !v && setDeleting(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>

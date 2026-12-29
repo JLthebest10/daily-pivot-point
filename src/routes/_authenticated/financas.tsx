@@ -1,13 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { Plus, Trash2 } from "lucide-react";
+import { Banknote, CalendarDays, Plus, Tag, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { useList, useRemove, useSave } from "@/lib/db";
 import { money, toISODate } from "@/lib/format";
 import { parseMoney } from "@/lib/money";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -18,16 +16,33 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { EmptyState, ErrorNote, Field, FormModal, LoadingList, PageHeader, SectionTitle, StatCard } from "@/components/ui-kit";
+import {
+  EmptyState,
+  ErrorNote,
+  LoadingList,
+  PageHeader,
+  SectionTitle,
+  StatCard,
+} from "@/components/ui-kit";
+import {
+  FormSheet,
+  SheetDate,
+  SheetForm,
+  SheetGroup,
+  SheetMoney,
+  SheetName,
+  SheetRow,
+  SheetSegments,
+  SheetSelect,
+} from "@/components/FormSheet";
 import { cn } from "@/lib/utils";
 import { BankConnections } from "@/components/finance/BankConnections";
 import { StatementImport } from "@/components/finance/StatementImport";
-import { MoneyInput } from "@/components/finance/MoneyInput";
 import { MonthSummary } from "@/components/finance/MonthSummary";
 import {
   AddMoneyModal,
   GoalCard,
-  GoalFormModal,
+  GoalFormSheet,
   removeFinancePhoto,
   type GoalFormValues,
   type GoalItem,
@@ -307,7 +322,7 @@ function FinancePage() {
         </div>
       )}
 
-      <GoalFormModal
+      <GoalFormSheet
         open={!!goalForm}
         onOpenChange={(v) => !v && setGoalForm(null)}
         title={
@@ -355,9 +370,10 @@ function FinancePage() {
         </AlertDialogContent>
       </AlertDialog>
 
-      <FormModal open={openTx} onOpenChange={setOpenTx} title="Novo lançamento">
-        <form
-          className="space-y-4"
+      <FormSheet open={openTx} onOpenChange={setOpenTx} title="Novo lançamento">
+        <SheetForm
+          saving={saveTx.isPending}
+
           onSubmit={async (e) => {
             e.preventDefault();
             const amount = parseMoney(txForm.amount);
@@ -376,50 +392,53 @@ function FinancePage() {
             setOpenTx(false);
           }}
         >
-          <Field label="Tipo">
-            <Select
+          <SheetGroup>
+            <SheetSegments
+              label="Tipo"
               value={txForm.type}
-              onValueChange={(v) => setTxForm({ ...txForm, type: v, category: v === "income" ? "Salário" : "Alimentação" })}
-            >
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="expense">Despesa</SelectItem>
-                <SelectItem value="income">Receita</SelectItem>
-              </SelectContent>
-            </Select>
-          </Field>
-          <Field label="Descrição">
-            <Input value={txForm.description} onChange={(e) => setTxForm({ ...txForm, description: e.target.value })} required />
-          </Field>
-          <div className="grid grid-cols-2 gap-3">
-            <Field label="Valor">
-              <MoneyInput value={txForm.amount} onChange={(v) => setTxForm({ ...txForm, amount: v })} required />
-            </Field>
-            <Field label="Data">
-              <Input type="date" value={txForm.date} onChange={(e) => setTxForm({ ...txForm, date: e.target.value })} />
-            </Field>
-          </div>
-          <Field label="Categoria">
-            <Select value={txForm.category} onValueChange={(v) => setTxForm({ ...txForm, category: v })}>
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {(txForm.type === "income" ? INCOME_CATS : EXPENSE_CATS).map((c) => (
-                  <SelectItem key={c} value={c}>
-                    {c}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </Field>
-          <Button type="submit" className="w-full" disabled={saveTx.isPending}>
-            Salvar
-          </Button>
-        </form>
-      </FormModal>
+              options={[
+                ["expense", "Despesa"],
+                ["income", "Receita"],
+              ]}
+              onChange={(type) =>
+                setTxForm({
+                  ...txForm,
+                  type,
+                  category: type === "income" ? "Salário" : "Alimentação",
+                })
+              }
+            />
+          </SheetGroup>
+          <SheetName
+            label="Descrição"
+            value={txForm.description}
+            onChange={(e) => setTxForm({ ...txForm, description: e.target.value })}
+            required
+          />
+          <SheetGroup>
+            <SheetMoney
+              icon={Banknote}
+              label="Valor"
+              value={txForm.amount}
+              onChange={(amount) => setTxForm({ ...txForm, amount })}
+              required
+            />
+            <SheetRow icon={CalendarDays} label="Data">
+              <SheetDate
+                value={txForm.date}
+                onChange={(e) => setTxForm({ ...txForm, date: e.target.value })}
+              />
+            </SheetRow>
+            <SheetRow icon={Tag} label="Categoria">
+              <SheetSelect
+                value={txForm.category}
+                options={txForm.type === "income" ? INCOME_CATS : EXPENSE_CATS}
+                onChange={(v) => setTxForm({ ...txForm, category: v })}
+              />
+            </SheetRow>
+          </SheetGroup>
+        </SheetForm>
+      </FormSheet>
     </>
   );
 }

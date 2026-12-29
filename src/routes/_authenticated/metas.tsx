@@ -1,11 +1,20 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { Plus, Trash2 } from "lucide-react";
+import { CalendarDays, Flag, Plus, Ruler, Tag, Target, Trash2, TrendingUp } from "lucide-react";
 import { useList, useRemove, useSave } from "@/lib/db";
 import { fromISODate } from "@/lib/format";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Bar, EmptyState, ErrorNote, Field, FormModal, LoadingList, PageHeader } from "@/components/ui-kit";
+import { Bar, EmptyState, ErrorNote, LoadingList, PageHeader } from "@/components/ui-kit";
+import {
+  FormSheet,
+  SheetDate,
+  SheetForm,
+  SheetGroup,
+  SheetInput,
+  SheetName,
+  SheetRow,
+} from "@/components/FormSheet";
 
 import { Surface } from "@/components/Surface";
 export const Route = createFileRoute("/_authenticated/metas")({
@@ -144,69 +153,67 @@ function GoalsPage() {
         </ul>
       )}
 
-      <FormModal open={open} onOpenChange={setOpen} title="Nova meta">
-        <form onSubmit={submit} className="space-y-4">
-          <Field label="Nome">
-            <Input
-              value={form.name}
-              onChange={(e) => setForm({ ...form, name: e.target.value })}
-              placeholder="Economizar R$ 5.000"
-              required
+      <FormSheet open={open} onOpenChange={setOpen} title="Nova meta">
+        <SheetForm saving={save.isPending} onSubmit={submit}>
+          <SheetName
+            label="Qual é a meta?"
+            value={form.name}
+            onChange={(e) => setForm({ ...form, name: e.target.value })}
+            required
+          />
+          <SheetGroup>
+            <SheetInput
+              icon={Flag}
+              label="Começo"
+              type="number"
+              inputMode="decimal"
+              step="any"
+              value={form.start_value}
+              onChange={(e) => setForm({ ...form, start_value: Number(e.target.value) })}
             />
-          </Field>
-          <div className="grid grid-cols-2 gap-3">
-            <Field label="Categoria">
-              <Input
-                value={form.category}
-                onChange={(e) => setForm({ ...form, category: e.target.value })}
-              />
-            </Field>
-            <Field label="Prazo">
-              <Input
-                type="date"
+            <SheetInput
+              icon={TrendingUp}
+              label="Agora"
+              type="number"
+              inputMode="decimal"
+              step="any"
+              value={form.current_value}
+              onChange={(e) => setForm({ ...form, current_value: Number(e.target.value) })}
+            />
+            <SheetInput
+              icon={Target}
+              label="Onde quer chegar"
+              type="number"
+              inputMode="decimal"
+              step="any"
+              value={form.target_value}
+              onChange={(e) => setForm({ ...form, target_value: Number(e.target.value) })}
+            />
+            <SheetInput
+              icon={Ruler}
+              label="Unidade"
+              placeholder="R$, livros, treinos…"
+              value={form.unit}
+              onChange={(e) => setForm({ ...form, unit: e.target.value })}
+            />
+          </SheetGroup>
+          <SheetGroup>
+            <SheetRow icon={CalendarDays} label="Prazo">
+              <SheetDate
                 value={form.deadline}
                 onChange={(e) => setForm({ ...form, deadline: e.target.value })}
               />
-            </Field>
-          </div>
-          <div className="grid grid-cols-3 gap-3">
-            <Field label="Inicial">
-              <Input
-                type="number"
-                step="any"
-                value={form.start_value}
-                onChange={(e) => setForm({ ...form, start_value: Number(e.target.value) })}
-              />
-            </Field>
-            <Field label="Atual">
-              <Input
-                type="number"
-                step="any"
-                value={form.current_value}
-                onChange={(e) => setForm({ ...form, current_value: Number(e.target.value) })}
-              />
-            </Field>
-            <Field label="Meta">
-              <Input
-                type="number"
-                step="any"
-                value={form.target_value}
-                onChange={(e) => setForm({ ...form, target_value: Number(e.target.value) })}
-              />
-            </Field>
-          </div>
-          <Field label="Unidade (opcional)">
-            <Input
-              value={form.unit}
-              placeholder="R$, livros, treinos..."
-              onChange={(e) => setForm({ ...form, unit: e.target.value })}
+            </SheetRow>
+            <SheetInput
+              icon={Tag}
+              label="Categoria"
+              placeholder="Geral"
+              value={form.category}
+              onChange={(e) => setForm({ ...form, category: e.target.value })}
             />
-          </Field>
-          <Button type="submit" className="w-full" disabled={save.isPending}>
-            Salvar meta
-          </Button>
-        </form>
-      </FormModal>
+          </SheetGroup>
+        </SheetForm>
+      </FormSheet>
     </>
   );
 }

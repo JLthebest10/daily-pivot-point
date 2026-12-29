@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Activity, Camera, Flame, Pencil, Plus, Trash2 } from "lucide-react";
+import { Activity, Camera, Clock, Flame, Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import {
   currentUserId,
@@ -20,18 +20,20 @@ import {
 } from "@/lib/db";
 import { WEEKDAYS, toISODate } from "@/lib/format";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import { HabitCheck } from "@/components/habits/HabitCheck";
+import { Bar, EmptyState, ErrorNote, LoadingList, PageHeader } from "@/components/ui-kit";
 import {
-  Bar,
-  EmptyState,
-  ErrorNote,
-  Field,
-  FormModal,
-  LoadingList,
-  PageHeader,
-} from "@/components/ui-kit";
+  FormSheet,
+  SheetDays,
+  SheetForm,
+  SheetGroup,
+  SheetInput,
+  SheetName,
+  SheetNote,
+  SheetRow,
+  SheetText,
+  SheetTime,
+} from "@/components/FormSheet";
 import { cn } from "@/lib/utils";
 
 import { Surface } from "@/components/Surface";
@@ -424,13 +426,14 @@ function DietPage() {
         </ul>
       )}
 
-      <FormModal
+      <FormSheet
         open={open}
         onOpenChange={setOpen}
         title={editing ? "Editar refeição" : "Nova refeição"}
       >
-        <form
-          className="space-y-4"
+        <SheetForm
+          saving={save.isPending}
+
           onSubmit={async (e) => {
             e.preventDefault();
             const saved = (await save.mutateAsync({
@@ -448,78 +451,49 @@ function DietPage() {
             setForm(EMPTY);
           }}
         >
-          <Field label="Nome">
-            <Input
-              value={form.name}
-              onChange={(e) => setForm({ ...form, name: e.target.value })}
-              placeholder="Café da manhã"
-              required
-            />
-          </Field>
-          <div className="grid grid-cols-2 gap-3">
-            <Field label="Horário">
-              <Input
-                type="time"
+          <SheetName
+            label="Nome da refeição"
+            value={form.name}
+            onChange={(e) => setForm({ ...form, name: e.target.value })}
+            required
+          />
+          <SheetGroup>
+            <SheetRow icon={Clock} label="Horário">
+              <SheetTime
                 value={form.time}
                 onChange={(e) => setForm({ ...form, time: e.target.value })}
               />
-            </Field>
-            <Field label="Calorias (kcal)">
-              <Input
-                type="number"
-                min={0}
-                value={form.kcal}
-                onChange={(e) => setForm({ ...form, kcal: e.target.value })}
-              />
-            </Field>
-          </div>
-          <Field label="Dias da semana">
-            <div className="flex gap-1.5">
-              {WEEKDAYS.map((d, i) => (
-                <button
-                  key={d}
-                  type="button"
-                  onClick={() =>
-                    setForm({
-                      ...form,
-                      days: form.days.includes(i)
-                        ? form.days.filter((x) => x !== i)
-                        : [...form.days, i].sort(),
-                    })
-                  }
-                  className={cn(
-                    "size-9 rounded-full border text-xs",
-                    form.days.includes(i)
-                      ? "border-primary bg-primary text-primary-foreground"
-                      : "border-border text-muted-foreground",
-                  )}
-                >
-                  {d[0]}
-                </button>
-              ))}
-            </div>
-          </Field>
-          <Field label="Opções de substituição (uma por linha: nome | kcal)">
-            <Textarea
-              rows={3}
-              value={form.options}
-              onChange={(e) => setForm({ ...form, options: e.target.value })}
-              placeholder={"Tapioca com ovo | 320\nIogurte com granola | 280"}
+            </SheetRow>
+            <SheetInput
+              icon={Flame}
+              label="Calorias (kcal)"
+              type="number"
+              inputMode="numeric"
+              min={0}
+              placeholder="Opcional"
+              value={form.kcal}
+              onChange={(e) => setForm({ ...form, kcal: e.target.value })}
             />
-          </Field>
-          <Field label="Observação">
-            <Textarea
-              rows={2}
-              value={form.note}
-              onChange={(e) => setForm({ ...form, note: e.target.value })}
-              placeholder="Ovos, aveia e fruta"
-            />
-          </Field>
-          <Button type="submit" className="w-full" disabled={save.isPending}>
-            Salvar refeição
-          </Button>
-        </form>
-      </FormModal>
+          </SheetGroup>
+          <SheetGroup>
+            <SheetDays value={form.days} onChange={(days) => setForm({ ...form, days })} />
+          </SheetGroup>
+          <SheetText
+            label="Opções de substituição"
+            caption
+            rows={3}
+            placeholder={"Tapioca com ovo | 320\nIogurte com granola | 280"}
+            value={form.options}
+            onChange={(e) => setForm({ ...form, options: e.target.value })}
+          />
+          <SheetNote>Uma opção por linha: nome | kcal.</SheetNote>
+          <SheetText
+            label="Observação"
+            value={form.note}
+            onChange={(e) => setForm({ ...form, note: e.target.value })}
+          />
+        </SheetForm>
+      </FormSheet>
     </>
   );
 }

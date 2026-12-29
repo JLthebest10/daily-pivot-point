@@ -1,20 +1,21 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { Plus, Trash2 } from "lucide-react";
+import { Banknote, CalendarDays, Plus, Trash2 } from "lucide-react";
 import { useList, useRemove, useSave } from "@/lib/db";
 import { shortDate, toISODate } from "@/lib/format";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { HabitCheck } from "@/components/habits/HabitCheck";
+import { EmptyState, ErrorNote, LoadingList, PageHeader, StatCard } from "@/components/ui-kit";
 import {
-  EmptyState,
-  ErrorNote,
-  Field,
-  FormModal,
-  LoadingList,
-  PageHeader,
-  StatCard,
-} from "@/components/ui-kit";
+  FormSheet,
+  SheetDate,
+  SheetForm,
+  SheetGroup,
+  SheetInput,
+  SheetName,
+  SheetRow,
+  SheetText,
+} from "@/components/FormSheet";
 import { cn } from "@/lib/utils";
 
 import { Surface } from "@/components/Surface";
@@ -143,9 +144,10 @@ function StorePage() {
         </ul>
       )}
 
-      <FormModal open={open} onOpenChange={setOpen} title="Novo item da lojinha">
-        <form
-          className="space-y-4"
+      <FormSheet open={open} onOpenChange={setOpen} title="Novo item da lojinha">
+        <SheetForm
+          saving={save.isPending}
+
           onSubmit={async (e) => {
             e.preventDefault();
             await save.mutateAsync({
@@ -158,45 +160,39 @@ function StorePage() {
             setOpen(false);
           }}
         >
-          <Field label="Item">
-            <Input
-              value={form.item}
-              onChange={(e) => setForm({ ...form, item: e.target.value })}
-              placeholder="Refrigerante"
+          <SheetName
+            label="Qual é o item?"
+            value={form.item}
+            onChange={(e) => setForm({ ...form, item: e.target.value })}
+            required
+          />
+          <SheetGroup>
+            <SheetInput
+              icon={Banknote}
+              label="Valor (R$)"
+              type="number"
+              inputMode="decimal"
+              step="0.01"
+              min={0}
+              placeholder="0,00"
               required
+              value={form.amount}
+              onChange={(e) => setForm({ ...form, amount: e.target.value })}
             />
-          </Field>
-          <div className="grid grid-cols-2 gap-3">
-            <Field label="Valor (R$)">
-              <Input
-                type="number"
-                step="0.01"
-                min={0}
-                value={form.amount}
-                onChange={(e) => setForm({ ...form, amount: e.target.value })}
-                required
-              />
-            </Field>
-            <Field label="Data">
-              <Input
-                type="date"
+            <SheetRow icon={CalendarDays} label="Data">
+              <SheetDate
                 value={form.date}
                 onChange={(e) => setForm({ ...form, date: e.target.value })}
               />
-            </Field>
-          </div>
-          <Field label="Observação">
-            <Input
-              value={form.note}
-              onChange={(e) => setForm({ ...form, note: e.target.value })}
-              placeholder="Opcional"
-            />
-          </Field>
-          <Button type="submit" className="w-full" disabled={save.isPending}>
-            Salvar item
-          </Button>
-        </form>
-      </FormModal>
+            </SheetRow>
+          </SheetGroup>
+          <SheetText
+            label="Observação"
+            value={form.note}
+            onChange={(e) => setForm({ ...form, note: e.target.value })}
+          />
+        </SheetForm>
+      </FormSheet>
     </>
   );
 }

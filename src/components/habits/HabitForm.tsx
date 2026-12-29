@@ -1,19 +1,22 @@
 import { useEffect, useState } from "react";
+import { CalendarDays, Clock, Ruler, Smile, Tag, Target } from "lucide-react";
 import { useSave } from "@/lib/db";
 import type { Habit } from "@/lib/habits";
-import { WEEKDAYS, toISODate } from "@/lib/format";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
+import { toISODate } from "@/lib/format";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { Field, FormModal } from "@/components/ui-kit";
-import { cn } from "@/lib/utils";
+  FormSheet,
+  SheetDate,
+  SheetDays,
+  SheetForm,
+  SheetGroup,
+  SheetInput,
+  SheetName,
+  SheetRow,
+  SheetSegments,
+  SheetSelect,
+  SheetText,
+  SheetTime,
+} from "@/components/FormSheet";
 
 export const HABIT_ICONS = ["💧", "🏋️", "📚", "🧘", "🧹", "💻", "🌙", "🍎", "🚶", "✍️"];
 export const HABIT_CATEGORIES = ["Saúde", "Treino", "Estudo", "Casa", "Trabalho", "Mente", "Geral"];
@@ -67,13 +70,6 @@ export function HabitForm({
   }, [open, habit]);
 
 
-  function toggleDay(d: number) {
-    setForm((f) => ({
-      ...f,
-      days: f.days.includes(d) ? f.days.filter((x) => x !== d) : [...f.days, d].sort(),
-    }));
-  }
-
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     const interval = form.schedule_type === "interval";
@@ -99,161 +95,102 @@ export function HabitForm({
 
 
   return (
-    <FormModal
+    <FormSheet
       open={open}
       onOpenChange={onOpenChange}
       title={habit ? "Editar hábito" : "Novo hábito"}
     >
-      <form onSubmit={submit} className="space-y-4">
-        <Field label="Nome">
-          <Input
-            value={form.name}
-            onChange={(e) => setForm({ ...form, name: e.target.value })}
-            placeholder="Beber água"
-            required
-          />
-        </Field>
-
-        <Field label="Ícone">
-          <Input
+      <SheetForm saving={save.isPending} onSubmit={submit}>
+        <SheetName
+          label="Qual é o hábito?"
+          value={form.name}
+          onChange={(e) => setForm({ ...form, name: e.target.value })}
+          required
+        />
+        <SheetGroup>
+          <SheetInput
+            icon={Smile}
+            label="Ícone"
             value={form.icon}
-            onChange={(e) => {
-              const value = e.target.value;
-              const first = Array.from(value)[0] ?? "";
-              setForm({ ...form, icon: first });
-            }}
-            placeholder="Digite ou cole um emoji"
-            className="text-lg"
+            onChange={(e) => setForm({ ...form, icon: Array.from(e.target.value)[0] ?? "" })}
+            placeholder="Emoji"
             maxLength={4}
-            inputMode="text"
             autoComplete="off"
           />
-          <div className="flex flex-wrap gap-1.5 pt-1">
+          <div className="sheet-picks" role="group" aria-label="Sugestões de ícone">
             {HABIT_ICONS.map((i) => (
               <button
                 key={i}
                 type="button"
+                aria-pressed={form.icon === i}
                 onClick={() => setForm({ ...form, icon: i })}
-                className={cn(
-                  "size-9 rounded-lg border text-base",
-                  form.icon === i ? "border-primary bg-accent" : "border-border",
-                )}
               >
                 {i}
               </button>
             ))}
           </div>
-        </Field>
-
-        <div className="grid grid-cols-2 gap-3">
-          <Field label="Categoria">
-            <Select value={form.category} onValueChange={(v) => setForm({ ...form, category: v })}>
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {HABIT_CATEGORIES.map((c) => (
-                  <SelectItem key={c} value={c}>
-                    {c}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </Field>
-          <Field label="Horário (opcional)">
-            <Input
-              type="time"
+        </SheetGroup>
+        <SheetGroup>
+          <SheetSegments
+            label="Frequência"
+            value={form.schedule_type}
+            options={[
+              ["weekly", "Dias da semana"],
+              ["interval", "Dia sim, dia não"],
+            ]}
+            onChange={(schedule_type) => setForm({ ...form, schedule_type })}
+          />
+          {form.schedule_type === "interval" ? (
+            <SheetRow icon={CalendarDays} label="Começar em">
+              <SheetDate
+                value={form.anchor_date || toISODate()}
+                onChange={(e) => setForm({ ...form, anchor_date: e.target.value })}
+              />
+            </SheetRow>
+          ) : (
+            <SheetDays value={form.days} onChange={(days) => setForm({ ...form, days })} />
+          )}
+        </SheetGroup>
+        <SheetGroup>
+          <SheetRow icon={Clock} label="Horário">
+            <SheetTime
               value={form.time}
               onChange={(e) => setForm({ ...form, time: e.target.value })}
             />
-          </Field>
-        </div>
-
-        <Field label="Frequência">
-          <div className="flex gap-1.5">
-            {[
-              ["weekly", "Dias da semana"],
-              ["interval", "Dia sim, dia não"],
-            ].map(([v, label]) => (
-              <button
-                key={v}
-                type="button"
-                onClick={() => setForm({ ...form, schedule_type: v as string })}
-                className={cn(
-                  "flex-1 rounded-lg border py-2 text-xs",
-                  form.schedule_type === v
-                    ? "border-primary bg-primary text-primary-foreground"
-                    : "border-border text-muted-foreground",
-                )}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-        </Field>
-
-        {form.schedule_type === "interval" ? (
-          <Field label="Começar em (o hábito aparece a cada 2 dias a partir daqui)">
-            <Input
-              type="date"
-              value={form.anchor_date || toISODate()}
-              onChange={(e) => setForm({ ...form, anchor_date: e.target.value })}
+          </SheetRow>
+          <SheetRow icon={Tag} label="Categoria">
+            <SheetSelect
+              value={form.category}
+              options={HABIT_CATEGORIES}
+              onChange={(v) => setForm({ ...form, category: v })}
             />
-          </Field>
-        ) : (
-          <Field label="Dias da semana">
-            <div className="flex gap-1.5">
-              {WEEKDAYS.map((d, i) => (
-                <button
-                  key={d}
-                  type="button"
-                  onClick={() => toggleDay(i)}
-                  className={cn(
-                    "flex-1 rounded-lg border py-2 text-xs",
-                    form.days.includes(i)
-                      ? "border-primary bg-primary text-primary-foreground"
-                      : "border-border text-muted-foreground",
-                  )}
-                >
-                  {d[0]}
-                </button>
-              ))}
-            </div>
-          </Field>
-        )}
-
-
-        <div className="grid grid-cols-2 gap-3">
-          <Field label="Meta diária">
-            <Input
-              type="number"
-              min={1}
-              step="any"
-              value={form.target}
-              onChange={(e) => setForm({ ...form, target: Number(e.target.value) })}
-            />
-          </Field>
-          <Field label="Unidade (opcional)">
-            <Input
-              value={form.unit}
-              placeholder="litros, páginas..."
-              onChange={(e) => setForm({ ...form, unit: e.target.value })}
-            />
-          </Field>
-        </div>
-
-        <Field label="Observação">
-          <Textarea
-            rows={2}
-            value={form.note}
-            onChange={(e) => setForm({ ...form, note: e.target.value })}
+          </SheetRow>
+        </SheetGroup>
+        <SheetGroup>
+          <SheetInput
+            icon={Target}
+            label="Meta diária"
+            type="number"
+            inputMode="decimal"
+            min={1}
+            step="any"
+            value={form.target}
+            onChange={(e) => setForm({ ...form, target: Number(e.target.value) })}
           />
-        </Field>
-
-        <Button type="submit" className="w-full" disabled={save.isPending}>
-          {save.isPending ? "Salvando..." : "Salvar hábito"}
-        </Button>
-      </form>
-    </FormModal>
+          <SheetInput
+            icon={Ruler}
+            label="Unidade"
+            placeholder="litros, páginas…"
+            value={form.unit}
+            onChange={(e) => setForm({ ...form, unit: e.target.value })}
+          />
+        </SheetGroup>
+        <SheetText
+          label="Observação"
+          value={form.note}
+          onChange={(e) => setForm({ ...form, note: e.target.value })}
+        />
+      </SheetForm>
+    </FormSheet>
   );
 }

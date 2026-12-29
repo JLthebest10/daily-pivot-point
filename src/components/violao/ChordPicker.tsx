@@ -4,7 +4,7 @@ import { CATEGORIES, CHORD_LIBRARY, searchChords, type CategoryKey, type Voicing
 import { useList } from "@/lib/db";
 import { customRef, rowToVoicing, type CustomChordRow } from "@/lib/guitar";
 import { Input } from "@/components/ui/input";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { FormSheet } from "@/components/FormSheet";
 import { ChordDiagram } from "./ChordDiagram";
 import { cn } from "@/lib/utils";
 
@@ -97,21 +97,18 @@ export function ChordPickerDialog({
   onPick: (ref: string) => void;
 }) {
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[88vh] overflow-y-auto sm:max-w-lg">
-        <DialogHeader>
-          <DialogTitle>Escolher acorde</DialogTitle>
-          <p className="text-xs text-muted-foreground">Seus acordes criados aparecem em “Meus acordes”.</p>
-        </DialogHeader>
-        {open && (
-          <ChordBrowser
-            onSelect={(v) => {
-              onPick(v.id ? customRef(v.id) : v.name);
-              onOpenChange(false);
-            }}
-          />
-        )}
-      </DialogContent>
-    </Dialog>
+    <FormSheet
+      open={open}
+      onOpenChange={onOpenChange}
+      title="Escolher acorde"
+      description="Seus acordes criados aparecem em “Meus acordes”."
+    >
+      <ChordBrowser
+        onSelect={(v) => {
+          onPick(v.id ? customRef(v.id) : v.name);
+          onOpenChange(false);
+        }}
+      />
+    </FormSheet>
   );
 }

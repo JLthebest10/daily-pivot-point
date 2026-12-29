@@ -10,37 +10,44 @@ export function MoneyInput({
   value,
   onChange,
   className,
+  bare,
   ...rest
 }: {
   value: string;
   onChange: (v: string) => void;
   className?: string;
+  /** Only the field, for places that already show the R$. */
+  bare?: boolean;
   placeholder?: string;
   required?: boolean;
   autoFocus?: boolean;
   "aria-label"?: string;
 }) {
+  const field = (
+    <Input
+      type="text"
+      inputMode="decimal"
+      autoComplete="off"
+      placeholder={rest.placeholder ?? "0,00"}
+      className={cn("num", !bare && "pl-9")}
+      value={value}
+      onChange={(e) => onChange(e.target.value.replace(/[^\d.,]/g, ""))}
+      onBlur={() => {
+        const n = parseMoney(value);
+        if (n !== null) onChange(formatMoneyInput(n));
+      }}
+      required={rest.required}
+      autoFocus={rest.autoFocus}
+      aria-label={rest["aria-label"]}
+    />
+  );
+  if (bare) return field;
   return (
     <div className={cn("relative", className)}>
       <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">
         R$
       </span>
-      <Input
-        type="text"
-        inputMode="decimal"
-        autoComplete="off"
-        placeholder={rest.placeholder ?? "0,00"}
-        className="num pl-9"
-        value={value}
-        onChange={(e) => onChange(e.target.value.replace(/[^\d.,]/g, ""))}
-        onBlur={() => {
-          const n = parseMoney(value);
-          if (n !== null) onChange(formatMoneyInput(n));
-        }}
-        required={rest.required}
-        autoFocus={rest.autoFocus}
-        aria-label={rest["aria-label"]}
-      />
+      {field}
     </div>
   );
 }
