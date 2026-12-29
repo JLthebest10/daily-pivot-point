@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { backgroundPalette, colorForTheme, glassOpacityVariables, normalizeGlassOpacity } from "./theme-color";
+import { backgroundPalette, glassOpacityVariables, normalizeGlassOpacity } from "./theme-color";
 
 describe("liquid glass adaptável", () => {
   it("preserva o fundo preto e usa texto claro e vidro translúcido", () => {
@@ -33,17 +33,5 @@ describe("opacidade do vidro escolhida pelo usuário", () => {
     expect(normalizeGlassOpacity(-1)).toBe(0);
     expect(normalizeGlassOpacity(101)).toBe(100);
     expect(normalizeGlassOpacity(undefined)).toBe(12);
-  });
-});
-
-describe("cor de fundo salva e tema", () => {
-  it("sobre o fundo do sistema, só vale a cor do mesmo tom do tema", () => {
-    expect(colorForTheme("#18181b", true, false)).toBe("#18181b");
-    expect(colorForTheme("#18181b", false, false)).toBeNull();
-    expect(colorForTheme("#faf9f6", true, false)).toBeNull();
-  });
-  it("com foto própria, a cor escolhida vale nos dois temas", () => {
-    expect(colorForTheme("#18181b", false, true)).toBe("#18181b");
-    expect(colorForTheme(null, false, true)).toBeNull();
   });
 });

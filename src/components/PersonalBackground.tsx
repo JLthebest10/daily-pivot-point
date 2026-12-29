@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useProfile } from "@/hooks/use-profile";
 import { useTheme } from "@/hooks/use-theme";
-import { adaptPaletteTo, applyBackgroundColor, colorForTheme, isDarkTheme, themeGround } from "@/lib/theme-color";
+import { adaptPaletteTo, isDarkTheme, resetPalette, themeGround } from "@/lib/theme-color";
 import { backgroundOverlay, getBackgroundPreview, normalizeBackground, subscribeBackgroundPreview } from "@/lib/background";
 import { systemBackgroundImage } from "@/lib/system-background";
 import { WALLPAPER_CACHE_KEY, WALLPAPER_GROUND_KEY, canvasToCacheUrl, readMediaCache, writeMediaCache } from "@/lib/media-cache";
@@ -30,8 +30,8 @@ export function PersonalBackground() {
   });
   const { dark } = useTheme();
   const photo = settings.kind === "image";
-  // A photo looks the same in both themes, so only the system background is redone.
-  const systemDark = photo ? null : dark;
+  // A full photo looks the same in both themes; a faded one lets the theme's ground through.
+  const systemDark = photo && settings.opacity === 100 ? null : dark;
   const profileLoaded = profile !== undefined;
   useEffect(() => {
     // Before the profile arrives, settings fall back to the default grid. Acting on
@@ -44,7 +44,7 @@ export function PersonalBackground() {
       setFixedImage(null);
       clearWallpaperFrost();
       clearStillGlass();
-      applyBackgroundColor(colorForTheme(profile?.background_color, isDarkTheme(), photo));
+      resetPalette();
       body.style.removeProperty("background-image");
       body.style.removeProperty("background-size");
       body.style.removeProperty("background-repeat");
@@ -56,7 +56,7 @@ export function PersonalBackground() {
       const hex = "#" + [red, green, blue].map((v) => Math.round(Math.min(255, Math.max(0, v))).toString(16).padStart(2, "0")).join("");
       adaptPaletteTo(hex);
     };
-    const base = colorForTheme(profile?.background_color, isDarkTheme(), photo) ?? themeGround(isDarkTheme());
+    const base = themeGround(isDarkTheme());
     const baseRgb = [1, 3, 5].map((offset) => parseInt(base.slice(offset, offset + 2), 16));
     const image = new Image();
     image.crossOrigin = "anonymous";
@@ -96,9 +96,7 @@ export function PersonalBackground() {
           adaptContrast(rgb[0]!, rgb[1]!, rgb[2]!);
           // Solid parts (the bottom bar) take the photo's tone too, or a dark photo in the
           // light theme would put light text on a light bar.
-          if (!profile?.background_color) {
-            document.documentElement.style.setProperty("--background", themeGround(document.documentElement.dataset.ground === "dark"));
-          }
+          document.documentElement.style.setProperty("--background", themeGround(document.documentElement.dataset.ground === "dark"));
         }
         writeMediaCache(WALLPAPER_GROUND_KEY, `photo-${document.documentElement.dataset.ground}`);
         const src = canvas.toDataURL("image/jpeg", 0.9);
@@ -161,7 +159,7 @@ export function PersonalBackground() {
       window.dispatchEvent(new Event("resize"));
     }
     return () => { cancelled = true; image.onload = null; image.onerror = null; reset(); };
-  }, [profileLoaded, preview, settings.kind, settings.image_path, settings.brightness, settings.luminosity, settings.opacity, url, profile?.background_color, systemDark]);
+  }, [profileLoaded, preview, settings.kind, settings.image_path, settings.brightness, settings.luminosity, settings.opacity, url, systemDark]);
   if (!fixedImage) return null;
   return (
     <div

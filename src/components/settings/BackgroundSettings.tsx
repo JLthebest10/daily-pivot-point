@@ -5,7 +5,6 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useTheme } from "@/hooks/use-theme";
 import { useProfile, useUpdateProfile } from "@/hooks/use-profile";
-import { applyBackgroundColor } from "@/lib/theme-color";
 import { backgroundOverlay, normalizeBackground, ORIGINAL_BACKGROUND, previewBackground, type BackgroundSettings as Settings } from "@/lib/background";
 import { systemBackgroundImage } from "@/lib/system-background";
 import { useBackgroundImage } from "@/components/PersonalBackground";
@@ -83,7 +82,7 @@ export function BackgroundSettings() {
     const path = `${profile.id}/backgrounds/${crypto.randomUUID()}.jpg`;
     const { error } = await supabase.storage.from("media").upload(path, blob, { contentType: "image/jpeg" });
     if (error) throw new Error("Não foi possível enviar a imagem. Tente novamente.");
-    const settings: Settings = { ...ORIGINAL_BACKGROUND, kind: "image", image_path: path, color: profile.background_color };
+    const settings: Settings = { ...ORIGINAL_BACKGROUND, kind: "image", image_path: path };
     try { await store.mutateAsync({ title: file.name.replace(/\.[^.]+$/, "").slice(0, 80) || "Meu fundo", settings }); }
     catch (e) { await supabase.storage.from("media").remove([path]); throw e; }
     await update.mutateAsync({ background_settings: settings });
@@ -94,15 +93,14 @@ export function BackgroundSettings() {
   function preview(next: Settings) { setDraft(next); previewBackground(next); }
   async function activate(settings: Settings) {
     try {
-      await update.mutateAsync({ background_settings: settings, ...(settings.color !== undefined ? { background_color: settings.color } : {}) });
-      if (settings.color !== undefined) applyBackgroundColor(settings.color);
+      await update.mutateAsync({ background_settings: settings });
       previewBackground(null); setDraft(settings); toast.success("Fundo aplicado");
     } catch { previewBackground(null); setDraft(saved); }
   }
   const controls = [
     { key: "brightness", label: "Brilho", help: "Realça ou reduz a luz da imagem.", min: 0, max: 200, unit: "%" },
     { key: "luminosity", label: "Luminosidade", help: "Para a esquerda escurece, para a direita clareia.", min: -100, max: 100, unit: "" },
-    { key: "opacity", label: "Opacidade", help: "Quanto menor, mais a imagem some na cor do fundo.", min: 0, max: 100, unit: "%" },
+    { key: "opacity", label: "Opacidade", help: "Quanto menor, mais a imagem some.", min: 0, max: 100, unit: "%" },
   ] as const;
   const tile = (on: boolean) => cn("relative min-w-0 rounded-xl border p-2", on ? "border-foreground shadow-[0_0_0_1px_var(--foreground),0_0_24px_rgba(255,255,255,0.25)]" : "border-border");
   const onSystem = isSelected(saved, ORIGINAL_BACKGROUND);
@@ -118,7 +116,7 @@ export function BackgroundSettings() {
           </button>
           <div className={tile(onSystem)}>
             {onSystem && <SelectedBadge />}
-            <button className="plain-control block w-full text-left" aria-label="Aplicar fundo do sistema" aria-pressed={onSystem} disabled={busy} onClick={() => void activate({ ...ORIGINAL_BACKGROUND, color: profile?.background_color })}><PresetThumbnail preset={{ id: "sistema", name: "Cerebrum", settings: ORIGINAL_BACKGROUND }} /><span className="mt-2 flex min-h-9 items-center truncate text-xs font-medium">Original do Cerebrum</span></button>
+            <button className="plain-control block w-full text-left" aria-label="Aplicar fundo do sistema" aria-pressed={onSystem} disabled={busy} onClick={() => void activate(ORIGINAL_BACKGROUND)}><PresetThumbnail preset={{ id: "sistema", name: "Cerebrum", settings: ORIGINAL_BACKGROUND }} /><span className="mt-2 flex min-h-9 items-center truncate text-xs font-medium">Original do Cerebrum</span></button>
           </div>
           {bank.map((preset) => {
             const on = isSelected(saved, preset.settings);
@@ -155,7 +153,7 @@ export function BackgroundSettings() {
           <div className="mt-3 flex gap-2">
             <Input aria-label="Nome da combinação" placeholder="Ex.: Noite escura" maxLength={80} value={name} onChange={(e) => setName(e.target.value)} />
             <Button variant="outline" disabled={!profile || !name.trim() || busy} onClick={async () => {
-              try { await store.mutateAsync({ title: name.trim(), settings: { ...draft, color: profile?.background_color ?? null } }); setName(""); toast.success("Combinação guardada"); }
+              try { await store.mutateAsync({ title: name.trim(), settings: draft }); setName(""); toast.success("Combinação guardada"); }
               catch { toast.error("Não foi possível guardar a combinação."); }
             }}>Guardar</Button>
           </div>

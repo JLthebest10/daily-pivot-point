@@ -16,7 +16,6 @@ export type Profile = {
   monthly_savings_goal: number;
   modules: string[];
   hidden_modules: string[];
-  background_color: string | null;
   glass_opacity: number;
   background_settings: import("@/lib/background").BackgroundSettings;
   onboarded: boolean;

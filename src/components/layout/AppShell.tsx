@@ -26,14 +26,8 @@ import {
 import type { ReactNode } from "react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
-  applyBackgroundColor,
   applyGlassOpacity,
-  cacheBackgroundColor,
-  cachedBackgroundColor,
-  colorForTheme,
-  isDarkTheme,
 } from "@/lib/theme-color";
-import { normalizeBackground } from "@/lib/background";
 import { useQueryClient } from "@tanstack/react-query";
 import { prefetchList } from "@/lib/db";
 import { CradleBar } from "@/components/layout/CradleBar";
@@ -118,19 +112,10 @@ export function AppShell({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const { data: profile } = useProfile();
   const { dark, setTheme } = useTheme();
-  const photo = normalizeBackground(profile?.background_settings).kind === "image";
-  const systemDark = photo ? null : dark;
-  // Apply cached color instantly, then the saved profile color once loaded.
-  useEffect(() => {
-    applyBackgroundColor(cachedBackgroundColor());
-  }, []);
   useEffect(() => {
     if (profile === undefined) return;
-    const bg = colorForTheme(profile?.background_color, isDarkTheme(), photo);
-    applyBackgroundColor(bg);
-    cacheBackgroundColor(bg);
     applyGlassOpacity(profile?.glass_opacity);
-  }, [profile, photo, systemDark]);
+  }, [profile]);
   // Before the first paint, so the texts of Hoje do not jump on a cold open.
   useLayoutEffect(() => applyHomeLayout(profile?.home_layout), [profile?.home_layout]);
   // Warm the tab modules' data while idle, so switching tabs is instant.
