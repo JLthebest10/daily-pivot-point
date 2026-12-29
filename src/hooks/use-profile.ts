@@ -7,6 +7,8 @@ export type Profile = {
   id: string;
   name: string;
   avatar_url: string | null;
+  /** How the photo is drawn; null until the person chooses (see `normalizeAvatar`). */
+  avatar_settings?: import("@/lib/avatar-particles").AvatarSettings | null;
   theme: string;
   weekly_workout_goal: number;
   monthly_savings_goal: number;

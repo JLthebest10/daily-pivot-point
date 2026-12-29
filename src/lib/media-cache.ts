@@ -8,7 +8,9 @@
 export const WALLPAPER_CACHE_KEY = "lifehub-wallpaper-cache";
 /** Tone of that wallpaper: "light"/"dark" for the system one, "photo-light"/"photo-dark" for the user's own. */
 export const WALLPAPER_GROUND_KEY = "lifehub-wallpaper-ground";
+/** The profile photo as last drawn, on the dark and on the light ground. */
 export const PHOTO_CACHE_KEY = "lifehub-photo-cache";
+export const PHOTO_LIGHT_CACHE_KEY = "lifehub-photo-cache-light";
 
 export function readMediaCache(key: string): string | null {
   try {
@@ -40,25 +42,4 @@ export function canvasToCacheUrl(source: HTMLCanvasElement, maxDimension: number
   if (!ctx) return null;
   ctx.drawImage(source, 0, 0, canvas.width, canvas.height);
   return canvas.toDataURL("image/jpeg", quality);
-}
-
-/** Download an image once and keep a small local copy for the next cold open. */
-export function cacheImageUrl(key: string, url: string, maxDimension: number) {
-  const image = new Image();
-  image.crossOrigin = "anonymous";
-  image.onload = () => {
-    try {
-      const canvas = document.createElement("canvas");
-      canvas.width = image.naturalWidth;
-      canvas.height = image.naturalHeight;
-      const ctx = canvas.getContext("2d");
-      if (!ctx) return;
-      ctx.drawImage(image, 0, 0);
-      const dataUrl = canvasToCacheUrl(canvas, maxDimension, 0.85);
-      if (dataUrl) writeMediaCache(key, dataUrl);
-    } catch {
-      /* tainted canvas or storage error: skip caching */
-    }
-  };
-  image.src = url;
 }

@@ -633,6 +633,13 @@
 .sheet-body .sheet-action[data-danger] { color: var(--destructive); }
 .sheet-action + .sheet-action::before { content: ""; position: absolute; top: 0; right: -16px; left: 32px; height: 1px; background: var(--border); }
 .sheet-action:focus-visible, .sheet-body :is(.sheet-days, .sheet-picks, .sheet-segments) button:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.photo-preview { position: sticky; top: -4px; z-index: 1; display: flex; height: 164px; align-items: center; justify-content: space-between; gap: 12px; overflow: hidden; padding: 0 20px; border: 1px solid var(--border); border-radius: 18px; background: oklch(0.92 0 0); }
+[data-ground="dark"] .photo-preview { background: oklch(0.05 0 0); }
+.photo-styles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.sheet-body .photo-styles button { display: grid; min-width: 0; justify-items: center; gap: 6px; padding: 10px 2px; border: 1px solid transparent; border-radius: 14px; background: none; box-shadow: none; backdrop-filter: none; color: var(--muted-foreground); font-size: 14px; font-weight: 500; line-height: 20px; }
+.sheet-body .photo-styles button[aria-pressed="true"] { border-color: var(--foreground); background: color-mix(in oklab, var(--foreground) 7%, transparent); color: var(--foreground); }
+.photo-styles button:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.photo-adjust .sheet-label { width: 88px; }
 /* The phone's own picker, invisible over the whole row. */
 .sheet-row .sheet-value :is(input, select) { position: absolute; inset: 0 -16px; width: calc(100% + 32px); max-width: none; height: 100%; appearance: none; cursor: pointer; opacity: 0; }
 .sheet-value input::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; }
