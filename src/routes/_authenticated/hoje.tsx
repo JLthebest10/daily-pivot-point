@@ -1,6 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { SharedTaskIcon } from "@/components/SharedTaskIcon";
-import { CalendarDays, ChevronRight, Wallet, Pencil, CircleCheckBig, ListTodo } from "lucide-react";
+import { CalendarDays, ChevronRight, Wallet, CircleCheckBig, ListTodo } from "lucide-react";
 import { useState } from "react";
 import { z } from "zod";
 import { ProductivityHistory } from "@/components/home/ProductivityHistory";
@@ -11,8 +10,9 @@ import { addDays, toISODate } from "@/lib/format";
 import { expandOccurrences, occursOn } from "@/lib/recurrence";
 import { type Completion, type Habit } from "@/lib/habits";
 import { calculateDayProductivity, type DailyExclusion } from "@/lib/productivity";
-import { HabitCheck, useToggleCompletion } from "@/components/habits/HabitCheck";
+import { useToggleCompletion } from "@/components/habits/HabitCheck";
 import { QuickCheckSheet } from "@/components/home/QuickCheckSheet";
+import { DayList } from "@/components/home/DayList";
 import { MiniCalendar } from "@/components/home/MiniCalendar";
 import { QuickMoney } from "@/components/home/QuickMoney";
 import {
@@ -21,7 +21,6 @@ import {
 } from "@/components/ui-kit";
 import { useProfile } from "@/hooks/use-profile";
 import { ProfilePhoto } from "@/components/ProfilePhoto";
-import { AlarmButton } from "@/components/AlarmButton";
 
 import { Surface } from "@/components/Surface";
 export const Route = createFileRoute("/_authenticated/hoje")({
@@ -157,55 +156,13 @@ function TodayPage() {
         {todayEvents.length === 0 && todayTasks.length === 0 ? (
           <p className="text-sm text-muted-foreground">Nada marcado para hoje.</p>
         ) : (
-          <ul className="space-y-2">
-            {todayEvents.map((e) => (
-              <li key={e.id} ><Surface glass="liquid" className="flex items-center gap-1 py-3.5 pl-4 pr-2">
-                <span className="num w-12 shrink-0 text-xs text-muted-foreground">
-                  {e.start_time ?? "—"}
-                </span>
-                <p className="ml-2 min-w-0 flex-1 truncate text-sm font-medium">{e.title}</p>
-                <button
-                  type="button"
-                  aria-label={`Editar compromisso ${e.title}`}
-                  className="inline-flex size-9 shrink-0 items-center justify-center rounded-full border-0 bg-transparent text-muted-foreground shadow-none backdrop-filter-none transition-[color,transform] hover:text-foreground active:scale-90 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
-                  onClick={() =>
-                    setEditingEvent((events.data ?? []).find((item) => item.id === e.id) ?? null)
-                  }
-                >
-                  <Pencil className="size-[18px]" />
-                </button>
-                <AlarmButton floating date={e.date} time={e.start_time} title={e.title} />
-              </Surface></li>
-            ))}
-            {todayTasks.map((t) => (
-              <li key={t.id} ><Surface glass="liquid" className="flex items-center gap-1 py-3.5 pl-4 pr-2">
-                <HabitCheck
-                  checked={t.done}
-                  label={t.title}
-                  onToggle={() => saveTask.mutate({ id: t.id, done: !t.done })}
-                />
-                <span
-                  className={
-                    t.done
-                      ? "ml-2 min-w-0 flex-1 truncate text-sm text-muted-foreground line-through"
-                      : "ml-2 min-w-0 flex-1 truncate text-sm"
-                  }
-                >
-                  {t.title}
-                </span>
-                {t.shared_with_email && <SharedTaskIcon />}
-                {!t.done && <AlarmButton floating date={t.due_date} time={t.due_time} title={t.title} />}
-                <button
-                  type="button"
-                  aria-label={`Editar tarefa ${t.title}`}
-                  className="inline-flex size-9 shrink-0 items-center justify-center rounded-full border-0 bg-transparent text-muted-foreground shadow-none backdrop-filter-none transition-[color,transform] hover:text-foreground active:scale-90 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
-                  onClick={() => setEditingTask(t)}
-                >
-                  <Pencil className="size-[18px]" />
-                </button>
-              </Surface></li>
-            ))}
-          </ul>
+          <DayList
+            events={todayEvents}
+            tasks={todayTasks}
+            onToggleTask={(t) => saveTask.mutate({ id: t.id, done: !t.done })}
+            onEditTask={setEditingTask}
+            onEditEvent={(id) => setEditingEvent((events.data ?? []).find((item) => item.id === id) ?? null)}
+          />
         )}
       </section>
 

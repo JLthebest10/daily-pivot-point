@@ -366,6 +366,112 @@
   }
 }
 
+/* Today's list (components/home/DayList.tsx). */
+.day-list {
+  --glide: cubic-bezier(0.22, 0.8, 0.24, 1);
+  --row: color-mix(in oklab, var(--background) 96%, var(--foreground));
+  position: relative;
+  overflow: hidden;
+  border-radius: inherit;
+  transition: height 0.48s var(--glide) var(--wait);
+}
+.day-row, .day-heading {
+  position: absolute;
+  inset: 0 0 auto;
+  transition: transform 0.48s var(--glide) var(--wait), opacity 0.25s;
+}
+.day-row { display: flex; height: 62px; align-items: center; gap: 4px; padding: 0 8px 0 16px; z-index: 1; }
+.day-row::before { content: ""; position: absolute; left: 52px; right: 16px; top: 0; height: 1px; background: var(--border); }
+.day-row[data-first="true"]::before { opacity: 0; }
+.day-heading {
+  height: 40px;
+  padding: 15px 17px 0;
+  border-top: 1px solid var(--border);
+  background: color-mix(in oklab, var(--foreground) 4%, transparent);
+  color: var(--muted-foreground);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+}
+.day-heading[data-first="true"] { border-top-color: transparent; }
+.day-check, .day-check:hover {
+  position: relative;
+  display: grid;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  place-items: center;
+  border: 1.5px solid color-mix(in oklab, var(--foreground) 34%, transparent);
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  touch-action: manipulation;
+}
+/* A comfortable target for the thumb around the small circle. */
+.day-check::after { content: ""; position: absolute; inset: -9px; border-radius: 50%; }
+.day-check:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.day-check > i {
+  position: absolute;
+  inset: -1.5px;
+  border-radius: 50%;
+  background: var(--success);
+  transform: scale(0);
+  transition: transform 0.36s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.day-check > i::after { content: ""; position: absolute; inset: 0; border: 2px solid var(--success); border-radius: 50%; opacity: 0; }
+.day-check > svg {
+  position: relative;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: var(--success-foreground);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 24;
+  stroke-dashoffset: 24;
+  transition: stroke-dashoffset 0.26s ease-out 0.1s;
+}
+.day-name { position: relative; display: block; width: fit-content; max-width: 100%; transition: color 0.35s; }
+.day-name::after {
+  content: "";
+  position: absolute;
+  inset: 50% 0 auto;
+  height: 1.5px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.38s var(--glide);
+}
+.day-row[data-done="true"] .day-check { border-color: var(--success); }
+.day-row[data-done="true"] .day-check > i { transform: none; }
+.day-row[data-done="true"] .day-check > svg { stroke-dashoffset: 0; }
+.day-row[data-done="true"] .day-name { color: var(--muted-foreground); }
+.day-row[data-done="true"] .day-name::after { transform: none; }
+/* The row just touched covers the others while it glides over them. */
+.day-row[data-playing] { z-index: 2; animation: day-cover 0.52s linear; }
+.day-row[data-playing="check"] { animation-duration: 0.88s; }
+.day-row[data-playing="check"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, color-mix(in oklab, var(--success) 34%, transparent), transparent 78%);
+  opacity: 0;
+  pointer-events: none;
+  animation: day-glow 0.82s ease-out;
+}
+.day-row[data-playing="check"] .day-check > i::after { animation: day-ring 0.52s var(--glide) 0.07s; }
+.day-row[data-playing="check"] .day-name { animation: day-name 0.9s linear; }
+@keyframes day-cover { 0%, 85% { background-color: var(--row); } to { background-color: transparent; } }
+@keyframes day-glow { 25% { opacity: 1; } }
+@keyframes day-ring { from { opacity: 0.95; transform: scale(1); } to { opacity: 0; transform: scale(2.3); } }
+@keyframes day-name { 0%, 50% { color: var(--success); } to { color: var(--muted-foreground); } }
+@media (prefers-reduced-motion: reduce) {
+  .day-list, .day-list *, .day-list *::before, .day-list *::after { animation: none !important; transition: none !important; }
+}
+
 /* Bottom bar (components/layout/CradleBar.tsx). */
 .cradle-bar {
   --tab: calc((min(100vw, 32rem) - 28px) / var(--tabs));
