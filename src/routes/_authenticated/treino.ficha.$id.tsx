@@ -5,7 +5,6 @@ import { useList } from "@/lib/db";
 import type { WorkoutExercise } from "@/lib/training";
 import {
   LEVELS,
-  frequencyText,
   nextWorkout,
   planWorkouts,
   targetPerWeek,
@@ -16,17 +15,13 @@ import {
 import { Button } from "@/components/ui/button";
 import { EmptyState, LoadingList } from "@/components/ui-kit";
 import { Surface } from "@/components/Surface";
-import { Frequency } from "@/components/treino/Frequency";
 import { PlanSheet, WorkoutSheet } from "@/components/treino/PlanSheets";
 import { TrainingHeader } from "@/components/treino/TrainingHeader";
 import { usePlans, useSessions, useWorkouts } from "@/components/treino/queries";
 
 export const Route = createFileRoute("/_authenticated/treino/ficha/$id")({
   head: () => ({
-    meta: [
-      { title: "Ficha — Cerebrum" },
-      { name: "description", content: "Os treinos da ficha e a frequência da semana." },
-    ],
+    meta: [{ title: "Ficha — Cerebrum" }, { name: "description", content: "Os treinos da ficha." }],
   }),
   component: PlanPage,
 });
@@ -55,8 +50,6 @@ function PlanPage() {
   const list = planWorkouts(plan, plans, workoutsQ.data ?? []);
   const next = nextWorkout(plan, list, sessions);
   const isDone = (w: (typeof list)[number]) => timesThisWeek(w, sessions) >= targetPerWeek(w);
-  const goal = list.reduce((a, w) => a + targetPerWeek(w), 0);
-  const done = list.reduce((a, w) => a + Math.min(targetPerWeek(w), timesThisWeek(w, sessions)), 0);
 
   return (
     <>
@@ -76,15 +69,6 @@ function PlanPage() {
         }
       />
       <div className="grid grid-cols-1 gap-3.5">
-        {list.length > 0 && (
-          <Surface glass="liquid" className="p-4">
-            <p className="font-semibold">{frequencyText(plan, list)}</p>
-            <p className="text-sm text-muted-foreground">
-              {done} de {goal} {done === 1 ? "feito" : "feitos"} nesta semana
-            </p>
-            <Frequency plan={plan} list={list} sessions={sessions} />
-          </Surface>
-        )}
         {list.map((w) => {
           const count = exercises.filter((e) => e.workout_id === w.id).length;
           const when = whenText(plan, w, next);
