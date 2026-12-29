@@ -1,4 +1,4 @@
-import { useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { CalendarDays, Pencil } from "lucide-react";
 
 import { AlarmButton } from "@/components/AlarmButton";
@@ -10,12 +10,15 @@ import { cn } from "@/lib/utils";
 /** Heights set here because every row is placed by transform, so it can glide to its group. */
 const ROW = 62;
 const HEADING = 40;
+/** How long a touched row stays lifted (ms): until it has passed the others and is settling in. */
+const LIFT = 820;
 
 type DayEvent = { id: string; title: string; date: string; start_time: string | null };
 
 /**
  * The day in one card: commitments and open tasks first, finished tasks under "Feitas".
- * Checking a task plays the green check, then the row glides down (styles: `.day-list`).
+ * A checked task lifts into a green glass capsule and glides to "Feitas" while the other rows
+ * step back (styles: `.day-list`). It is all transitions, so quick taps blend, never restart.
  */
 export function DayList({
   events,
@@ -30,9 +33,16 @@ export function DayList({
   onEditTask: (task: Task) => void;
   onEditEvent: (id: string) => void;
 }) {
-  // The last task touched here, and which way: only that row plays the check.
-  const [touched, setTouched] = useState<{ id: string; done: boolean } | null>(null);
-  const timer = useRef(0);
+  // The tasks on the move, and which way each one goes.
+  const [moving, setMoving] = useState<Record<string, "check" | "uncheck">>({});
+  // The check is seen before the row leaves; a second quick tap must not hold the first row back.
+  const [wait, setWait] = useState(false);
+  const timers = useRef(new Map<string, number>());
+  useEffect(() => {
+    const pending = timers.current;
+    return () => pending.forEach((timer) => window.clearTimeout(timer));
+  }, []);
+  const busy = Object.keys(moving).length > 0;
 
   const open = tasks.filter((t) => !t.done);
   const finished = tasks.filter((t) => t.done);
@@ -41,20 +51,36 @@ export function DayList({
   const height = (pending + finished.length) * ROW + (finished.length > 0 ? HEADING : 0);
 
   const toggle = (task: Task) => {
-    window.clearTimeout(timer.current);
-    setTouched({ id: task.id, done: !task.done });
-    timer.current = window.setTimeout(() => setTouched(null), 1000);
+    window.clearTimeout(timers.current.get(task.id));
+    setWait(!task.done && !busy);
+    setMoving((now) => ({ ...now, [task.id]: task.done ? "uncheck" : "check" }));
+    timers.current.set(
+      task.id,
+      window.setTimeout(() => {
+        timers.current.delete(task.id);
+        setMoving(({ [task.id]: _, ...rest }) => rest);
+      }, LIFT),
+    );
     onToggleTask(task);
   };
 
   return (
     <Surface glass="liquid">
-      <ul className="day-list" style={{ height, "--wait": touched?.done ? "0.34s" : "0s" } as CSSProperties}>
+      <ul
+        className="day-list"
+        data-moving={busy || undefined}
+        data-wait={wait || undefined}
+        style={{ height }}
+      >
         <li
           aria-hidden="true"
           className="day-heading"
           data-first={pending === 0}
-          style={{ transform: `translateY(${headingTop}px)`, opacity: finished.length > 0 ? 1 : 0 }}
+          style={{
+            transform: `translateY(${headingTop}px)`,
+            // Out of the way while a row passes over it.
+            opacity: finished.length === 0 ? 0 : !busy ? 1 : finished.length === 1 ? 0 : 0.14,
+          }}
         >
           Feitas
         </li>
@@ -78,7 +104,7 @@ export function DayList({
               title={task.title}
               time={task.due_time}
               done={task.done}
-              playing={touched?.id === task.id ? (touched.done ? "check" : "uncheck") : undefined}
+              moving={moving[task.id]}
             >
               <Lead>
                 <button
@@ -95,7 +121,10 @@ export function DayList({
                 </button>
               </Lead>
               {task.shared_with_email && <SharedTaskIcon />}
-              {!task.done && <AlarmButton floating date={task.due_date} time={task.due_time} title={task.title} />}
+              {/* Fades in place when done: taking it out would make the name jump. */}
+              <span className="day-alarm" inert={task.done}>
+                <AlarmButton floating date={task.due_date} time={task.due_time} title={task.title} />
+              </span>
               <EditButton label={`Editar tarefa ${task.title}`} onClick={() => onEditTask(task)} />
             </Row>
           );
@@ -111,7 +140,7 @@ function Row({
   title,
   time,
   done = false,
-  playing,
+  moving,
   children,
 }: {
   top: number;
@@ -119,7 +148,7 @@ function Row({
   title: string;
   time: string | null;
   done?: boolean;
-  playing?: "check" | "uncheck" | undefined;
+  moving?: "check" | "uncheck" | undefined;
   /** The lead (check or icon), then the actions. */
   children: [ReactNode, ...ReactNode[]];
 }) {
@@ -129,7 +158,7 @@ function Row({
       className="day-row"
       data-first={first}
       data-done={done}
-      data-playing={playing}
+      data-moving={moving}
       style={{ transform: `translateY(${top}px)` }}
     >
       {lead}
