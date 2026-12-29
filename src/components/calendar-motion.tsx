@@ -1,6 +1,7 @@
 import { useCallback, useLayoutEffect, useRef, type ReactNode } from "react";
 
 import { stillCopy } from "@/lib/still-copy";
+import { holdGlass } from "@/lib/still-glass";
 import { cn } from "@/lib/utils";
 
 const EASE = "cubic-bezier(.22,.8,.24,1)";
@@ -110,6 +111,7 @@ export function useDive(view: string) {
     // The page may have scrolled when the height changed: keep the copy where it was on screen.
     copy.style.top = `${left.top - area.top}px`;
     box.append(copy);
+    const release = holdGlass([copy, enter]);
     box.classList.add("calendar-diving");
 
     // Both views scale around the same point: the day, as it appears in the wider view.
@@ -145,6 +147,7 @@ export function useDive(view: string) {
       out.cancel();
       into.cancel();
       copy.remove();
+      release();
       enter.style.transformOrigin = "";
       box.style.minHeight = "";
       box.classList.remove("calendar-diving");

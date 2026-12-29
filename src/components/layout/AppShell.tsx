@@ -93,6 +93,24 @@ export function resolveTabs(modules?: string[] | null, hidden?: string[] | null)
   );
 }
 
+/** On a very slow module, the bar stops waiting for the screen after this long. */
+const BAR_PATIENCE_MS = 250;
+
+/** The path the bottom bar points at: it changes together with the screen, so both move as one. */
+function useBarPath(pathname: string) {
+  const shown = useRouterState({ select: (s) => s.resolvedLocation?.pathname ?? s.location.pathname });
+  const [late, setLate] = useState<string | null>(null);
+  useEffect(() => {
+    if (shown === pathname) return;
+    const timer = window.setTimeout(() => setLate(pathname), BAR_PATIENCE_MS);
+    return () => {
+      window.clearTimeout(timer);
+      setLate(null);
+    };
+  }, [shown, pathname]);
+  return late === pathname ? pathname : shown;
+}
+
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const { data: profile } = useProfile();
@@ -132,7 +150,10 @@ export function AppShell({ children }: { children: ReactNode }) {
   const mobileNav = resolveTabs(profile?.modules, profile?.hidden_modules);
   const nav = visibleNav(profile?.hidden_modules);
   const mainRef = useRef<HTMLElement>(null);
-  const tabIndex = mobileNav.findIndex((item) => pathname === item.to || pathname.startsWith(item.to + "/"));
+  const barPath = useBarPath(pathname);
+  const tabOf = (path: string) => mobileNav.findIndex((item) => path === item.to || path.startsWith(item.to + "/"));
+  // A module picked in "Mais" keeps the ball there while it opens.
+  const tabIndex = tabOf(pathname) < 0 ? -1 : tabOf(barPath);
   const activeIndex = moreOpen || tabIndex < 0 ? mobileNav.length : tabIndex;
   useModuleWave(mainRef, [...new Set([...mobileNav, ...nav].map((item) => item.to))]);
 
