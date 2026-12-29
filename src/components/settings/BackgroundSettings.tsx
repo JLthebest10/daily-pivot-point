@@ -13,6 +13,8 @@ import { Surface } from "@/components/Surface";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Slider } from "@/components/ui/slider";
+import { SectionTitle } from "@/components/ui-kit";
+import { cn } from "@/lib/utils";
 
 type Preset = { id: string; name: string; settings: Settings };
 function isSelected(saved: Settings, settings: Settings) {
@@ -63,7 +65,7 @@ export function BackgroundSettings() {
   const remove = useMutation({ mutationFn: async (id: string) => {
     const { error } = await supabase.from("background_presets").delete().eq("id", id).eq("user_id", profile!.id);
     if (error) throw error;
-  }, onSuccess: invalidate, onError: () => toast.error("Não foi possível excluir o preset.") });
+  }, onSuccess: invalidate, onError: () => toast.error("Não foi possível excluir o fundo.") });
   const upload = useMutation({ mutationFn: async (file: File) => {
     if (!profile) throw new Error("Sessão expirada");
     if (!file.type.startsWith("image/")) throw new Error("Escolha uma imagem da galeria.");
@@ -98,48 +100,67 @@ export function BackgroundSettings() {
     } catch { previewBackground(null); setDraft(saved); }
   }
   const controls = [
-    { key: "brightness", label: "Brilho do fundo", min: 0, max: 200, unit: "%" },
-    { key: "luminosity", label: "Luminosidade do fundo", min: -100, max: 100, unit: "" },
-    { key: "opacity", label: "Opacidade do fundo", min: 0, max: 100, unit: "%" },
+    { key: "brightness", label: "Brilho", help: "Realça ou reduz a luz da imagem.", min: 0, max: 200, unit: "%" },
+    { key: "luminosity", label: "Luminosidade", help: "Para a esquerda escurece, para a direita clareia.", min: -100, max: 100, unit: "" },
+    { key: "opacity", label: "Opacidade", help: "Quanto menor, mais a imagem some na cor do fundo.", min: 0, max: 100, unit: "%" },
   ] as const;
-  return <Surface className="space-y-5 px-4 py-4" data-testid="background-settings">
-    <div><h3 className="text-sm font-semibold">Fundo personalizado</h3><p className="mt-1 text-xs text-muted-foreground">Escolha uma imagem da galeria. Seus fundos ficam privados na sua conta e acompanham seus dispositivos. Os ajustes abaixo afetam só o fundo, não os textos nem o vidro.</p></div>
-    <div className="flex flex-wrap gap-2">
-      <Button disabled={!profile || busy} onClick={() => input.current?.click()}>{upload.isPending ? <LoaderCircle className="size-4 animate-spin" /> : <ImagePlus className="size-4" />}Escolher imagem da galeria</Button>
-      <Button variant="outline" disabled={!profile || busy} onClick={() => void activate({ ...ORIGINAL_BACKGROUND, color: profile?.background_color })}>Usar fundo do sistema</Button>
-    </div>
-    <input ref={input} type="file" accept="image/*" aria-label="Escolher imagem para o fundo" className="hidden" onChange={(e) => { const file = e.target.files?.[0]; if (file) upload.mutate(file); e.target.value = ""; }} />
-    {controls.map(({ key, label, min, max, unit }) => <div key={key} className="space-y-2">
-      <div className="flex justify-between gap-3"><label id={`background-${key}`} className="text-sm">{label}</label><output className="num text-sm">{draft[key]}{unit}</output></div>
-      <Slider aria-labelledby={`background-${key}`} min={min} max={max} step={1} value={[draft[key]]} disabled={!profile || busy} onValueChange={([value]) => preview({ ...draft, [key]: value ?? saved[key] })} />
-    </div>)}
-    <p className="text-xs text-muted-foreground">Brilho realça ou reduz a luz da imagem. Luminosidade escurece (−) ou clareia (+). Opacidade mistura o fundo com a cor escolhida; 0% esconde a imagem ou as linhas.</p>
-    <div className="flex flex-wrap gap-2">
-      <Button disabled={!profile || !dirty || busy} onClick={() => void activate(draft)}>Salvar ajustes do fundo</Button>
-      <Button variant="outline" disabled={busy} onClick={() => { previewBackground(null); setDraft(saved); }}>Cancelar prévia</Button>
-    </div>
-    <div className="space-y-3 border-t border-border pt-4">
-      <h3 className="text-sm font-semibold">Meus presets de fundo</h3>
-      <p className="text-xs text-muted-foreground">Cada imagem escolhida entra na biblioteca. Para guardar outra combinação de ajustes e cor, dê um nome e salve um novo preset.</p>
-      <Input aria-label="Nome do preset de fundo" placeholder="Ex.: Tecnológico escuro" maxLength={80} value={name} onChange={(e) => setName(e.target.value)} />
-      <Button variant="outline" disabled={!profile || !name.trim() || busy} onClick={async () => {
-        try { await store.mutateAsync({ title: name.trim(), settings: { ...draft, color: profile?.background_color ?? null } }); setName(""); toast.success("Preset salvo"); }
-        catch { toast.error("Não foi possível salvar o preset."); }
-      }}>Salvar como preset</Button>
-      {presets.isError && <p role="alert" className="text-sm">Não foi possível carregar seus presets. <button className="underline" onClick={() => void presets.refetch()}>Tentar novamente</button></p>}
-      <div className="grid grid-cols-2 gap-3">
-        <div className={`relative min-w-0 rounded-xl border p-2 ${isSelected(saved, ORIGINAL_BACKGROUND) ? "border-foreground shadow-[0_0_0_1px_var(--foreground),0_0_24px_rgba(255,255,255,0.25)]" : "border-border"}`}>
-          {isSelected(saved, ORIGINAL_BACKGROUND) && <SelectedBadge />}
-          <button className="plain-control block w-full text-left" aria-label="Aplicar fundo do sistema" aria-pressed={isSelected(saved, ORIGINAL_BACKGROUND)} disabled={busy} onClick={() => void activate({ ...ORIGINAL_BACKGROUND, color: profile?.background_color })}><PresetThumbnail preset={{ id: "sistema", name: "Sistema", settings: ORIGINAL_BACKGROUND }} /><span className="mt-2 block truncate text-xs font-medium">Sistema</span></button>
-          <p className="mt-2 flex min-h-9 items-center text-xs text-muted-foreground">Fundo oficial do Cerebrum</p>
+  const tile = (on: boolean) => cn("relative min-w-0 rounded-xl border p-2", on ? "border-foreground shadow-[0_0_0_1px_var(--foreground),0_0_24px_rgba(255,255,255,0.25)]" : "border-border");
+  const onSystem = isSelected(saved, ORIGINAL_BACKGROUND);
+  return <div className="space-y-8" data-testid="background-settings">
+    <section>
+      <SectionTitle>Escolha o fundo</SectionTitle>
+      <Surface glass="liquid" className="space-y-3 p-3">
+        <input ref={input} type="file" accept="image/*" aria-label="Escolher imagem para o fundo" className="hidden" onChange={(e) => { const file = e.target.files?.[0]; if (file) upload.mutate(file); e.target.value = ""; }} />
+        {presets.isError && <p role="alert" className="text-sm">Não foi possível carregar seus fundos. <button className="plain-control underline" onClick={() => void presets.refetch()}>Tentar novamente</button></p>}
+        <div className="grid grid-cols-2 gap-3">
+          <button className="plain-control flex min-h-32 flex-col items-center justify-center gap-2 rounded-xl outline-1 -outline-offset-1 outline-dashed outline-foreground/35 text-sm font-medium disabled:opacity-50" disabled={!profile || busy} onClick={() => input.current?.click()}>
+            {upload.isPending ? <LoaderCircle className="size-6 animate-spin" /> : <ImagePlus className="size-6" strokeWidth={1.5} />}{upload.isPending ? "Enviando" : "Usar uma foto"}
+          </button>
+          <div className={tile(onSystem)}>
+            {onSystem && <SelectedBadge />}
+            <button className="plain-control block w-full text-left" aria-label="Aplicar fundo do sistema" aria-pressed={onSystem} disabled={busy} onClick={() => void activate({ ...ORIGINAL_BACKGROUND, color: profile?.background_color })}><PresetThumbnail preset={{ id: "sistema", name: "Cerebrum", settings: ORIGINAL_BACKGROUND }} /><span className="mt-2 flex min-h-9 items-center truncate text-xs font-medium">Original do Cerebrum</span></button>
+          </div>
+          {bank.map((preset) => {
+            const on = isSelected(saved, preset.settings);
+            return <div key={preset.id} className={tile(on)}>
+              {on && <SelectedBadge />}
+              <button className="plain-control block w-full" aria-label={`Aplicar fundo ${preset.name}`} aria-pressed={on} disabled={busy} onClick={() => void activate(preset.settings)}><PresetThumbnail preset={preset} /></button>
+              <div className="mt-2 flex min-h-9 items-center gap-1">
+                <span className="min-w-0 flex-1 truncate text-xs font-medium">{preset.name}</span>
+                <button aria-label={`Excluir fundo ${preset.name}`} className="plain-control flex size-9 shrink-0 items-center justify-center text-muted-foreground" disabled={remove.isPending || busy} onClick={() => { if (window.confirm(`Excluir o fundo “${preset.name}”? O fundo em uso não muda.`)) remove.mutate(preset.id); }}><Trash2 className="size-4" /></button>
+              </div>
+            </div>;
+          })}
         </div>
-        {bank.map((preset) => <div key={preset.id} className={`relative min-w-0 rounded-xl border p-2 ${isSelected(saved, preset.settings) ? "border-foreground shadow-[0_0_0_1px_var(--foreground),0_0_24px_rgba(255,255,255,0.25)]" : "border-border"}`}>
-          {isSelected(saved, preset.settings) && <SelectedBadge />}
-          <button className="plain-control block w-full text-left" aria-label={`Aplicar fundo ${preset.name}`} aria-pressed={isSelected(saved, preset.settings)} disabled={busy} onClick={() => void activate(preset.settings)}><PresetThumbnail preset={preset} /><span className="mt-2 block truncate text-xs font-medium">{preset.name}</span></button>
-          <button aria-label={`Excluir preset ${preset.name}`} className="plain-control mt-2 flex min-h-9 items-center gap-1 text-xs text-muted-foreground" disabled={remove.isPending || busy} onClick={() => { if (window.confirm(`Excluir o preset “${preset.name}”? O fundo em uso não muda.`)) remove.mutate(preset.id); }}><Trash2 className="size-3.5" />Excluir preset</button>
+        {presets.hasNextPage && <Button variant="outline" className="w-full" disabled={presets.isFetchingNextPage} onClick={() => void presets.fetchNextPage()}>Ver mais fundos</Button>}
+      </Surface>
+      <p className="mt-3 px-1 text-xs text-muted-foreground">Suas fotos ficam só na sua conta.</p>
+    </section>
+
+    <section>
+      <SectionTitle>Luz do fundo</SectionTitle>
+      <Surface glass="liquid" className="space-y-5 px-4 py-4">
+        {controls.map(({ key, label, help, min, max, unit }) => <div key={key} className="space-y-2">
+          <div className="flex items-baseline justify-between gap-3"><label id={`background-${key}`} className="text-sm font-medium">{label}</label><output className="num text-sm">{draft[key]}{unit}</output></div>
+          <Slider aria-labelledby={`background-${key}`} aria-describedby={`background-${key}-help`} min={min} max={max} step={1} value={[draft[key]]} disabled={!profile || busy} onValueChange={([value]) => preview({ ...draft, [key]: value ?? saved[key] })} />
+          <p id={`background-${key}-help`} className="text-xs text-muted-foreground">{help}</p>
         </div>)}
-      </div>
-      {presets.hasNextPage && <Button variant="outline" disabled={presets.isFetchingNextPage} onClick={() => void presets.fetchNextPage()}>Ver mais fundos</Button>}
-    </div>
-  </Surface>;
+        <div className="flex gap-2">
+          <Button variant="primary" className="flex-1" disabled={!profile || !dirty || busy} onClick={() => void activate(draft)}>Salvar</Button>
+          <Button className="flex-1" variant="outline" disabled={!dirty || busy} onClick={() => { previewBackground(null); setDraft(saved); }}>Desfazer</Button>
+        </div>
+        <details className="border-t border-border pt-4 text-sm">
+          <summary className="cursor-pointer font-medium">Guardar esta combinação</summary>
+          <p className="mt-2 text-xs text-muted-foreground">Dê um nome para o fundo com estes ajustes. Ele aparece na lista acima, para usar quando quiser.</p>
+          <div className="mt-3 flex gap-2">
+            <Input aria-label="Nome da combinação" placeholder="Ex.: Noite escura" maxLength={80} value={name} onChange={(e) => setName(e.target.value)} />
+            <Button variant="outline" disabled={!profile || !name.trim() || busy} onClick={async () => {
+              try { await store.mutateAsync({ title: name.trim(), settings: { ...draft, color: profile?.background_color ?? null } }); setName(""); toast.success("Combinação guardada"); }
+              catch { toast.error("Não foi possível guardar a combinação."); }
+            }}>Guardar</Button>
+          </div>
+        </details>
+      </Surface>
+    </section>
+  </div>;
 }

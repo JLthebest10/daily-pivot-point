@@ -9,6 +9,8 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
+        // The one filled button: the glass of `glass-control` would otherwise win over the colour.
+        primary: "border-transparent bg-primary! text-primary-foreground hover:bg-primary/90!",
         default: "bg-accent text-foreground hover:bg-muted",
         destructive: "bg-accent text-foreground hover:bg-muted",
         outline:

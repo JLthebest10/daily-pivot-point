@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { RotateCcw } from "lucide-react";
+import { Moon, RotateCcw, Sun, SunMoon } from "lucide-react";
 import { toast } from "sonner";
 import { useProfile, useUpdateProfile } from "@/hooks/use-profile";
 import {
@@ -12,7 +12,7 @@ import {
   isDarkHex,
   isValidHex,
 } from "@/lib/theme-color";
-import { useTheme } from "@/hooks/use-theme";
+import { useTheme, type Theme } from "@/hooks/use-theme";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
@@ -28,12 +28,14 @@ function ColorRow(props: {
   label: string;
   saved: string | null;
   hint: string;
+  /** What the app uses while nothing is chosen. */
+  original: string;
   presets: string[];
   apply: (hex: string | null) => void;
   text: string;
   setText: (v: string) => void;
 }) {
-  const { label, saved, hint, presets, apply, text, setText } = props;
+  const { label, saved, hint, original, presets, apply, text, setText } = props;
   const hex = isValidHex(text) ? text : saved ?? hint;
   function preview(v: string) {
     setText(v);
@@ -44,7 +46,7 @@ function ColorRow(props: {
       <div className="flex items-center gap-3">
         <label
           className="relative size-12 shrink-0 cursor-pointer overflow-hidden rounded-xl border border-border shadow-sm"
-          style={{ background: hex }}
+          style={{ background: saved || isValidHex(text) ? hex : original }}
         >
           <input
             type="color"
@@ -93,6 +95,33 @@ function ColorRow(props: {
   );
 }
 
+const THEMES: [Theme, string, typeof Sun][] = [
+  ["light", "Claro", Sun],
+  ["dark", "Escuro", Moon],
+  ["system", "Automático", SunMoon],
+];
+
+export function ThemeModePicker() {
+  const { theme, setTheme } = useTheme();
+  return (
+    <Surface glass="liquid" className="grid grid-cols-3 gap-2 p-3" role="group" aria-label="Tema">
+      {THEMES.map(([value, label, Icon]) => (
+        <Button
+          key={value}
+          type="button"
+          variant={theme === value ? "primary" : "ghost"}
+          aria-pressed={theme === value}
+          onClick={() => setTheme(value)}
+          className="h-auto flex-col py-3"
+        >
+          <Icon />
+          {label}
+        </Button>
+      ))}
+    </Surface>
+  );
+}
+
 export function ThemeColorPicker() {
   const { data: profile } = useProfile();
   const update = useUpdateProfile();
@@ -121,11 +150,12 @@ export function ThemeColorPicker() {
   const dirty = !invalid && (nextP !== savedP || nextB !== savedB);
 
   return (
-    <Surface className="space-y-5 px-4 py-4">
+    <Surface glass="liquid" className="space-y-5 px-4 py-4">
       <ColorRow
         label="Cor principal"
         saved={savedP}
         hint={PRIMARY_HINT}
+        original="var(--primary)"
         presets={PRIMARY_PRESETS}
         apply={applyPrimaryColor}
         text={pText}
@@ -136,13 +166,14 @@ export function ThemeColorPicker() {
         label="Cor do fundo"
         saved={savedB}
         hint={BG_HINT}
+        original="var(--background)"
         presets={BG_PRESETS}
         apply={applyBackgroundColor}
         text={bText}
         setText={setBText}
       />
       <div className="flex items-center gap-2 rounded-xl border border-border bg-card p-3">
-        <Button size="sm">Botão</Button>
+        <span className="text-xs text-muted-foreground">Exemplo</span>
         <span className="rounded-full bg-primary px-3 py-1 text-xs text-primary-foreground">Selecionado</span>
         <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
           <div className="h-full w-2/3 rounded-full bg-primary" />
@@ -150,6 +181,7 @@ export function ThemeColorPicker() {
       </div>
       <div className="flex flex-col gap-2 sm:flex-row">
         <Button
+          variant="primary"
           className="flex-1"
           disabled={!dirty || update.isPending}
           onClick={async () => {
@@ -158,10 +190,10 @@ export function ThemeColorPicker() {
             cacheBackgroundColor(nextB);
             // The system background follows the theme, so the colour brings its own theme along.
             if (nextB && nextB !== savedB && isDarkHex(nextB) !== dark) setTheme(dark ? "light" : "dark");
-            toast.success("Tema salvo");
+            toast.success("Cores salvas");
           }}
         >
-          Salvar tema
+          Salvar cores
         </Button>
         <Button
           variant="outline"
@@ -177,7 +209,7 @@ export function ThemeColorPicker() {
             toast.success("Cores originais restauradas");
           }}
         >
-          <RotateCcw className="size-4" /> Voltar pra cor original do sistema
+          <RotateCcw className="size-4" /> Voltar às cores originais
         </Button>
       </div>
     </Surface>
