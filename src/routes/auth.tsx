@@ -24,10 +24,6 @@ export const Route = createFileRoute("/auth")({
 });
 
 type Mode = "login" | "signup" | "reset";
-type Provider = "google" | "apple";
-
-/** Apple only works after its keys are saved in Lovable Cloud (Users > Settings > Apple). */
-const APPLE_READY = false;
 
 const TEXTS: Record<Mode, { title: string; subtitle: string; submit: string }> = {
   login: { title: "Entrar", subtitle: "Acesse sua conta para continuar.", submit: "Entrar" },
@@ -49,7 +45,7 @@ function AuthPage() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [loading, setLoading] = useState<"form" | Provider | null>(null);
+  const [loading, setLoading] = useState<"form" | "google" | null>(null);
   const texts = TEXTS[mode];
 
   useEffect(() => {
@@ -110,11 +106,11 @@ function AuthPage() {
     }
   }
 
-  async function signInWith(provider: Provider) {
+  async function google() {
     if (loading) return;
-    setLoading(provider);
+    setLoading("google");
     try {
-      const result = await lovable.auth.signInWithOAuth(provider, {
+      const result = await lovable.auth.signInWithOAuth("google", {
         redirect_uri: hasNext ? new URL(next, window.location.origin).href : window.location.origin,
       });
       if (result.error) throw result.error;
@@ -122,7 +118,7 @@ function AuthPage() {
       goAfterAuth();
     } catch {
       setLoading(null);
-      toast.error(`Não foi possível entrar com ${provider === "google" ? "o Google" : "a Apple"}. Tente de novo.`);
+      toast.error("Não foi possível entrar com o Google. Tente de novo.");
     }
   }
 
@@ -151,18 +147,10 @@ function AuthPage() {
           <div className="my-4 flex items-center gap-4 text-sm text-white/50">
             <span className="h-px flex-1 bg-white/15" /> ou <span className="h-px flex-1 bg-white/15" />
           </div>
-          <div className="auth-providers" data-pair={mode === "signup" && APPLE_READY}>
-            <button type="button" aria-label="Continuar com Google" onClick={() => void signInWith("google")} disabled={loading !== null} className="auth-provider">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.9-.1-1.5-.3-2.2H12v4.3h6.5c-.1 1.1-.8 2.7-2.4 3.8l3.7 2.9c2.3-2.1 3.7-5.1 3.7-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 5.9-1.1 7.9-2.9l-3.7-2.9c-1 .7-2.4 1.2-4.2 1.2-3.2 0-5.9-2.1-6.8-5l-3.9 3C3.3 21.3 7.3 24 12 24z"/><path fill="#FBBC05" d="M5.2 14.4c-.2-.7-.4-1.5-.4-2.4s.1-1.7.4-2.4l-3.9-3C.5 8.2 0 10 0 12s.5 3.8 1.3 5.4l3.9-3z"/><path fill="#EA4335" d="M12 4.7c1.8 0 3 .8 3.7 1.4l3.3-3.2C17.9 1.1 15.2 0 12 0 7.3 0 3.3 2.7 1.3 6.6l3.9 3c.9-2.8 3.6-4.9 6.8-4.9z"/></svg>
-              {loading === "google" ? "Abrindo..." : <span><span className="auth-long">Continuar com </span>Google</span>}
-            </button>
-            {APPLE_READY && (
-              <button type="button" aria-label="Continuar com Apple" onClick={() => void signInWith("apple")} disabled={loading !== null} className="auth-provider">
-                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701" /></svg>
-                {loading === "apple" ? "Abrindo..." : <span><span className="auth-long">Continuar com </span>Apple</span>}
-              </button>
-            )}
-          </div>
+          <button type="button" onClick={() => void google()} disabled={loading !== null} className="auth-provider">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.9-.1-1.5-.3-2.2H12v4.3h6.5c-.1 1.1-.8 2.7-2.4 3.8l3.7 2.9c2.3-2.1 3.7-5.1 3.7-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 5.9-1.1 7.9-2.9l-3.7-2.9c-1 .7-2.4 1.2-4.2 1.2-3.2 0-5.9-2.1-6.8-5l-3.9 3C3.3 21.3 7.3 24 12 24z"/><path fill="#FBBC05" d="M5.2 14.4c-.2-.7-.4-1.5-.4-2.4s.1-1.7.4-2.4l-3.9-3C.5 8.2 0 10 0 12s.5 3.8 1.3 5.4l3.9-3z"/><path fill="#EA4335" d="M12 4.7c1.8 0 3 .8 3.7 1.4l3.3-3.2C17.9 1.1 15.2 0 12 0 7.3 0 3.3 2.7 1.3 6.6l3.9 3c.9-2.8 3.6-4.9 6.8-4.9z"/></svg>
+            {loading === "google" ? "Abrindo..." : "Continuar com Google"}
+          </button>
         </>
       )}
 

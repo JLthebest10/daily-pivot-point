@@ -19,7 +19,7 @@ export const Route = createFileRoute("/")({
     ],
   }),
   beforeLoad: async () => {
-    // Google and Apple come back here with the session in the address: read it before leaving,
+    // Google comes back here with the session in the address: read it before leaving,
     // because the redirect erases it.
     if (/[#&?](access_token|code)=/.test(window.location.hash + window.location.search)) {
       await supabase.auth.getSession().catch(() => null);

@@ -1042,12 +1042,3 @@ html:has(.auth-screen), html:has(.auth-screen) body { background: #000 !importan
 .auth-link { position: relative; color: #fff; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 /* A finger-sized target around small links. */
 .auth-link::after { content: ""; position: absolute; inset: -0.75rem -0.5rem; }
-.auth-providers { display: grid; gap: 0.625rem; }
-.auth-providers .auth-long { display: inline; }
-/* Two side by side when stacking them would push the screen past its end. */
-.auth-providers[data-pair="true"] { grid-template-columns: 1fr 1fr; }
-.auth-providers[data-pair="true"] .auth-long { display: none; }
-@media (max-height: 880px) {
-  .auth-providers:has(> :nth-child(2)) { grid-template-columns: 1fr 1fr; }
-  .auth-providers:has(> :nth-child(2)) .auth-long { display: none; }
-}
