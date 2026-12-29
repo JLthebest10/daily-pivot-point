@@ -78,6 +78,55 @@ async function putPlanInUse(id: string) {
   if (off.error) throw off.error;
 }
 
+/** Os treinos são guardados, nunca apagados: as cargas dependem deles. */
+async function deletePlan(plan: Plan, plans: Plan[], list: PlanWorkout[]) {
+  const ids = list.map((w) => w.id);
+  if (ids.length) {
+    const { error } = await db.from("workouts").update({ archived: true }).in("id", ids);
+    if (error) throw error;
+  }
+  const next = plans.find((p) => p.id !== plan.id);
+  if (plan.active && next) await putPlanInUse(next.id);
+  const { error } = await db.from("training_plans").delete().eq("id", plan.id);
+  if (error) throw error;
+}
+
+/** Pergunta antes e exclui a ficha. `plan` fechado = nenhuma. */
+export function RemovePlan({
+  plan,
+  plans,
+  list,
+  onClose,
+}: {
+  plan: Plan | undefined;
+  plans: Plan[];
+  list: PlanWorkout[];
+  onClose: () => void;
+}) {
+  const qc = useQueryClient();
+  async function remove() {
+    try {
+      await deletePlan(plan!, plans, list);
+      toast.success("Ficha excluída. Suas cargas continuam guardadas.");
+    } catch (e) {
+      toast.error(`Não foi possível excluir. ${(e as Error).message}`);
+    }
+    for (const t of ["training_plans", "workouts"]) void qc.invalidateQueries({ queryKey: [t] });
+  }
+  return (
+    <Confirm
+      open={!!plan}
+      onOpenChange={(open) => !open && onClose()}
+      title={`Excluir “${plan?.name}”?`}
+      text={REMOVE_TEXT}
+      action="Excluir"
+      onConfirm={() => void remove()}
+    />
+  );
+}
+const REMOVE_TEXT =
+  "A ficha e os treinos dela saem da lista. Suas cargas e os exercícios da biblioteca continuam guardados.";
+
 export function PlanSheet(
   props: Props<{
     plan?: Plan | undefined;
@@ -148,16 +197,7 @@ function PlanForm({
     });
   const remove = () =>
     act(async () => {
-      // Os treinos são guardados, nunca apagados: as cargas dependem deles.
-      const ids = list.map((w) => w.id);
-      if (ids.length) {
-        const { error } = await db.from("workouts").update({ archived: true }).in("id", ids);
-        if (error) throw error;
-      }
-      const next = plans.find((p) => p.id !== plan!.id);
-      if (plan!.active && next) await putPlanInUse(next.id);
-      const { error } = await db.from("training_plans").delete().eq("id", plan!.id);
-      if (error) throw error;
+      await deletePlan(plan!, plans, list);
       onRemoved?.();
       toast.success("Ficha excluída. Suas cargas continuam guardadas.");
     });
@@ -217,7 +257,7 @@ function PlanForm({
         open={asking}
         onOpenChange={setAsking}
         title={`Excluir “${plan?.name}”?`}
-        text="A ficha e os treinos dela saem da lista. Suas cargas e os exercícios da biblioteca continuam guardados."
+        text={REMOVE_TEXT}
         action="Excluir"
         onConfirm={() => void remove()}
       />

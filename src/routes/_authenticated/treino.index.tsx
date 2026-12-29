@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { ChartLine, ChevronRight, Library, Plus } from "lucide-react";
+import { ChartLine, ChevronRight, Library, Plus, Trash2 } from "lucide-react";
 import { useList } from "@/lib/db";
 import type { LibraryExercise, WorkoutExercise } from "@/lib/training";
 import {
@@ -9,13 +9,14 @@ import {
   frequencyText,
   planWorkouts,
   summaryIsDue,
+  type Plan,
 } from "@/lib/training-plans";
 import { Button } from "@/components/ui/button";
 import { EmptyState, ErrorNote, LoadingList, PageHeader } from "@/components/ui-kit";
 import { Surface } from "@/components/Surface";
 import { ExerciseThumb } from "@/components/treino/ExerciseMedia";
 import { Frequency } from "@/components/treino/Frequency";
-import { PlanSheet } from "@/components/treino/PlanSheets";
+import { PlanSheet, RemovePlan } from "@/components/treino/PlanSheets";
 import { useLibrary, usePlans, useSessions, useWorkouts } from "@/components/treino/queries";
 
 export const Route = createFileRoute("/_authenticated/treino/")({
@@ -38,6 +39,7 @@ function PlansPage() {
   const libraryQ = useLibrary();
   const sessions = useSessions().data ?? [];
   const [creating, setCreating] = useState(false);
+  const [removing, setRemoving] = useState<Plan>();
 
   const plans = plansQ.data ?? [];
   const inUse = activePlan(plans)?.id;
@@ -54,7 +56,7 @@ function PlansPage() {
     <>
       <PageHeader
         title="Treino"
-        subtitle="Suas fichas"
+        subtitle="Minhas fichas"
         action={
           <div className="flex gap-2">
             <Button asChild size="icon" className="size-11 rounded-full">
@@ -91,8 +93,8 @@ function PlansPage() {
       ) : plans.length === 0 ? (
         !plansQ.error && (
           <EmptyState
-            title="Nenhuma ficha ainda."
-            description="Crie uma ficha, coloque os treinos da semana e registre a carga de cada série."
+            title="Nenhuma ficha"
+            description="Crie uma ficha. Dentro dela você coloca os treinos e, em cada treino, os exercícios."
             actionLabel="Criar ficha"
             onAction={() => setCreating(true)}
           />
@@ -106,42 +108,62 @@ function PlansPage() {
               .slice(0, 3);
             return (
               <li key={plan.id}>
-                <Link to="/treino/ficha/$id" params={{ id: plan.id }} className="block rounded-xl">
-                  <Surface glass="liquid" className="overflow-hidden">
-                    {covers.length > 0 && (
-                      <div className="tr-covers">
-                        {covers.map((l, i) => (
-                          <ExerciseThumb
-                            key={i}
-                            interactive={false}
-                            path={l.media_path}
-                            type={l.media_type}
-                            name={l.name}
-                          />
-                        ))}
-                      </div>
-                    )}
-                    <div className="p-4">
-                      <div className="flex items-center gap-2.5">
-                        <h2 className="min-w-0 break-words text-xl font-semibold leading-tight">
-                          {plan.name}
-                        </h2>
-                        {plan.id === inUse && plans.length > 1 && (
-                          <span className="tr-badge">Em uso</span>
-                        )}
-                      </div>
-                      <p className="mt-1 text-sm text-muted-foreground">
-                        {LEVELS[plan.level]} · {frequencyText(plan, list)}
-                      </p>
-                      {list.length > 0 && <Frequency plan={plan} list={list} sessions={sessions} />}
+                {/* O cartão todo abre a ficha; a lixeira fica por cima. */}
+                <Surface glass="liquid" className="relative overflow-hidden">
+                  {covers.length > 0 && (
+                    <div className="tr-covers">
+                      {covers.map((l, i) => (
+                        <ExerciseThumb
+                          key={i}
+                          interactive={false}
+                          path={l.media_path}
+                          type={l.media_type}
+                          name={l.name}
+                        />
+                      ))}
                     </div>
-                  </Surface>
-                </Link>
+                  )}
+                  <div className="p-4">
+                    <div className="flex items-center gap-2.5">
+                      <h2 className="min-w-0 break-words text-xl font-semibold leading-tight">
+                        <Link
+                          to="/treino/ficha/$id"
+                          params={{ id: plan.id }}
+                          className="outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:outline-2 focus-visible:after:outline-ring"
+                        >
+                          {plan.name}
+                        </Link>
+                      </h2>
+                      {plan.id === inUse && plans.length > 1 && (
+                        <span className="tr-badge">Em uso</span>
+                      )}
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="plain-control relative z-10 -my-2.5 -mr-2.5 ml-auto size-11 shrink-0 text-muted-foreground"
+                        aria-label={`Excluir ficha ${plan.name}`}
+                        onClick={() => setRemoving(plan)}
+                      >
+                        <Trash2 />
+                      </Button>
+                    </div>
+                    <p className="mt-1 text-sm text-muted-foreground">
+                      {LEVELS[plan.level]} · {frequencyText(plan, list)}
+                    </p>
+                    {list.length > 0 && <Frequency plan={plan} list={list} sessions={sessions} />}
+                  </div>
+                </Surface>
               </li>
             );
           })}
         </ul>
       )}
+      <RemovePlan
+        plan={removing}
+        plans={plans}
+        list={removing ? planWorkouts(removing, plans, workoutsQ.data ?? []) : []}
+        onClose={() => setRemoving(undefined)}
+      />
       <PlanSheet
         open={creating}
         onOpenChange={setCreating}
