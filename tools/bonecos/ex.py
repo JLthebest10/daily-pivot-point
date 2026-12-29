@@ -54,9 +54,10 @@ def _():
     A.banco_reto(-.45,.72,.44);b=A.barra()
     for s in(-1,1): A.caixa((.07,.07,1.02),(s*.52,.80,.51),mt='cinza');A.caixa((.07,.5,.05),(s*.52,.74,.025),mt='cinza');A.caixa((.05,.10,.03),(s*.52,.745,1.0),mt='aco')
     A.caixa((1.1,.06,.06),(0,.82,.25),mt='cinza')
-    def q(t):
-        c=mix((0,.13,.748),(0,.30,1.092),t);A.poe(b,c)
-        return dict(pelve=(0,-.27,.535),incl=-84,col=(-12,0,0),pesc=10,pes={L:em(torn=(s*.30,-.62,.075),ponta=(s*.25,-1,0),polo=(s*.55,-.6,1)) for L,s in LS},maos={L:em(alvo=c+v(s*.47,0,0),eixo=(-s,0,0),polo=(s*1,-.55,-.65),dir=(0,.0,1),prot=-6,ergue=-3) for L,s in LS})
+    def corpo(c): return dict(pelve=(0,-.27,.535),incl=-84,col=(-12,0,0),pesc=10,pes={L:em(torn=(s*.30,-.62,.075),ponta=(s*.25,-1,0),polo=(s*.55,-.6,1)) for L,s in LS},maos={L:em(alvo=c+v(s*.415,0,0),eixo=(-s,0,0),polo=(s*1,-.75,-.75),dir=(0,.0,1),prot=-6,ergue=-3) for L,s in LS})
+    # a barra desce até um dedo de encostar no peito
+    P,i=h.posa(corpo(v(0,.055,.76)));z0=.5+encosta(P[TRONCO],(.055,.5),(0,1),.016,.17)+.008;h.avisos.clear()
+    def q(t): c=mix((0,.055,z0),(0,.29,1.112),t);A.poe(b,c);return corpo(c)
     return q
 @ex('rosca_direta','Rosca direta com barra',['biceps'],(2.2,-3.0,1.35),(0,-.05,.93),44)
 def _():
@@ -77,8 +78,8 @@ def _():
 
 @ex('supino_inclinado','Supino inclinado com halteres',['peito_sup','peito'],(2.5,-2.3,1.5),(0,-.02,.80),46,mais=('ombro_f','triceps'))
 def _():
-    pel=(0,-.16,.545);T=loc(pel,-58);A.encosto(T,-58,.86);A.estofo((.32,.36,.075),(0,-.26,.43),R((1,0,0),-8));A.pe_banco(-.26,.42);A.tubo((0,.40,.10),T(0,.2,.55),.03,'cinza');H=hal()
-    def q(t): return dict(pelve=pel,incl=-58,col=(-10,0,0),pesc=8,pes={L:em(torn=(s*.25,-.66,.075),ponta=(s*.25,-1,0),polo=(s*.4,-.6,1)) for L,s in LS},maos={L:em(alvo=mix(T(s*.47,-.15,.36),T(s*.17,-.622,.50),t),eixo=(-s,0,0),polo=(s*1,-.7,-.5),dir=(0,-.05,1),prot=-6+8*t) for L,s in LS},depois=dois(H))
+    pel=(0,-.16,.545);T=loc(pel,-58);A.encosto(T,-58,.86);A.estofo((.32,.36,.075),(0,-.26,.43),R((1,0,0),-8));A.pe_banco(-.26,.42);A.tubo((0,.40,.10),T(0,.2,.55),.03,'cinza');H=hal();_,YI,ZI=T(.21,-.03,.465)
+    def q(t): return dict(pelve=pel,incl=-58,col=(-10,0,0),pesc=8,pes={L:em(torn=(s*.25,-.66,.075),ponta=(s*.25,-1,0),polo=(s*.4,-.6,1)) for L,s in LS},maos={L:em(alvo=mix(v(s*.45,YI-.07,ZI+.125),v(s*.17,YI-.02,ZI+.615),t)+v(s*.05*np.sin(np.pi*t),0,0),eixo=(-s,0,0),polo=(s*1,-.55,-.75),dir=(0,0,1),prot=-6+8*t) for L,s in LS},depois=dois(H))
     return q
 @ex('crucifixo','Crucifixo com halteres',['peito'],(2.3,-2.4,1.75),(0,.0,.72),46,mais=('ombro_f',))
 def _():
@@ -102,7 +103,7 @@ def _():
             d=v(s*np.cos(a),-np.sin(a),-.12);f=un(d+.30*v(-s*np.sin(a),-np.cos(a),0)+v(0,0,.10));m[L]=em(fk=(d,f),eixo=orto(v(0,0,1),f),prot=-8+14*t)
         return dict(pelve=pel,incl=-6,pesc=4,pes={L:em(torn=(s*.20,-.42,.075),ponta=(s*.25,-1,0),polo=(s*.3,-1,.6)) for L,s in LS},maos=m,depois=dep)
     return q
-@ex('crossover','Crossover na polia',['peito'],(1.2,-3.7,1.45),(0,0,.98),42,mais=('ombro_f',))
+@ex('crossover','Crossover na polia alta',['peito'],(1.2,-3.7,1.45),(0,0,.98),42,mais=('ombro_f',))
 def _():
     cb={L:A.cil(.0045,'cabo') for L,_ in LS};pg={L:A.cil(.016,'borracha') for L,_ in LS};tr={L:(A.cil(.005,'aco'),A.cil(.005,'aco')) for L,_ in LS}
     for _,s in LS: A.caixa((.09,.12,2.25),(s*1.28,.25,1.12),mt='cinza');A.caixa((.4,.5,.05),(s*1.35,.25,.025),mt='cinza');A.polia((s*1.20,.18,2.02),(0,1,0))
@@ -111,7 +112,7 @@ def _():
         for L,s in LS:
             M,E=i['M'+L],i['E'+L];k=v(s*1.20,.18,1.99);o=M+un(k-M)*.13;H,D=i['H'+L],un(i['H'+L]-i['C'+L]);w=(o-H)-D*((o-H)@D);o=o-w+un(w)*max(np.linalg.norm(w),.06);A.liga(pg[L],M-E*.06,M+E*.06);A.liga(tr[L][0],M-E*.06,o);A.liga(tr[L][1],M+E*.06,o);A.liga(cb[L],o,k)
     # as mãos correm num arco de raio constante em volta do ombro: o cotovelo fica levemente dobrado do começo ao fim
-    d0,d1=un(v(.97,.10,.05)),un(v(-.262,-.66,-.62));w=np.arccos(d0@d1);meio=un(v(.55,-.75,-.20))
+    d0,d1=un(v(.97,.10,.05)),un(v(-.262,-.59,-.70));w=np.arccos(d0@d1);meio=un(v(.55,-.75,-.20))
     def q(t):
         m={}
         for L,s in LS:
@@ -316,14 +317,15 @@ def _():
     A.estofo((.42,.62,.085),(0,-.40,.555),R((1,0,0),3));A.estofo((.42,.56,.085),(0,.22,.535),R((1,0,0),-5));A.caixa((.09,1.35,.07),(0,-.05,.44),mt='cinza')
     for y in(-.62,.42): A.caixa((.08,.08,.42),(0,y,.21),mt='cinza');A.caixa((.52,.07,.05),(0,y,.025),mt='cinza')
     A.caixa((.09,1.05,.05),(0,-.1,.05),mt='cinza');pel=v(0,.02,.722);ba=A.cil(.024,'cinza');ro=A.rolo((0,0,0),(0,0,1),.05);b2=A.cil(.018,'aco')
-    for s in(-1,1): A.tubo((s*.24,-.66,.42),(s*.24,-.84,.42),.017,'borracha');A.tubo((s*.0,-.66,.44),(s*.24,-.70,.42),.016,'cinza')
+    PM=v(.25,-.86,.385);EM=un(v(0,-.62,.78))
+    for s in(-1,1): c=PM*v(s,1,1);A.tubo(c-EM*.075,c+EM*.075,.017,'borracha');A.tubo((s*.0,-.68,.44),(s*.17,-.70,.40),.016,'cinza');A.tubo((s*.17,-.70,.40),c-EM*.08,.016,'cinza')
     for s in(-1,1): A.tubo((s*.25,.42,.44),(s*.25,.47,.60),.026,'cinza')
     A.tubo((-.25,.42,.44),(.25,.42,.44),.026,'cinza')
     def q(t):
         g=np.radians(4+106*t);k=v(0,np.cos(g),np.sin(g));fr=v(0,np.sin(g),-np.cos(g))
         def dep(i):
             G=(i['G_l']+i['G_r'])/2;P=G+k*.385-fr*.10;A.liga(ro,P-v(.22,0,0),P+v(.22,0,0));A.liga(ba,(-.25,.47,.60),P+v(-.25,0,0));A.liga(b2,P+v(-.257,0,0),P+v(.2,0,0))
-        return dict(pelve=pel,incl=88,col=(0,0,0),pesc=-22,pes={L:em(torn=pel+v(s*.115,.433,-.045)+k*.468,ponta=fr,cima=-k,polo=(0,0,-1),bico=18) for L,s in LS},maos={L:em(alvo=(s*.24,-.76,.42),eixo=(0,-1,0),polo=(s*1,-.2,.1),dir=(0,0,-1)) for L,s in LS},depois=dep)
+        return dict(pelve=pel,incl=88,col=(0,0,0),pesc=-22,pes={L:em(torn=pel+v(s*.115,.433,-.045)+k*.468,ponta=fr,cima=-k,polo=(0,0,-1),bico=18) for L,s in LS},maos={L:em(alvo=PM*v(s,1,1),eixo=EM,polo=(s*1,.1,-.35)) for L,s in LS},depois=dep)
     return q
 @ex('stiff','Stiff com barra',['posterior','gluteo'],(2.8,1.7,1.35),(0,.0,.91),41,mais=('lombar',))
 def _():

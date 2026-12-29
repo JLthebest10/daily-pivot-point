@@ -27,7 +27,7 @@ export const MANNEQUINS: readonly Mannequin[] = [
   m("voador", "Voador", "Peito", "Máquina", "peck deck", "pec deck", "crucifixo maquina"),
   m(
     "crossover",
-    "Crossover na polia",
+    "Crossover na polia alta",
     "Peito",
     "Cabo",
     "crossover",

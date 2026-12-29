@@ -33,6 +33,13 @@ for n in nomes:
 WB=np.stack(cols,1).astype(np.float32);IB={b:i for i,b in enumerate(NB)}
 mist=np.clip((1-W0.max(1))*2.2,0,1).astype(np.float32)
 mist*=1-np.clip(W0[:,[I[n] for n in nomes if any(q in n for q in('index','middle','ring','pinky','thumb','hand','ball'))]].sum(1)*2,0,1).astype(np.float32)
+# região da axila e do alto do dorsal, que mistura braço e tronco
+axila={};AX_L,AX_N=.75,60
+for L,sg in(('_l',1),('_r',-1)):
+    a_=W0[:,I['upperarm'+L]]+W0[:,I['clavicle'+L]];b_=np.clip(1-np.abs(2*np.clip(W0[:,I['upperarm'+L]],0,1)-1),0,1);D_=np.linalg.norm((P0-(J('upperarm'+L)+v(-sg*.015,.0,-.10)))/v(.10,.13,.17),axis=1)
+    m_=np.maximum(np.clip(b_*1.6,0,1),1-ss(D_,.55,1.15))*(P0[:,0]*sg>.03)*(1-ss(P0[:,2],J('upperarm'+L)[2]+.0,J('upperarm'+L)[2]+.05))
+    for _ in range(25): m_=m_*.4+.6*(Adj@m_)
+    axila[L]=m_.astype(np.float32)
 def quat(M):
     m=M;t=np.trace(m)
     if t>0: s=np.sqrt(t+1)*2;return np.array([s/4,(m[2,1]-m[1,2])/s,(m[0,2]-m[2,0])/s,(m[1,0]-m[0,1])/s])
@@ -122,6 +129,7 @@ def posa(p,forca=1.0,ativos=()):
             else: Mq=entre(Mq@(fm-J(n)),u(s1*.72+dh*.7)+ph*.08)@Mq
             poe(n,Mq,o);an=n
         # perna
+        inf['el'+L]=float(np.degrees(np.arccos(np.clip(u(C-S)@desce,-1,1))))
         f=p['pes'][L];A=pt('pelvis',r['Q0']);T=v(*f['torn']);pol=v(*f.get('polo',(sg*.25,-1,0)));G,T,falta=ik(A,T,r['lt'],r['ls'],pol)
         if falta>.004: avisos.append((L,'perna não alcança',round(falta,3)))
         k=u(G-A);sk=u(T-G);fk=orto(orto(pol,u(T-A)),k);Msw=entre(Mp@r['uk'],k)@Mp;tau=ang(Msw@r['fk'],fk,k)
@@ -159,6 +167,15 @@ def posa(p,forca=1.0,ativos=()):
     Pv=P0+N0*inc[:,None]
     Pn=pele(WB,Pv)
     for _ in range(10): Pn+=(mist[:,None]*.55)*(Adj@Pn-Pn)
+    # braço acima da cabeça: a pele da axila estica em vez de estufar
+    for L,sg in LADO.items():
+        k_=float(ss(inf['el'+L],85,150))
+        if k_<=0: continue
+        g=(axila[L]*k_)[:,None];idx=np.where(axila[L]>1e-3)[0]
+        Ms=np.stack([np.c_[X[b][0],X[b][1]] if b in X else np.c_[X[b[0]][0],X[b[0]][1]] for b in NB]).reshape(len(NB),12).astype(np.float32)
+        B_=(WB[idx]@Ms).reshape(-1,3,4);li=np.einsum('nij,nj->ni',B_[:,:,:3],Pv[idx])+B_[:,:,3]
+        Pn[idx]+=g[idx]*AX_L*(li-Pn[idx])
+        for _ in range(AX_N): Pn+=g*.6*(Adj@Pn-Pn)
     if BM is not None:
         r_=pele(BM['W'],BM['P'])
         for _ in range(24): r_+=BMm*.5*(BMA@r_-r_)
