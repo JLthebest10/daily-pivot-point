@@ -6,7 +6,6 @@ import { toast } from "sonner";
 import { createToken, listTokens, revokeToken } from "@/lib/siri.functions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { SectionTitle } from "@/components/ui-kit";
 
 import { Surface } from "@/components/Surface";
 const PUBLISHED = "https://lifehubb.lovable.app";
@@ -55,12 +54,10 @@ export function SiriSettings() {
   }
 
   return (
-    <section className="mt-8">
-      <SectionTitle>Siri e Atalhos</SectionTitle>
-      <Surface className="space-y-4 px-4 py-4">
+      <Surface glass="liquid" className="space-y-4 px-4 py-4">
         <p className="text-sm text-muted-foreground">
-          Crie eventos falando com a Siri, sem abrir o Cerebrum. Gere uma chave e cole no Atalho do iPhone.
-          A chave só cria eventos na sua conta.
+          Crie eventos falando com a Siri. Gere uma chave e cole no Atalho do iPhone: ela só cria eventos na
+          sua conta.
         </p>
 
         {fresh ? (
@@ -140,6 +137,5 @@ export function SiriSettings() {
           </p>
         </details>
       </Surface>
-    </section>
   );
 }

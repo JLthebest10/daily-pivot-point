@@ -1,28 +1,59 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
-import { ChevronRight } from "lucide-react";
+import { createFileRoute, Link, useNavigate, useRouter } from "@tanstack/react-router";
+import { useQueryClient } from "@tanstack/react-query";
+import {
+  Blend,
+  CalendarCheck,
+  ChevronRight,
+  Image,
+  LayoutGrid,
+  LogOut,
+  Mic,
+  Palette,
+  Type,
+  UserRound,
+  type LucideIcon,
+} from "lucide-react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { toast } from "sonner";
-import { useProfile, useUpdateProfile } from "@/hooks/use-profile";
+import { z } from "zod";
+
+import { resolveTabs } from "@/components/layout/AppShell";
+import { BackgroundSettings } from "@/components/settings/BackgroundSettings";
+import { GlassOpacitySettings } from "@/components/settings/GlassOpacitySettings";
+import { MenuSettings } from "@/components/settings/MenuSettings";
+import { ProfileSettings } from "@/components/settings/ProfileSettings";
+import { SiriSettings } from "@/components/settings/SiriSettings";
+import { ThemeColorPicker, ThemeModePicker } from "@/components/settings/ThemeColorPicker";
+import { Surface } from "@/components/Surface";
+import { PageHeader, SectionTitle } from "@/components/ui-kit";
+import { useProfile } from "@/hooks/use-profile";
 import { useTheme } from "@/hooks/use-theme";
 import { supabase } from "@/integrations/supabase/client";
 import { signOutAndClear } from "@/lib/account-cache";
-import { useQueryClient } from "@tanstack/react-query";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Field, PageHeader, SectionTitle } from "@/components/ui-kit";
-import { NAV, DEFAULT_TABS, LOCKED_MODULES, resolveTabs, visibleNav } from "@/components/layout/AppShell";
+import { normalizeBackground } from "@/lib/background";
+import { holdGlass } from "@/lib/still-glass";
+import { normalizeGlassOpacity } from "@/lib/theme-color";
 import { cn } from "@/lib/utils";
-import { ThemeColorPicker } from "@/components/ThemeColorPicker";
-import { SiriSettings } from "@/components/SiriSettings";
-import { BackgroundSettings } from "@/components/BackgroundSettings";
-import { GlassOpacitySettings } from "@/components/GlassOpacitySettings";
 
-import { Surface } from "@/components/Surface";
+/** Each subject has a screen of its own; the first page only lists them. */
+const SCREENS = {
+  perfil: { title: "Perfil e metas", subtitle: "Sua foto, seu nome e suas metas.", View: ProfileSettings },
+  cores: { title: "Tema e cores", subtitle: "Claro ou escuro, e as cores do app.", View: ColorSettings },
+  fundo: { title: "Imagem de fundo", subtitle: "A imagem que fica atrás de tudo.", View: BackgroundSettings },
+  vidro: { title: "Vidro dos cartões", subtitle: "O quanto o fundo aparece por trás.", View: GlassOpacitySettings },
+  menu: { title: "Menu e módulos", subtitle: "O que aparece no app e na barra de baixo.", View: MenuSettings },
+  siri: { title: "Siri e Atalhos", subtitle: "Crie eventos só falando.", View: SiriSettings },
+} as const;
+type Screen = keyof typeof SCREENS;
+
 export const Route = createFileRoute("/_authenticated/configuracoes")({
+  validateSearch: z.object({
+    tela: z.enum(Object.keys(SCREENS) as [Screen, ...Screen[]]).optional().catch(undefined),
+  }),
   head: () => ({
     meta: [
       { title: "Configurações — Cerebrum" },
-      { name: "description", content: "Ajuste seu nome, tema e metas pessoais no Cerebrum." },
+      { name: "description", content: "Ajuste seu perfil, a aparência e o menu do Cerebrum." },
       { property: "og:title", content: "Configurações — Cerebrum" },
       { property: "og:description", content: "Preferências e metas do seu Cerebrum." },
       { property: "og:type", content: "website" },
@@ -32,34 +63,86 @@ export const Route = createFileRoute("/_authenticated/configuracoes")({
   component: SettingsPage,
 });
 
-const THEMES = [
-  { value: "light", label: "Claro" },
-  { value: "dark", label: "Escuro" },
-  { value: "system", label: "Sistema" },
-] as const;
+function ColorSettings() {
+  return (
+    <div className="space-y-8">
+      <section>
+        <SectionTitle>Tema</SectionTitle>
+        <ThemeModePicker />
+      </section>
+      <section>
+        <SectionTitle>Cores</SectionTitle>
+        <ThemeColorPicker />
+      </section>
+    </div>
+  );
+}
 
 function SettingsPage() {
+  const { tela } = Route.useSearch();
+  const router = useRouter();
+  const navigate = useNavigate();
+  const view = useRef<HTMLDivElement>(null);
+  /** Set by a tap: which way the next screen comes in. A back swipe brings its own animation. */
+  const way = useRef<1 | -1 | 0>(0);
+  const cameFromList = useRef(false);
+
+  useLayoutEffect(() => {
+    const from = way.current;
+    way.current = 0;
+    const el = view.current;
+    if (!from || !el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const release = holdGlass([el]);
+    const slide = el.animate(
+      [
+        { transform: `translateX(${from * 36}px)`, opacity: 0 },
+        { transform: "none", opacity: 1 },
+      ],
+      { duration: 280, easing: "cubic-bezier(.22,.8,.24,1)" },
+    );
+    slide.finished.catch(() => undefined).then(release);
+    return () => slide.cancel();
+  }, [tela]);
+
+  const open = () => {
+    way.current = 1;
+    cameFromList.current = true;
+  };
+  const back = () => {
+    way.current = -1;
+    // Really going back keeps the place in the list; without a list behind, it opens.
+    if (cameFromList.current) router.history.back();
+    else void navigate({ to: "/configuracoes", search: {}, replace: true });
+    cameFromList.current = false;
+  };
+
+  const screen = tela && SCREENS[tela];
+  return (
+    <div ref={view} key={tela ?? "lista"} className="mx-auto max-w-2xl">
+      {screen ? (
+        <>
+          <button
+            type="button"
+            onClick={back}
+            className="plain-control -mt-2 mb-3 inline-flex h-11 items-center gap-1.5 rounded-lg pr-3 text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <ChevronRight className="size-4 rotate-180" /> Configurações
+          </button>
+          <PageHeader title={screen.title} subtitle={screen.subtitle} />
+          <screen.View />
+        </>
+      ) : (
+        <SettingsList onOpen={open} />
+      )}
+    </div>
+  );
+}
+
+function SettingsList({ onOpen }: { onOpen: () => void }) {
   const { data: profile } = useProfile();
-  const update = useUpdateProfile();
-  const { theme, setTheme } = useTheme();
-  const [name, setName] = useState("");
-  const [workoutGoal, setWorkoutGoal] = useState("4");
-  const [savingsGoal, setSavingsGoal] = useState("0");
-  const [account, setAccount] = useState<string | null>(null);
-  const [tabs, setTabs] = useState<string[]>(DEFAULT_TABS);
-  const [hidden, setHidden] = useState<string[]>([]);
-
-  useEffect(() => {
-    if (!profile) return;
-    setName(profile.name ?? "");
-    setWorkoutGoal(String(profile.weekly_workout_goal ?? 4));
-    setSavingsGoal(String(profile.monthly_savings_goal ?? 0));
-    setTabs(resolveTabs(profile.modules, profile.hidden_modules).map((n) => n.to));
-    setHidden(profile.hidden_modules ?? []);
-  }, [profile]);
-
+  const { theme } = useTheme();
   const queryClient = useQueryClient();
-
+  const [account, setAccount] = useState<string | null>(null);
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => setAccount(data.user?.email ?? null));
   }, []);
@@ -74,195 +157,89 @@ function SettingsPage() {
     }
   }
 
+  const tabs = resolveTabs(profile?.modules, profile?.hidden_modules);
+  const themeName = { light: "Claro", dark: "Escuro", system: "Automático" }[theme];
   return (
     <>
-      <PageHeader title="Configurações" subtitle="Sua conta, preferências e metas." />
+      <PageHeader title="Configurações" />
+      <div className="space-y-7">
+        <Group>
+          <Row icon={UserRound} label={profile?.name || "Seu perfil"} hint="Foto, nome e metas" tela="perfil" onOpen={onOpen} />
+        </Group>
 
-      <form
-        
-        onSubmit={async (e) => {
-          e.preventDefault();
-          await update.mutateAsync({
-            name: name.trim(),
-            weekly_workout_goal: Number(workoutGoal) || 0,
-            monthly_savings_goal: Number(savingsGoal) || 0,
-          });
-          toast.success("Preferências salvas");
-        }}
-      >      <Surface className="space-y-4 px-4 py-5">
-        <Field label="Seu nome">
-          <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Seu nome" />
-        </Field>
-        <Field label="Meta de treinos por semana">
-          <Input
-            type="number"
-            min={0}
-            value={workoutGoal}
-            onChange={(e) => setWorkoutGoal(e.target.value)}
+        <Group title="Aparência">
+          <Row icon={Palette} label="Tema e cores" value={themeName} tela="cores" onOpen={onOpen} />
+          <Row
+            icon={Image}
+            label="Imagem de fundo"
+            value={normalizeBackground(profile?.background_settings).kind === "image" ? "Sua foto" : "Original"}
+            tela="fundo" onOpen={onOpen}
           />
-        </Field>
-        <Field label="Meta de economia mensal (R$)">
-          <Input
-            type="number"
-            min={0}
-            step="0.01"
-            value={savingsGoal}
-            onChange={(e) => setSavingsGoal(e.target.value)}
-          />
-        </Field>
-        <Button type="submit" disabled={update.isPending}>
-          Salvar
-        </Button>
+          <Row icon={Blend} label="Vidro dos cartões" value={`${normalizeGlassOpacity(profile?.glass_opacity)}%`} tela="vidro" onOpen={onOpen} />
+          <Link to="/hoje" search={{ textos: true }} className={ROW}>
+            <Body icon={Type} label="Textos da aba Hoje" hint="Tamanho e posição das letras" arrow />
+          </Link>
+        </Group>
+
+        <Group title="Organização">
+          <Row icon={LayoutGrid} label="Menu e módulos" hint={tabs.map((t) => t.label).join(", ")} tela="menu" onOpen={onOpen} />
+          <Link to="/retroativo" className={ROW}>
+            <Body icon={CalendarCheck} label="Marcar dias anteriores" hint="Hábitos e tarefas que você esqueceu" arrow />
+          </Link>
+        </Group>
+
+        <Group title="Integrações">
+          <Row icon={Mic} label="Siri e Atalhos" hint="Crie eventos falando" tela="siri" onOpen={onOpen} />
+        </Group>
+
+        <Group title="Conta" note="Seus dados ficam salvos na nuvem e acompanham você em qualquer aparelho.">
+          <button type="button" onClick={() => void signOut()} className={cn("plain-control", ROW)}>
+            <Body icon={LogOut} label="Sair da conta" hint={account ?? undefined} />
+          </button>
+        </Group>
+      </div>
+    </>
+  );
+}
+
+const ROW =
+  "flex min-h-15 w-full items-center gap-3 px-4 py-2.5 text-left focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring active:opacity-60";
+
+function Group({ title, note, children }: { title?: string; note?: string; children: ReactNode }) {
+  return (
+    <section>
+      {title && <SectionTitle>{title}</SectionTitle>}
+      <Surface glass="liquid">
+        <div className="divide-y divide-border">{children}</div>
       </Surface>
-      </form>
+      {note && <p className="mt-3 px-1 text-xs text-muted-foreground">{note}</p>}
+    </section>
+  );
+}
 
-      <section className="mt-8">
-        <SectionTitle>Registros</SectionTitle>
-        <Link to="/retroativo" className="block rounded-xl"><Surface className="px-4 py-4">
-          <p className="text-sm font-medium">Marcar retroativo</p>
-          <p className="mt-1 text-xs text-muted-foreground">
-            Terminou o dia depois da meia-noite? Marque hábitos e tarefas de dias anteriores e
-            atualize o histórico de produtividade.
-          </p>
-        </Surface></Link>
-      </section>
+type BodyProps = { icon: LucideIcon; label: string; hint?: string | undefined; value?: string; arrow?: boolean };
 
-      <section className="mt-8">
-        <SectionTitle>Abas do menu inferior</SectionTitle>
-        <Surface className="px-4 py-4">
-          <p className="text-xs text-muted-foreground">
-            Escolha até 4 módulos para aparecerem como abas ({tabs.length}/4).
-          </p>
-          <div className="mt-3 flex flex-wrap gap-2">
-            {visibleNav(hidden).map((item) => {
-              const selected = tabs.includes(item.to);
-              return (
-                <button
-                  key={item.to}
-                  type="button"
-                  onClick={() => {
-                    if (selected) setTabs(tabs.filter((t) => t !== item.to));
-                    else if (tabs.length >= 4) toast.error("Só cabem 4 abas. Remova uma antes.");
-                    else setTabs([...tabs, item.to]);
-                  }}
-                  className={cn(
-                    "surface-plain flex items-center gap-2 px-3 py-2 text-sm",
-                    selected && "border-primary text-primary",
-                  )}
-                >
-                  <item.icon className="size-4" />
-                  {item.label}
-                </button>
-              );
-            })}
-          </div>
-          <Button
-            className="mt-4"
-            disabled={tabs.length !== 4 || update.isPending}
-            onClick={async () => {
-              await update.mutateAsync({ modules: tabs });
-              toast.success("Abas atualizadas");
-            }}
-          >
-            Salvar abas
-          </Button>
-        </Surface>
-      </section>
+/** Opens one of `SCREENS`. */
+function Row({ tela, onOpen, ...body }: BodyProps & { tela: Screen; onOpen: () => void }) {
+  return (
+    <Link to="/configuracoes" search={{ tela }} onClick={onOpen} className={ROW}>
+      <Body {...body} arrow />
+    </Link>
+  );
+}
 
-      <section className="mt-8">
-        <SectionTitle>Módulos</SectionTitle>
-        <Surface className="px-4 py-4">
-          <p className="text-xs text-muted-foreground">
-            Desative os módulos que não fazem sentido pra você. Eles somem do menu, mas seus dados
-            continuam salvos e voltam se você reativar.
-          </p>
-          <div className="mt-3 divide-y divide-border">
-            {NAV.filter((n) => !LOCKED_MODULES.includes(n.to)).map((item) => {
-              const on = !hidden.includes(item.to);
-              return (
-                <label key={item.to} className="flex items-center justify-between gap-3 py-2.5 text-sm">
-                  <span className="flex items-center gap-2">
-                    <item.icon className="size-4 text-muted-foreground" />
-                    {item.label}
-                  </span>
-                  <input
-                    type="checkbox"
-                    className="size-4 accent-[var(--primary)]"
-                    checked={on}
-                    onChange={() =>
-                      setHidden(on ? [...hidden, item.to] : hidden.filter((h) => h !== item.to))
-                    }
-                  />
-                </label>
-              );
-            })}
-          </div>
-          <Button
-            className="mt-4"
-            disabled={update.isPending}
-            onClick={async () => {
-              const nextTabs = tabs.filter((t) => !hidden.includes(t));
-              await update.mutateAsync({ hidden_modules: hidden, modules: nextTabs });
-              setTabs(resolveTabs(nextTabs, hidden).map((n) => n.to));
-              toast.success("Módulos atualizados");
-            }}
-          >
-            Salvar módulos
-          </Button>
-        </Surface>
-      </section>
-
-      <section className="mt-8">
-        <SectionTitle>Aparência</SectionTitle>
-        <div className="flex gap-2">
-          {THEMES.map((t) => (
-            <button
-              key={t.value}
-              type="button"
-              onClick={() => setTheme(t.value)}
-              className={cn(
-                "surface px-4 py-2 text-sm",
-                theme === t.value && "border-primary text-primary",
-              )}
-            >
-              {t.label}
-            </button>
-          ))}
-        </div>
-        <div className="mt-3">
-          <ThemeColorPicker />
-        </div>
-        <div className="mt-3">
-          <BackgroundSettings />
-        </div>
-        <div className="mt-3">
-          <GlassOpacitySettings />
-        </div>
-        <Link to="/hoje" search={{ textos: true }} className="mt-3 block rounded-xl"><Surface className="flex items-center gap-3 px-4 py-4">
-          <span className="min-w-0 flex-1">
-            <span className="block text-sm font-medium">Textos da aba Hoje</span>
-            <span className="mt-1 block text-xs text-muted-foreground">
-              Toque em cada texto da tela para mudar o tamanho e arraste para mudar de lugar.
-            </span>
-          </span>
-          <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
-        </Surface></Link>
-      </section>
-
-      <SiriSettings />
-
-      <section className="mt-8">
-        <SectionTitle>Conta</SectionTitle>
-        <Surface className="px-4 py-4">
-          <p className="text-sm">{account ?? "..."}</p>
-          <p className="mt-1 text-xs text-muted-foreground">
-            Seus dados ficam salvos na nuvem e acompanham você em qualquer dispositivo.
-          </p>
-          <Button variant="outline" className="mt-4" onClick={() => void signOut()}>
-            Sair da conta
-          </Button>
-        </Surface>
-      </section>
+function Body({ icon: Icon, label, hint, value, arrow }: BodyProps) {
+  return (
+    <>
+      <span className="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-foreground/10">
+        <Icon aria-hidden="true" className="size-[18px]" strokeWidth={1.75} />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-[15px] font-medium">{label}</span>
+        {hint && <span className="block truncate text-xs text-muted-foreground">{hint}</span>}
+      </span>
+      {value && <span className="num shrink-0 text-sm text-muted-foreground">{value}</span>}
+      {arrow && <ChevronRight className="size-4 shrink-0 text-muted-foreground" />}
     </>
   );
 }
