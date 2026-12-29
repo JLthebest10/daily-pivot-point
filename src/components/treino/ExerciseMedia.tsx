@@ -1,30 +1,34 @@
-import { useEffect, useRef, useState, type RefObject, type SyntheticEvent } from "react";
+import { useEffect, useRef, useState, type SyntheticEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Dumbbell, PersonStanding } from "lucide-react";
+import { Dumbbell, Video } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { currentUserId } from "@/lib/db";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
-import {
-  isMannequinPath,
-  mannequinCover,
-  mannequinOf,
-  mannequinVideo,
-  type Mannequin,
-} from "@/lib/mannequins";
-import type { LibraryExercise } from "@/lib/training";
 import { cn } from "@/lib/utils";
 
-/** O que basta de um exercício para mostrá-lo: o boneco vem do nome ou da escolha em `media_path`. */
-type Pictured = Pick<LibraryExercise, "name" | "media_path" | "media_type">;
-
-/** Apaga o vídeo ou a foto que a pessoa enviou; boneco é do aplicativo e não se apaga. */
-export async function deleteExerciseMedia(path: string | null | undefined) {
-  if (path && !isMannequinPath(path)) await supabase.storage.from("media").remove([path]);
+export async function uploadExerciseMedia(file: File, kind: "image" | "video") {
+  const uid = await currentUserId();
+  const ext = (file.name.split(".").pop() || (kind === "video" ? "mp4" : "jpg")).toLowerCase();
+  const path = `${uid}/exercises/${crypto.randomUUID()}.${ext}`;
+  const { error } = await supabase.storage
+    .from("media")
+    .upload(path, file, {
+      cacheControl: "31536000",
+      upsert: false,
+      ...(file.type ? { contentType: file.type } : {}),
+    });
+  if (error) throw error;
+  return path;
 }
 
-function useMediaUrl(path: string | null | undefined) {
+export async function deleteExerciseMedia(path: string | null | undefined) {
+  if (path) await supabase.storage.from("media").remove([path]);
+}
+
+export function useMediaUrl(path: string | null | undefined) {
   return useQuery({
     queryKey: ["media-url", path],
-    enabled: !!path && !isMannequinPath(path),
+    enabled: !!path,
     staleTime: 50 * 60 * 1000,
     queryFn: async () => {
       const { data, error } = await supabase.storage.from("media").createSignedUrl(path!, 3600);
@@ -34,11 +38,139 @@ function useMediaUrl(path: string | null | undefined) {
   });
 }
 
-/** Toca o vídeo só enquanto ele aparece na tela, para não gastar bateria nem travar a rolagem. */
-function usePlayInView(video: RefObject<HTMLVideoElement | null>, src?: string, stopped = false) {
+/** Miniatura à direita do cartão; toque abre o vídeo (com controles) ou amplia a imagem. */
+export function ExerciseThumb({
+  path,
+  type,
+  name,
+  className,
+  interactive = true,
+}: {
+  path: string | null | undefined;
+  type: "image" | "video" | null | undefined;
+  name: string;
+  className?: string;
+  interactive?: boolean;
+}) {
+  const url = useMediaUrl(path);
+  const [open, setOpen] = useState(false);
+  const box = cn(
+    "relative flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-muted",
+    className,
+  );
+
+  if (!path || !type || !interactive) {
+    if (path && type && url.data)
+      return (
+        <div className={box} aria-hidden>
+          {type === "video" ? (
+            <video
+              src={`${url.data}#t=0.1`}
+              preload="metadata"
+              muted
+              playsInline
+              className="size-full object-contain"
+            />
+          ) : (
+            <img src={url.data} alt="" loading="lazy" className="size-full object-contain" />
+          )}
+        </div>
+      );
+    return (
+      <div className={box} aria-hidden>
+        <Dumbbell className="size-6 text-muted-foreground" />
+      </div>
+    );
+  }
+
+  return (
+    <>
+      <button
+        type="button"
+        className={cn(
+          box,
+          "cursor-pointer ring-offset-2 transition-transform hover:ring-2 hover:ring-primary/40 active:scale-95",
+        )}
+        onClick={() => setOpen(true)}
+        aria-label={type === "video" ? `Ver vídeo de ${name}` : `Ampliar imagem de ${name}`}
+      >
+        {url.data &&
+          (type === "video" ? (
+            <video
+              src={`${url.data}#t=0.1`}
+              preload="metadata"
+              muted
+              playsInline
+              className="size-full object-contain"
+            />
+          ) : (
+            <img src={url.data} alt={name} loading="lazy" className="size-full object-contain" />
+          ))}
+      </button>
+      <MediaDialog open={open} onOpenChange={setOpen} url={url.data} type={type} name={name} />
+    </>
+  );
+}
+
+function MediaDialog({
+  open,
+  onOpenChange: setOpen,
+  url,
+  type,
+  name,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  url: string | undefined;
+  type: "image" | "video";
+  name: string;
+}) {
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogContent className="max-w-lg p-3">
+        <DialogTitle className="px-1 text-sm">{name}</DialogTitle>
+        {url &&
+          (type === "video" ? (
+            <video
+              src={url}
+              controls
+              playsInline
+              autoPlay
+              className="max-h-[70vh] w-full rounded-lg bg-foreground"
+            />
+          ) : (
+            <img src={url} alt={name} className="max-h-[75vh] w-full rounded-lg object-contain" />
+          ))}
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/** A mídia grande do cartão: o vídeo toca sozinho, sem som, só enquanto aparece na tela. */
+export function ExerciseMedia({
+  path,
+  type,
+  name,
+  onAdd,
+  className,
+}: {
+  path: string | null | undefined;
+  type: "image" | "video" | null | undefined;
+  name: string;
+  /** Sem mídia: o espaço vira o botão de adicionar. */
+  onAdd?: (() => void) | undefined;
+  className?: string;
+}) {
+  const url = useMediaUrl(path);
+  const [open, setOpen] = useState(false);
+  // Vídeo em pé cortaria a pessoa: aparece inteiro, sobre o fundo escuro.
+  const [tall, setTall] = useState(false);
+  const video = useRef<HTMLVideoElement>(null);
+  const src = url.data;
+
   useEffect(() => {
     const el = video.current;
-    if (!el || stopped || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!el || open || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const watch = new IntersectionObserver(
       ([entry]) => (entry?.isIntersecting ? void el.play().catch(() => undefined) : el.pause()),
       { threshold: 0.25 },
@@ -48,116 +180,13 @@ function usePlayInView(video: RefObject<HTMLVideoElement | null>, src?: string, 
       watch.disconnect();
       el.pause();
     };
-  }, [video, src, stopped]);
-}
+  }, [src, open]);
 
-/**
- * O boneco se mexendo. A capa é o primeiro quadro do vídeo: aparece na hora e o movimento começa dela.
- * O arquivo vem inteiro (é pequeno) porque o iPhone só toca direto de servidores que enviam em partes.
- */
-export function MannequinPlayer({
-  mannequin,
-  stopped = false,
-}: {
-  mannequin: Mannequin;
-  stopped?: boolean;
-}) {
-  const video = useRef<HTMLVideoElement>(null);
-  const [playing, setPlaying] = useState(false);
-  const { data: src } = useQuery({
-    queryKey: ["mannequin", mannequin.key],
-    staleTime: Infinity,
-    gcTime: Infinity,
-    queryFn: async () => {
-      const res = await fetch(mannequinVideo(mannequin.key));
-      if (!res.ok) throw new Error(`boneco ${res.status}`);
-      return URL.createObjectURL(await res.blob());
-    },
-  });
-  usePlayInView(video, src, stopped);
-  return (
-    <>
-      <img src={mannequinCover(mannequin.key)} alt="" />
-      {src && (
-        <video
-          key={src}
-          ref={video}
-          src={src}
-          muted
-          loop
-          playsInline
-          preload="auto"
-          onPlaying={() => setPlaying(true)}
-          style={{ opacity: playing ? 1 : 0 }}
-        />
-      )}
-    </>
-  );
-}
-
-/** Miniatura parada, para listas e capas. */
-export function ExerciseThumb({ exercise, className }: { exercise: Pictured; className?: string }) {
-  const mannequin = mannequinOf(exercise);
-  const { data: url } = useMediaUrl(mannequin ? null : exercise.media_path);
-  return (
-    <div
-      className={cn(
-        "relative flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-muted",
-        (mannequin || url) && "tr-studio",
-        className,
-      )}
-      aria-hidden
-    >
-      {mannequin ? (
-        <img
-          src={mannequinCover(mannequin.key)}
-          alt=""
-          loading="lazy"
-          className="size-full object-cover"
-        />
-      ) : !url ? (
-        <Dumbbell className="size-6 text-muted-foreground" />
-      ) : exercise.media_type === "video" ? (
-        <video
-          src={`${url}#t=0.1`}
-          preload="metadata"
-          muted
-          playsInline
-          className="size-full object-contain"
-        />
-      ) : (
-        <img src={url} alt="" loading="lazy" className="size-full object-contain" />
-      )}
-    </div>
-  );
-}
-
-/** A imagem grande do cartão: o boneco; sem ele, o vídeo ou a foto que a pessoa tinha enviado. */
-export function ExerciseMedia({
-  exercise,
-  onAdd,
-  className,
-}: {
-  exercise: Pictured;
-  /** Sem imagem: o espaço vira o botão de escolher o boneco. */
-  onAdd?: (() => void) | undefined;
-  className?: string;
-}) {
-  const mannequin = mannequinOf(exercise);
-  const path = mannequin || isMannequinPath(exercise.media_path) ? null : exercise.media_path;
-  const { data: src } = useMediaUrl(path);
-  const [open, setOpen] = useState(false);
-  // Vídeo em pé cortaria a pessoa: aparece inteiro, sobre o fundo escuro.
-  const [tall, setTall] = useState(false);
-  const video = useRef<HTMLVideoElement>(null);
-  const isVideo = exercise.media_type === "video";
-  usePlayInView(video, src, open);
-
-  if (!mannequin && !path)
+  if (!path || !type)
     return onAdd ? (
       <button type="button" className={cn("tr-media tr-media-empty", className)} onClick={onAdd}>
-        <PersonStanding aria-hidden="true" />
-        Escolher boneco
+        <Video aria-hidden="true" />
+        Adicionar vídeo ou foto
       </button>
     ) : (
       <div className={cn("tr-media tr-media-empty", className)} aria-hidden="true">
@@ -178,15 +207,12 @@ export function ExerciseMedia({
       <button
         type="button"
         className={cn("tr-media", className)}
-        data-tall={(!mannequin && tall) || undefined}
+        data-tall={tall || undefined}
         onClick={() => setOpen(true)}
-        aria-label={`Ampliar ${exercise.name}`}
+        aria-label={type === "video" ? `Ver vídeo de ${name}` : `Ampliar imagem de ${name}`}
       >
-        {mannequin ? (
-          <MannequinPlayer mannequin={mannequin} stopped={open} />
-        ) : (
-          src &&
-          (isVideo ? (
+        {src &&
+          (type === "video" ? (
             <video
               ref={video}
               src={`${src}#t=0.1`}
@@ -197,37 +223,10 @@ export function ExerciseMedia({
               onLoadedMetadata={measure}
             />
           ) : (
-            <img src={src} alt={exercise.name} loading="lazy" onLoad={measure} />
-          ))
-        )}
+            <img src={src} alt={name} loading="lazy" onLoad={measure} />
+          ))}
       </button>
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-w-2xl p-3">
-          <DialogTitle className="px-1 text-sm">{exercise.name}</DialogTitle>
-          {mannequin ? (
-            <div className="tr-media rounded-lg">
-              <MannequinPlayer mannequin={mannequin} />
-            </div>
-          ) : (
-            src &&
-            (isVideo ? (
-              <video
-                src={src}
-                controls
-                playsInline
-                autoPlay
-                className="max-h-[70vh] w-full rounded-lg bg-foreground"
-              />
-            ) : (
-              <img
-                src={src}
-                alt={exercise.name}
-                className="max-h-[75vh] w-full rounded-lg object-contain"
-              />
-            ))
-          )}
-        </DialogContent>
-      </Dialog>
+      <MediaDialog open={open} onOpenChange={setOpen} url={src} type={type} name={name} />
     </>
   );
 }

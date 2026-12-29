@@ -211,3 +211,13 @@ export function formatClock(ms: number) {
   const ss = String(s).padStart(2, "0");
   return h ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
 }
+
+export const MAX_MEDIA_MB = 50;
+export function mediaKind(file: File): "image" | "video" | null {
+  if (file.type.startsWith("image/")) return "image";
+  if (file.type.startsWith("video/")) return "video";
+  const ext = file.name.split(".").pop()?.toLowerCase() ?? "";
+  if (["jpg", "jpeg", "png", "heic", "heif", "webp", "gif"].includes(ext)) return "image";
+  if (["mp4", "mov", "m4v", "webm"].includes(ext)) return "video";
+  return null;
+}

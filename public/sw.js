@@ -43,7 +43,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  const isStatic = url.pathname.startsWith("/assets/") || /\.(png|ico|webmanifest|css|js|woff2?|webp|mp4)$/.test(url.pathname);
+  const isStatic = url.pathname.startsWith("/assets/") || /\.(png|ico|webmanifest|css|js|woff2?)$/.test(url.pathname);
   if (!isStatic) return;
   event.respondWith(
     caches.match(req).then(
