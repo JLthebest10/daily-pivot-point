@@ -13,7 +13,6 @@ import {
 import { Button } from "@/components/ui/button";
 import { EmptyState, ErrorNote, LoadingList, PageHeader } from "@/components/ui-kit";
 import { Surface } from "@/components/Surface";
-import { hasPicture } from "@/lib/mannequins";
 import { ExerciseThumb } from "@/components/treino/ExerciseMedia";
 import { Frequency } from "@/components/treino/Frequency";
 import { PlanSheet } from "@/components/treino/PlanSheets";
@@ -43,13 +42,13 @@ function PlansPage() {
   const plans = plansQ.data ?? [];
   const inUse = activePlan(plans)?.id;
   const library = new Map((libraryQ.data ?? []).map((l) => [l.id, l]));
-  /** O boneco que representa o treino: o do primeiro exercício que tiver um, sem repetir as anteriores. */
+  /** A mídia que representa o treino: a do primeiro exercício que tiver uma, sem repetir as anteriores. */
   const cover = (workoutId: string, used: LibraryExercise[]) =>
     (exercisesQ.data ?? [])
       .filter((e) => e.workout_id === workoutId && !e.archived)
       .sort((a, b) => a.order_index - b.order_index)
       .map((e) => library.get(e.library_id ?? ""))
-      .find((l) => hasPicture(l) && !used.includes(l!));
+      .find((l) => l?.media_path && !used.includes(l));
 
   return (
     <>
@@ -112,7 +111,13 @@ function PlansPage() {
                     {covers.length > 0 && (
                       <div className="tr-covers">
                         {covers.map((l, i) => (
-                          <ExerciseThumb key={i} exercise={l} />
+                          <ExerciseThumb
+                            key={i}
+                            interactive={false}
+                            path={l.media_path}
+                            type={l.media_type}
+                            name={l.name}
+                          />
                         ))}
                       </div>
                     )}
