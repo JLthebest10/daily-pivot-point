@@ -725,6 +725,10 @@
 /* Blocks waiting on the right must not widen the page: phones would push the bar off screen. */
 .module-moving { overflow-x: clip; }
 
+/* A finger still down while the screen changes (lib/finger-guard.ts). Both are inherited. */
+.finger-down { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.finger-shield { position: fixed; inset: 0; z-index: 2147483647; touch-action: none; }
+
 /* Shortcuts of Hoje (components/home/ModuleShortcut.tsx): while held, the shortcut sinks and a light
    grows from under the finger; when it is full, the module opens. A quick tap barely shows it. */
 .module-shortcut { position: relative; overflow: hidden; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; touch-action: manipulation; transition: transform 0.24s cubic-bezier(0.22, 0.8, 0.24, 1), background-color 0.15s; }

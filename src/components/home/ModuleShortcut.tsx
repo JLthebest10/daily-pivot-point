@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
 import { useNavigate, useRouter } from "@tanstack/react-router";
+import { guardFinger } from "@/lib/finger-guard";
 import { openThrough } from "@/lib/module-doorway";
 import { cn } from "@/lib/utils";
 
@@ -32,15 +33,25 @@ export function ModuleShortcut({
   const start = useRef<{ x: number; y: number } | null>(null);
   /** The hold already did its work: the click that follows the finger must not open the list too. */
   const opened = useRef(false);
+  const guard = useRef<ReturnType<typeof guardFinger> | null>(null);
   const [holding, setHolding] = useState(false);
 
   function release() {
     window.clearTimeout(timer.current);
     start.current = null;
     // Once it is opening, it stays pressed until the module takes its place.
-    if (!opened.current) setHolding(false);
+    if (opened.current) return;
+    guard.current?.lift();
+    setHolding(false);
   }
-  useEffect(() => () => window.clearTimeout(timer.current), []);
+  useEffect(
+    () => () => {
+      window.clearTimeout(timer.current);
+      // Opening a module also ends here, and then the guard waits for the finger instead.
+      if (!opened.current) guard.current?.lift();
+    },
+    [],
+  );
 
   function press(event: PointerEvent<HTMLButtonElement>) {
     opened.current = false;
@@ -50,12 +61,15 @@ export function ModuleShortcut({
     el.style.setProperty("--touch-x", `${event.clientX - box.left}px`);
     el.style.setProperty("--touch-y", `${event.clientY - box.top}px`);
     start.current = { x: event.clientX, y: event.clientY };
+    guard.current?.lift();
+    guard.current = guardFinger(el);
     setHolding(true);
     // The module gets ready while the finger is still down.
     onPrepare?.();
     void router.preloadRoute({ to }).catch(() => undefined);
     timer.current = window.setTimeout(() => {
       opened.current = true;
+      guard.current?.cover();
       navigator.vibrate?.(18);
       openThrough(el, to);
       navigate({ to }).catch(() => {
