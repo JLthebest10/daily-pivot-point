@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { CalendarDays, ChevronRight, Wallet, CircleCheckBig, ListTodo } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { z } from "zod";
 import { ProductivityHistory } from "@/components/home/ProductivityHistory";
 import { TaskForm, EventForm } from "@/components/PlannerForms";
@@ -13,6 +13,7 @@ import { calculateDayProductivity, type DailyExclusion } from "@/lib/productivit
 import { useToggleCompletion } from "@/components/habits/HabitCheck";
 import { QuickCheckSheet } from "@/components/home/QuickCheckSheet";
 import { DayList } from "@/components/home/DayList";
+import { useHistoryMotion } from "@/hooks/use-history-motion";
 import { MiniCalendar } from "@/components/home/MiniCalendar";
 import { QuickMoney } from "@/components/home/QuickMoney";
 import {
@@ -42,6 +43,8 @@ type Tx = { id: string; amount: number; date: string; type?: string };
 
 function TodayPage() {
   const { history = false } = Route.useSearch();
+  const stage = useRef<HTMLDivElement>(null);
+  useHistoryMotion(stage);
   const [editingTask, setEditingTask] = useState<Task | null>(null);
   const [editingEvent, setEditingEvent] = useState<EventRow | null>(null);
   const [quickPanel, setQuickPanel] = useState<"habits" | "tasks" | null>(null);
@@ -89,6 +92,7 @@ function TodayPage() {
 
   return (
     <>
+      <div ref={stage} className="relative">
       <div hidden={!history} data-testid="today-history">
         <Link to="/hoje" className="mb-5 inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
           <ChevronRight className="size-4 rotate-180" /> Voltar para Hoje
@@ -110,7 +114,7 @@ function TodayPage() {
       <Surface glass="liquid" className="px-4 py-5" data-testid="productivity-card">
         <div className="flex items-center gap-5">
           <Link to="/hoje" search={{ history: true }} aria-label="Ver produtividade do dia" className="shrink-0 rounded-full focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring">
-            <CircularProgress value={productivity} label="do dia" prominent />
+            <span data-ring-home className="block"><CircularProgress value={productivity} label="do dia" prominent /></span>
           </Link>
           <div className="min-w-0 flex-1">
             <Link to="/hoje" search={{ history: true }} className="flex items-center gap-1 text-sm font-semibold">
@@ -204,6 +208,7 @@ function TodayPage() {
         <QuickMoney balance={income - expense} />
       </section>
 
+      </div>
       </div>
 
       <QuickCheckSheet

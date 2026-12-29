@@ -650,6 +650,18 @@
 /* Blocks waiting on the right must not widen the page: phones would push the bar off screen. */
 .module-moving { overflow-x: clip; }
 
+/* Glow around a productivity ring that reached 100%. */
+.ring-halo {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+  box-shadow:
+    0 0 26px color-mix(in oklab, var(--success) 60%, transparent),
+    inset 0 0 22px color-mix(in oklab, var(--success) 34%, transparent);
+}
+
 /* Quick-check sheet: unlayered so it overrides the drawer library's own timing.
    Only transform and opacity move, and nothing here uses a live backdrop blur:
    the frost is a ready-made soft copy of the wallpaper (lib/wallpaper-frost.ts). */
