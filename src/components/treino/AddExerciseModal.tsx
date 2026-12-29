@@ -1,5 +1,15 @@
 import { useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Layers, Plus, Repeat, Search } from "lucide-react";
+import { toast } from "sonner";
+import { currentUserId, db } from "@/lib/db";
+import {
+  MANNEQUINS,
+  hasPicture,
+  mannequinOf,
+  mannequinPath,
+  type Mannequin,
+} from "@/lib/mannequins";
 import { firstReps, normalizeName, type LibraryExercise } from "@/lib/training";
 import {
   FormSheet,
@@ -12,6 +22,21 @@ import {
 import { ExerciseForm } from "./ExerciseForm";
 import { ExerciseMedia, ExerciseThumb } from "./ExerciseMedia";
 import { RestField } from "./RestField";
+
+/** Um exercício pronto do app, ainda fora da biblioteca da pessoa: só entra nela ao ser adicionado. */
+const readyMade = (m: Mannequin): LibraryExercise => ({
+  id: "",
+  name: m.name,
+  muscle_group: m.group,
+  equipment: m.equipment,
+  description: null,
+  default_sets: 3,
+  default_reps: "10",
+  default_rest_sec: 60,
+  media_path: mannequinPath(m.key),
+  media_type: "video",
+  created_at: "",
+});
 
 export type Prescription = { sets: number; reps: string; rest: number; note: string };
 
@@ -27,6 +52,7 @@ export function AddExerciseModal({
   library: LibraryExercise[];
   onAdd: (lib: LibraryExercise, p: Prescription) => Promise<void>;
 }) {
+  const qc = useQueryClient();
   const [creating, setCreating] = useState(false);
   const [q, setQ] = useState("");
   const [picked, setPicked] = useState<LibraryExercise | null>(null);
@@ -51,9 +77,48 @@ export function AddExerciseModal({
     }
   }
 
+  async function saveReady({ id: _, created_at: __, ...values }: LibraryExercise) {
+    const { data, error } = await db
+      .from("exercise_library")
+      .insert({ ...values, user_id: await currentUserId() })
+      .select()
+      .single();
+    if (error) {
+      toast.error(`Não foi possível adicionar. ${error.message}`);
+      throw error;
+    }
+    const saved = data as LibraryExercise;
+    qc.setQueriesData<LibraryExercise[]>({ queryKey: ["exercise_library"] }, (rows) =>
+      rows ? [...rows, saved] : rows,
+    );
+    void qc.invalidateQueries({ queryKey: ["exercise_library"] });
+    // Se faltar internet no passo seguinte, tentar de novo não cria outro igual.
+    setPicked(saved);
+    return saved;
+  }
+
   const wanted = normalizeName(q);
   const found = library.filter((l) =>
     normalizeName(`${l.name} ${l.muscle_group ?? ""}`).includes(wanted),
+  );
+  const owned = new Set(library.map((l) => mannequinOf(l)?.key));
+  const ready = MANNEQUINS.filter(
+    (m) =>
+      !owned.has(m.key) && normalizeName([m.name, m.group, ...m.aka].join(" ")).includes(wanted),
+  );
+  const row = (l: LibraryExercise) => (
+    <li key={l.id || l.name}>
+      <button type="button" onClick={() => choose(l)} className="sheet-action py-2">
+        <ExerciseThumb exercise={l} className="h-13 w-16 rounded-[11px]" />
+        <span className="min-w-0 flex-1">
+          <span className="block break-words leading-snug">{l.name}</span>
+          <span className="block text-sm font-normal text-muted-foreground">
+            {[l.muscle_group, l.equipment].filter(Boolean).join(" · ")}
+          </span>
+        </span>
+        <Plus aria-hidden="true" />
+      </button>
+    </li>
   );
   return (
     <FormSheet
@@ -69,7 +134,7 @@ export function AddExerciseModal({
             e.preventDefault();
             setBusy(true);
             try {
-              await onAdd(picked, {
+              await onAdd(picked.id ? picked : await saveReady(picked), {
                 sets: Math.max(1, Number(p.sets) || 3),
                 reps: p.reps.trim() || String(firstReps(p.reps)),
                 rest: Number(p.rest) || 0,
@@ -83,14 +148,7 @@ export function AddExerciseModal({
             }
           }}
         >
-          {picked.media_path && (
-            <ExerciseMedia
-              path={picked.media_path}
-              type={picked.media_type}
-              name={picked.name}
-              className="rounded-[18px]"
-            />
-          )}
+          {hasPicture(picked) && <ExerciseMedia exercise={picked} className="rounded-[18px]" />}
           <SheetGroup>
             <SheetInput
               icon={Layers}
@@ -145,49 +203,34 @@ export function AddExerciseModal({
               Criar exercício novo
             </SheetAction>
           </SheetGroup>
-          {library.length > 0 && (
+          <SheetGroup>
+            <div className="sheet-row tr-search">
+              <Search aria-hidden="true" />
+              <input
+                type="search"
+                aria-label="Buscar exercício"
+                placeholder="Buscar exercício"
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+              />
+            </div>
+          </SheetGroup>
+          {found.length + ready.length === 0 && (
+            <p className="sheet-note">Nenhum com esse nome. Toque em “Criar exercício novo”.</p>
+          )}
+          {found.length > 0 && (
             <>
-              <SheetGroup>
-                <div className="sheet-row tr-search">
-                  <Search aria-hidden="true" />
-                  <input
-                    type="search"
-                    aria-label="Buscar na biblioteca"
-                    placeholder="Buscar na biblioteca"
-                    value={q}
-                    onChange={(e) => setQ(e.target.value)}
-                  />
-                </div>
-              </SheetGroup>
               <p className="sheet-heading">Sua biblioteca</p>
               <SheetGroup>
-                {found.length === 0 && (
-                  <p className="py-4 text-sm text-muted-foreground">
-                    Nenhum com esse nome. Toque em “Criar exercício novo”.
-                  </p>
-                )}
-                <ul className="divide-y divide-border">
-                  {found.map((l) => (
-                    <li key={l.id}>
-                      <button type="button" onClick={() => choose(l)} className="sheet-action py-2">
-                        <ExerciseThumb
-                          interactive={false}
-                          path={l.media_path}
-                          type={l.media_type}
-                          name={l.name}
-                          className="h-13 w-16 rounded-[11px]"
-                        />
-                        <span className="min-w-0 flex-1">
-                          <span className="block break-words leading-snug">{l.name}</span>
-                          <span className="block text-sm font-normal text-muted-foreground">
-                            {[l.muscle_group, l.equipment].filter(Boolean).join(" · ")}
-                          </span>
-                        </span>
-                        <Plus aria-hidden="true" />
-                      </button>
-                    </li>
-                  ))}
-                </ul>
+                <ul className="divide-y divide-border">{found.map(row)}</ul>
+              </SheetGroup>
+            </>
+          )}
+          {ready.length > 0 && (
+            <>
+              <p className="sheet-heading">Prontos para usar</p>
+              <SheetGroup>
+                <ul className="divide-y divide-border">{ready.map((m) => row(readyMade(m)))}</ul>
               </SheetGroup>
             </>
           )}

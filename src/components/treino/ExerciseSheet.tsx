@@ -12,6 +12,7 @@ import {
 } from "@/lib/training";
 import { pastSeconds, type LoadPoint } from "@/lib/training-plans";
 import { FormSheet, SheetAction, SheetGroup, SheetNote } from "@/components/FormSheet";
+import { hasPicture } from "@/lib/mannequins";
 import { ExerciseMedia } from "./ExerciseMedia";
 import { LoadChart } from "./LoadChart";
 
@@ -71,11 +72,9 @@ function Details({
     .reverse();
   return (
     <div className="grid gap-3.5">
-      {library?.media_path && (
+      {library && hasPicture(library) && (
         <ExerciseMedia
-          path={library.media_path}
-          type={library.media_type}
-          name={exercise.name}
+          exercise={library}
           className="rounded-[18px]"
         />
       )}
