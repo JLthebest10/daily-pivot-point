@@ -103,6 +103,7 @@ export function MiniCalendar({ events, tasks }: { events: Item[]; tasks: Item[] 
           <p data-text="upcoming" className="text-muted-foreground">Nenhum compromisso futuro.</p>
         ) : (
           <ul
+            data-upcoming
             className="max-h-[calc(5.5rem*var(--text-upcoming,1))] space-y-2 overflow-y-auto pr-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           >
             {upcoming.map((e) => {

@@ -139,7 +139,7 @@ function Row({
         <span data-text="tasks" className="day-name">
           <span className="block truncate">{title}</span>
         </span>
-        {time && <span data-text="times" className="num block text-muted-foreground">{time.slice(0, 5)}</span>}
+        {time && <span data-text="times" className="num block w-fit text-muted-foreground">{time.slice(0, 5)}</span>}
       </span>
       {actions.map((action, i) => (
         <span key={i} className="contents">

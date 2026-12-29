@@ -9,6 +9,8 @@ export type Profile = {
   avatar_url: string | null;
   /** How the photo is drawn; null until the person chooses (see `normalizeAvatar`). */
   avatar_settings?: import("@/lib/avatar-particles").AvatarSettings | null;
+  /** Texts of Hoje as the person arranged them; null = the app's own (see `normalizeHomeLayout`). */
+  home_layout?: import("@/lib/home-layout").HomeLayout | null;
   theme: string;
   weekly_workout_goal: number;
   monthly_savings_goal: number;

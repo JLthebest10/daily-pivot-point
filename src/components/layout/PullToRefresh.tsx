@@ -14,7 +14,7 @@ const MIN_SPIN_MS = 700;
 const BACK = "translate .38s cubic-bezier(.22,.8,.24,1)";
 
 /** Things that use the finger themselves. */
-const OWN_GESTURE = ".touch-none, input, textarea, select, [role=slider], [role=dialog]";
+const OWN_GESTURE = ".touch-none, input, textarea, select, [role=slider], [role=dialog], [data-editing]";
 
 /**
  * Pull the page down to refresh it. The page follows the finger with direct style writes (no

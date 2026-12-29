@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { ChevronRight } from "lucide-react";
 import { toast } from "sonner";
 import { useProfile, useUpdateProfile } from "@/hooks/use-profile";
 import { useTheme } from "@/hooks/use-theme";
@@ -237,6 +238,15 @@ function SettingsPage() {
         <div className="mt-3">
           <GlassOpacitySettings />
         </div>
+        <Link to="/hoje" search={{ textos: true }} className="mt-3 block rounded-xl"><Surface className="flex items-center gap-3 px-4 py-4">
+          <span className="min-w-0 flex-1">
+            <span className="block text-sm font-medium">Textos da aba Hoje</span>
+            <span className="mt-1 block text-xs text-muted-foreground">
+              Toque em cada texto da tela para mudar o tamanho e arraste para mudar de lugar.
+            </span>
+          </span>
+          <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
+        </Surface></Link>
       </section>
 
       <SiriSettings />
