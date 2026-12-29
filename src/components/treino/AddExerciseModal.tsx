@@ -3,13 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Layers, Plus, Repeat, Search } from "lucide-react";
 import { toast } from "sonner";
 import { currentUserId, db } from "@/lib/db";
-import {
-  MANNEQUINS,
-  hasPicture,
-  mannequinOf,
-  mannequinPath,
-  type Mannequin,
-} from "@/lib/mannequins";
+import { hasPicture, mannequinPath, splitLibrary, type Mannequin } from "@/lib/mannequins";
 import { firstReps, normalizeName, type LibraryExercise } from "@/lib/training";
 import {
   FormSheet,
@@ -23,7 +17,7 @@ import { ExerciseForm } from "./ExerciseForm";
 import { ExerciseMedia, ExerciseThumb } from "./ExerciseMedia";
 import { RestField } from "./RestField";
 
-/** Um exercício pronto do app, ainda fora da biblioteca da pessoa: só entra nela ao ser adicionado. */
+/** Um exercício pronto do app que a pessoa ainda não usou: só é salvo ao ser adicionado. */
 const readyMade = (m: Mannequin): LibraryExercise => ({
   id: "",
   name: m.name,
@@ -98,14 +92,24 @@ export function AddExerciseModal({
   }
 
   const wanted = normalizeName(q);
-  const found = library.filter((l) =>
+  const split = splitLibrary(library);
+  const found = split.own.filter((l) =>
     normalizeName(`${l.name} ${l.muscle_group ?? ""}`).includes(wanted),
   );
-  const owned = new Set(library.map((l) => mannequinOf(l)?.key));
-  const ready = MANNEQUINS.filter(
-    (m) =>
-      !owned.has(m.key) && normalizeName([m.name, m.group, ...m.aka].join(" ")).includes(wanted),
-  );
+  const ready = split.ready
+    .filter(({ mannequin: m }) =>
+      normalizeName([m.name, m.group, ...m.aka].join(" ")).includes(wanted),
+    )
+    .map(({ mannequin: m, saved }) =>
+      saved
+        ? {
+            ...saved,
+            name: m.name,
+            muscle_group: saved.muscle_group ?? m.group,
+            equipment: saved.equipment ?? m.equipment,
+          }
+        : readyMade(m),
+    );
   const row = (l: LibraryExercise) => (
     <li key={l.id || l.name}>
       <button type="button" onClick={() => choose(l)} className="sheet-action py-2">
@@ -230,7 +234,7 @@ export function AddExerciseModal({
             <>
               <p className="sheet-heading">Prontos para usar</p>
               <SheetGroup>
-                <ul className="divide-y divide-border">{ready.map((m) => row(readyMade(m)))}</ul>
+                <ul className="divide-y divide-border">{ready.map(row)}</ul>
               </SheetGroup>
             </>
           )}

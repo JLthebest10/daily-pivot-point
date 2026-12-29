@@ -54,7 +54,6 @@ export const MANNEQUINS: readonly Mannequin[] = [
     "puxada",
     "puxada frente",
     "puxador",
-    "pulldown",
     "pulley frente",
     "pulley costas",
   ),
@@ -218,7 +217,7 @@ const byKey = new Map(MANNEQUINS.map((x) => [x.key, x]));
 
 /** Palavras que mudam o movimento: sem um boneco que as tenha, é melhor não mostrar nenhum. */
 const OTHER_MOVE =
-  /^(declinad[oa]|inclinad[oa]|diamante|invers[oa]|invertid[oa]|sentad[oa]|sumo|bulgaro|hack|smith|frances|coice|lateral|frontal|concentrad[oa]|pistola|alta|obliquo|bicicleta|cavalinho|punho|unilateral|testa|maquina|supinad[oa])$/;
+  /^(declinad[oa]|inclinad[oa]|diamante|invers[oa]|invertid[oa]|sentad[oa]|sumo|bulgaro|hack|smith|frances|coice|lateral|frontal|concentrad[oa]|pistola|alta|obliquo|bicicleta|cavalinho|punho|unilateral|testa|maquina|supinad[oa]|corda)$/;
 const FILLER = new Set(["de", "do", "da", "na", "no", "com", "em", "a", "o", "e", "para", "the"]);
 const words = (s: string) =>
   normalizeName(s)
@@ -264,6 +263,24 @@ export function mannequinOf(exercise: Shown | null | undefined): Mannequin | und
   return isMannequinPath(exercise.media_path)
     ? byKey.get(exercise.media_path!.slice(PREFIX.length))
     : mannequinByName(exercise.name);
+}
+
+/**
+ * Separa os exercícios do app dos que a pessoa criou. Um exercício salvo com o nome (ou apelido) de um
+ * boneco é o próprio exercício do app: vem junto dele em `saved`, para as cargas continuarem as mesmas.
+ */
+export function splitLibrary<T extends Shown>(library: T[]) {
+  const same = (l: T, name: string) =>
+    words(l.name).sort().join(" ") === words(name).sort().join(" ");
+  const ready = MANNEQUINS.map((mannequin) => {
+    const mine = library.filter((l) => mannequinOf(l)?.key === mannequin.key);
+    const saved = [mannequin.name, ...mannequin.aka]
+      .map((name) => mine.find((l) => same(l, name)))
+      .find(Boolean);
+    return { mannequin, saved };
+  });
+  const taken = new Set(ready.map((r) => r.saved));
+  return { ready, own: library.filter((l) => !taken.has(l)) };
 }
 
 /** O exercício tem o que mostrar: um boneco ou, sem ele, um vídeo ou foto enviado antes. */

@@ -1,6 +1,13 @@
 import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { MANNEQUINS, hasPicture, mannequinByName, mannequinOf, mannequinPath } from "./mannequins";
+import {
+  MANNEQUINS,
+  hasPicture,
+  mannequinByName,
+  mannequinOf,
+  mannequinPath,
+  splitLibrary,
+} from "./mannequins";
 import { MUSCLE_GROUPS } from "./training";
 
 describe("bonecos", () => {
@@ -46,7 +53,24 @@ describe("bonecos", () => {
     "Panturrilha sentado",
     "Crucifixo inclinado",
     "Remada alta",
+    "Pulldown",
+    "Bíceps martelo com corda",
+    "Puxada alta - Unilateral",
   ])("não inventa boneco para %s", (name) => expect(mannequinByName(name)).toBeUndefined());
+  it("os do app ficam sempre todos na lista; os da pessoa, à parte", () => {
+    const lib = ["Pulldown", "Remada Curvada", "Puxada na frente", "Supino", "Supino reto"].map(
+      (name) => ({ name, media_path: null }),
+    );
+    lib.push({ name: "Meu supino", media_path: mannequinPath("supino_reto") as never });
+    const { ready, own } = splitLibrary(lib);
+    expect(ready.map((r) => r.mannequin)).toEqual(MANNEQUINS);
+    const saved = (key: string) => ready.find((r) => r.mannequin.key === key)!.saved?.name;
+    expect(saved("remada_curvada")).toBe("Remada Curvada");
+    expect(saved("puxada_frente")).toBe("Puxada na frente");
+    expect(saved("supino_reto")).toBe("Supino reto");
+    expect(saved("prancha")).toBeUndefined();
+    expect(own.map((l) => l.name)).toEqual(["Pulldown", "Supino", "Meu supino"]);
+  });
   it("a escolha à mão vale mais que o nome, e a mídia antiga aparece só sem boneco", () => {
     expect(mannequinOf({ name: "Supino", media_path: mannequinPath("prancha") })?.key).toBe(
       "prancha",
