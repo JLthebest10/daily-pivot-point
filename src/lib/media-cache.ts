@@ -6,6 +6,8 @@
  * the very first paint already show them; the fresh version replaces it silently.
  */
 export const WALLPAPER_CACHE_KEY = "lifehub-wallpaper-cache";
+/** Tone of that wallpaper: "light"/"dark" for the system one, "photo-light"/"photo-dark" for the user's own. */
+export const WALLPAPER_GROUND_KEY = "lifehub-wallpaper-ground";
 export const PHOTO_CACHE_KEY = "lifehub-photo-cache";
 
 export function readMediaCache(key: string): string | null {

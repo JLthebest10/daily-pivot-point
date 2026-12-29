@@ -33,7 +33,10 @@ import {
   cachePrimaryColor,
   cachedBackgroundColor,
   cachedPrimaryColor,
+  colorForTheme,
+  isDarkTheme,
 } from "@/lib/theme-color";
+import { normalizeBackground } from "@/lib/background";
 import { useQueryClient } from "@tanstack/react-query";
 import { prefetchList } from "@/lib/db";
 import { CradleBar } from "@/components/layout/CradleBar";
@@ -114,7 +117,9 @@ function useBarPath(pathname: string) {
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const { data: profile } = useProfile();
-  const { theme, setTheme } = useTheme();
+  const { dark, setTheme } = useTheme();
+  const photo = normalizeBackground(profile?.background_settings).kind === "image";
+  const systemDark = photo ? null : dark;
   // Apply cached color instantly, then the saved profile color once loaded.
   useEffect(() => {
     applyPrimaryColor(cachedPrimaryColor());
@@ -125,11 +130,11 @@ export function AppShell({ children }: { children: ReactNode }) {
     const c = profile?.primary_color ?? null;
     applyPrimaryColor(c);
     cachePrimaryColor(c);
-    const bg = profile?.background_color ?? null;
+    const bg = colorForTheme(profile?.background_color, isDarkTheme(), photo);
     applyBackgroundColor(bg);
     cacheBackgroundColor(bg);
     applyGlassOpacity(profile?.glass_opacity);
-  }, [profile]);
+  }, [profile, photo, systemDark]);
   // Warm the tab modules' data while idle, so switching tabs is instant.
   useEffect(() => {
     const warm = () => {
@@ -172,9 +177,10 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen">
       <PersonalBackground />
+      <div aria-hidden="true" className="clock-shade" />
       <aside className="glass fixed inset-y-0 left-0 hidden w-60 flex-col border-r border-sidebar-border px-3 py-6 lg:flex">
         <div className="px-3">
-          <img src={CEREBRUM_LOGO} alt="Cerebrum" className="h-10 w-auto" />
+          <img src={CEREBRUM_LOGO} alt="Cerebrum" className="cerebrum-logo h-10 w-auto" />
           <p className="truncate text-xs text-muted-foreground">{profile?.name || "..."}</p>
         </div>
 
@@ -208,9 +214,9 @@ export function AppShell({ children }: { children: ReactNode }) {
             variant="ghost"
             size="icon"
             aria-label="Alternar tema"
-            onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+            onClick={() => setTheme(dark ? "light" : "dark")}
           >
-            {theme === "dark" ? <Sun className="size-4" /> : <Moon className="size-4" />}
+            {dark ? <Sun className="size-4" /> : <Moon className="size-4" />}
           </Button>
           <Button variant="ghost" size="icon" aria-label="Sair da conta" onClick={() => void signOut()}>
             <LogOut className="size-4" />
@@ -220,14 +226,14 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <header className="relative z-30 flex items-center justify-between gap-3 px-5 pb-2 pt-[calc(1.5rem+env(safe-area-inset-top))] lg:hidden" data-testid="floating-header">
         <Link to="/hoje" className="flex min-w-0 items-center gap-2.5 rounded-sm focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring">
-          <img src={CEREBRUM_LOGO} alt="Cerebrum" className="h-11 w-auto shrink-0" />
+          <img src={CEREBRUM_LOGO} alt="Cerebrum" className="cerebrum-logo h-11 w-auto shrink-0" />
         </Link>
         <div className="flex shrink-0 items-center gap-2">
           <button className="flex size-10 items-center justify-center rounded-full border border-foreground/30 bg-transparent transition-colors hover:bg-foreground/5 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring" aria-label="Buscar" onClick={() => setSearchOpen(true)}>
             <Search className="size-5" strokeWidth={1.5} />
           </button>
-          <button className="flex size-10 items-center justify-center rounded-full border border-foreground/30 bg-transparent transition-colors hover:bg-foreground/5 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring" aria-label="Alternar tema" onClick={() => setTheme(theme === "dark" ? "light" : "dark")}>
-            <Moon className="size-5" strokeWidth={1.5} />
+          <button className="flex size-10 items-center justify-center rounded-full border border-foreground/30 bg-transparent transition-colors hover:bg-foreground/5 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring" aria-label="Alternar tema" onClick={() => setTheme(dark ? "light" : "dark")}>
+            {dark ? <Sun className="size-5" strokeWidth={1.5} /> : <Moon className="size-5" strokeWidth={1.5} />}
           </button>
           <button className="flex size-10 items-center justify-center rounded-full border border-foreground/30 bg-transparent transition-colors hover:bg-foreground/5 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring" aria-label="Sair da conta" onClick={() => void signOut()}>
             <LogOut className="size-5" strokeWidth={1.5} />
