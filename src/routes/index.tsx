@@ -1,4 +1,5 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
+import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/")({
   ssr: false,
@@ -17,7 +18,12 @@ export const Route = createFileRoute("/")({
       },
     ],
   }),
-  beforeLoad: () => {
+  beforeLoad: async () => {
+    // Google comes back here with the session in the address: read it before leaving,
+    // because the redirect erases it.
+    if (/[#&?](access_token|code)=/.test(window.location.hash + window.location.search)) {
+      await supabase.auth.getSession().catch(() => null);
+    }
     throw redirect({ to: "/hoje", replace: true });
   },
   component: () => null,

@@ -2,9 +2,8 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { AuthScreen, PasswordField } from "@/components/auth/AuthScreen";
+import { authErrorMessage } from "@/lib/auth-errors";
 
 export const Route = createFileRoute("/redefinir-senha")({
   head: () => ({
@@ -29,7 +28,7 @@ function ResetPage() {
     const { error } = await supabase.auth.updateUser({ password });
     setLoading(false);
     if (error) {
-      toast.error(error.message);
+      toast.error(authErrorMessage(error));
       return;
     }
     toast.success("Senha atualizada.");
@@ -37,24 +36,13 @@ function ResetPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center px-5">
-      <form onSubmit={submit} className="w-full max-w-sm space-y-4">
-        <h1 className="text-2xl font-semibold">Nova senha</h1>
-        <div className="space-y-1.5">
-          <Label htmlFor="pw">Senha</Label>
-          <Input
-            id="pw"
-            type="password"
-            minLength={6}
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-          />
-        </div>
-        <Button type="submit" className="w-full" disabled={loading}>
+    <AuthScreen title="Nova senha" subtitle="Escolha a senha que vai usar a partir de agora.">
+      <form onSubmit={submit} className="mt-5">
+        <PasswordField id="pw" label="Senha" autoComplete="new-password" placeholder="Mínimo de 6 caracteres" value={password} onValue={setPassword} />
+        <button type="submit" disabled={loading} className="auth-submit mt-6">
           {loading ? "Salvando..." : "Salvar senha"}
-        </Button>
+        </button>
       </form>
-    </main>
+    </AuthScreen>
   );
 }
