@@ -14,6 +14,7 @@ import {
   type Row,
 } from "@/lib/db";
 import { cn } from "@/lib/utils";
+import { tapHaptic } from "@/lib/tap-haptic";
 
 const TABLE = "habit_completions";
 
@@ -89,6 +90,7 @@ export function HabitCheck({
   const [pop, setPop] = useState(false);
   return (
     <button
+      ref={tapHaptic}
       aria-label={`${checked ? "Desmarcar" : "Concluir"} ${label}`}
       aria-pressed={checked}
       onClick={() => {

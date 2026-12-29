@@ -1,5 +1,6 @@
 import { Drawer } from "vaul";
 import { useSpringNumber } from "@/components/ui-kit";
+import { tapHaptic } from "@/lib/tap-haptic";
 
 /** Small copy of the day's ring, so the progress stays visible while the sheet covers the screen. */
 function MiniRing({ value }: { value: number }) {
@@ -87,6 +88,7 @@ export function QuickCheckSheet({
                       </span>
                     </span>
                     <button
+                      ref={tapHaptic}
                       type="button"
                       data-vaul-no-drag
                       aria-pressed={item.checked}

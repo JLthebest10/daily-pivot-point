@@ -1,3 +1,5 @@
+import { tapHaptic } from "@/lib/tap-haptic";
+
 /** The round check that fills green (styles: `.day-check`, inside a `.day-list`). */
 export function TaskCheck({
   title,
@@ -10,6 +12,7 @@ export function TaskCheck({
 }) {
   return (
     <button
+      ref={tapHaptic}
       type="button"
       aria-label={`${done ? "Desmarcar" : "Concluir"} ${title}`}
       aria-pressed={done}

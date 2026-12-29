@@ -472,6 +472,11 @@
 /* A comfortable target for the thumb around the small circle. */
 .day-check::after { content: ""; position: absolute; inset: -9px; border-radius: 50%; }
 .day-check:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+/* Over a check on the iPhone, so that the tap itself gives the tick (`tapHaptic`). */
+:has(> .tap-haptic) { position: relative; }
+.tap-haptic { position: absolute; inset: 0; z-index: 1; border-radius: inherit; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.day-check > .tap-haptic { inset: -9px; }
+.tap-haptic > input[type="checkbox"] { position: absolute; width: 1px; height: 1px; margin: 0; visibility: hidden; }
 .day-check > i {
   position: absolute;
   inset: -1.5px;
