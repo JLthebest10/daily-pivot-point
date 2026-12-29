@@ -403,15 +403,35 @@
   .liquid-tab:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
 }
 
-/* Quick-check sheet: unlayered so it overrides the drawer library's own timing. */
-.quick-sheet[data-vaul-drawer][data-state="open"] {
-  animation-duration: 0.62s;
-  animation-timing-function: linear(0, 0.084, 0.267, 0.473, 0.659, 0.807, 0.912, 0.98, 1.018, 1.035, 1.038, 1.034, 1.027, 1.019, 1.012, 1.007, 1.003, 1, 0.999, 0.999, 0.999, 0.999, 0.999, 0.999, 1, 1);
+/* Quick-check sheet: unlayered so it overrides the drawer library's own timing.
+   Only transform and opacity move, and nothing here uses a live backdrop blur:
+   the frost is a ready-made soft copy of the wallpaper (lib/wallpaper-frost.ts). */
+.quick-sheet[data-vaul-drawer] {
+  background-color: var(--background);
+  background-image:
+    linear-gradient(180deg, color-mix(in oklab, var(--glass-highlight) var(--glass-sheen), transparent), transparent 36%),
+    linear-gradient(var(--popover), var(--popover)),
+    linear-gradient(rgb(0 0 0 / 0.45), rgb(0 0 0 / 0.45)),
+    var(--wallpaper-frost, none);
+  background-size: cover;
+  background-position: center bottom;
+  background-repeat: no-repeat;
+  backdrop-filter: none;
+  backface-visibility: hidden;
 }
-.quick-sheet[data-vaul-drawer][data-state="closed"] {
-  animation-duration: 0.34s;
-  animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.4);
+/* The library hangs a strip twice the sheet's height below it; a short one covers an upward drag. */
+.quick-sheet[data-vaul-drawer]::after { height: 96px; }
+.quick-sheet[data-vaul-drawer][data-state="open"],
+.quick-sheet-veil[data-vaul-overlay][data-state="open"] {
+  animation-duration: 0.46s;
+  animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
 }
+.quick-sheet[data-vaul-drawer][data-state="closed"],
+.quick-sheet-veil[data-vaul-overlay][data-state="closed"] {
+  animation-duration: 0.32s;
+  animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+}
+.quick-sheet-veil { will-change: opacity; }
 /* Keep the draw easing bounded: a spring on dashoffset overshoots zero and
    makes the dashed stroke erase/reappear. Spring motion belongs on scale. */
 .quick-check-mark {

@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { memo, useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useList } from "@/lib/db";
 import { MONTHS, WEEKDAYS, toISODate } from "@/lib/format";
@@ -50,7 +50,8 @@ function Ring({ value, day, muted }: { value: number; day: number; muted: boolea
   );
 }
 
-export function ProductivityHistory() {
+/** Memoised: it stays mounted (hidden) inside Hoje and must not redraw with every tap there. */
+export const ProductivityHistory = memo(function ProductivityHistory() {
   const now = new Date();
   const [cursor, setCursor] = useState(new Date(now.getFullYear(), now.getMonth(), 1));
   const [selected, setSelected] = useState<string | null>(null);
@@ -198,4 +199,4 @@ export function ProductivityHistory() {
       )}
     </>
   );
-}
+});
