@@ -118,7 +118,9 @@ function CalendarPage() {
         subtitle={
           view === "year"
             ? String(cursor.getFullYear())
-            : `${MONTHS[cursor.getMonth()]} de ${cursor.getFullYear()}`
+            : view === "week"
+              ? weekRange(selected)
+              : `${MONTHS[cursor.getMonth()]} de ${cursor.getFullYear()}`
         }
         action={
           <Button
@@ -263,7 +265,7 @@ function CalendarPage() {
           </div>
         </Surface>
       ) : view === "week" ? (
-        <WeekColumns
+        <WeekMosaic
           selected={selected}
           itemsFor={byDate}
           tasksFor={tasksByDate}
@@ -295,9 +297,26 @@ function CalendarPage() {
 }
 
 
-/** Semana inteira de relance: sete colunas verticais lado a lado,
- *  segunda a domingo, cards altos de vidro com a mesma altura. */
-function WeekColumns({
+/** Monday to Sunday of the week that contains `iso`. */
+function weekDays(iso: string) {
+  const base = fromISODate(iso);
+  const monday = addDays(base, -((base.getDay() + 6) % 7));
+  return Array.from({ length: 7 }, (_, i) => toISODate(addDays(monday, i)));
+}
+
+/** "28 de dezembro a 3 de janeiro" */
+function weekRange(iso: string) {
+  const days = weekDays(iso);
+  const [first, last] = [days[0]!, days[6]!].map(fromISODate) as [Date, Date];
+  const month = (d: Date) => MONTHS[d.getMonth()]!.toLowerCase();
+  const start =
+    first.getMonth() === last.getMonth() ? first.getDate() : `${first.getDate()} de ${month(first)}`;
+  return `${start} a ${last.getDate()} de ${month(last)}`;
+}
+
+/** Semana inteira de relance: um dia em destaque (hoje, ou segunda nas outras
+ *  semanas) e os outros seis em cartões, na ordem. Tocar num dia abre a aba Dia. */
+function WeekMosaic({
   selected,
   itemsFor,
   tasksFor,
@@ -308,77 +327,79 @@ function WeekColumns({
   tasksFor: (iso: string) => Task[];
   onPick: (iso: string) => void;
 }) {
-  // Segunda-feira da semana do dia selecionado.
-  const base = fromISODate(selected);
-  const monday = addDays(base, -((base.getDay() + 6) % 7));
-  const days = Array.from({ length: 7 }, (_, i) => toISODate(addDays(monday, i)));
+  const days = weekDays(selected);
   const today = toISODate();
+  const featured = days.includes(today) ? today : days[0]!;
   return (
-    <div className="-mx-2 grid grid-cols-7 items-stretch gap-0.5">
-      {days.map((iso) => {
+    <div className="grid grid-cols-2 gap-2">
+      {[featured, ...days.filter((iso) => iso !== featured)].map((iso) => {
         const d = fromISODate(iso);
-        const isToday = iso === today;
+        const big = iso === featured;
+        const holidays = holidaysOn(iso).map((h) => h.name).join(" · ");
+        // Pending first, then by time; anything without a time leads its group.
         const items = [
           ...itemsFor(iso).map((e) => ({ id: e.id, time: e.start_time ?? "", title: e.title, done: false })),
           ...tasksFor(iso).map((t) => ({ id: t.id, time: t.due_time ?? "", title: t.title, done: t.done })),
-        ].sort((a, b) => a.time.localeCompare(b.time));
+        ].sort((a, b) => Number(a.done) - Number(b.done) || a.time.localeCompare(b.time));
+        const lines = big ? 5 : 3;
+        const shown = items.length > lines ? items.slice(0, lines - 1) : items;
         return (
           <div
             key={iso}
             className={cn(
-              "flex min-h-[64dvh] min-w-0 flex-col overflow-hidden rounded-md border px-1 py-3 backdrop-blur-md",
-              isToday
-                ? "border-white/50 bg-black/40"
-                : "border-white/15 bg-black/30",
+              "relative min-w-0 rounded-xl transition-transform active:scale-[0.98]",
+              big && "col-span-2",
+              iso === today && "ring-1 ring-foreground/60",
             )}
           >
+            <Surface
+              glass="liquid"
+              className={cn("h-full overflow-hidden px-3 py-2.5", big ? "min-h-[10.25rem]" : "min-h-28")}
+            >
+              <div className="mb-1 flex items-center gap-1.5">
+                <span className={cn("num text-[22px] font-semibold leading-[26px]", holidays && "text-overdue")}>
+                  {d.getDate()}
+                </span>
+                <span className="pt-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                  {WEEKDAYS[d.getDay()]}
+                </span>
+                {holidays && (
+                  <span className="min-w-0 truncate pt-1 text-[11px] text-overdue" title={holidays}>
+                    {holidays}
+                  </span>
+                )}
+                {iso === today && (
+                  <span className="ml-auto shrink-0 rounded-full bg-primary px-2.5 py-0.5 text-[11px] font-semibold text-primary-foreground">
+                    Hoje
+                  </span>
+                )}
+              </div>
+              {items.length === 0 && <p className="text-[13px] text-muted-foreground">Livre</p>}
+              {shown.map((it) => (
+                <p
+                  key={it.id}
+                  className={cn(
+                    "flex min-w-0 items-baseline leading-[21px]",
+                    big ? "gap-1.5 text-sm" : "gap-0.5 text-[13px]",
+                    it.done && "text-muted-foreground",
+                  )}
+                >
+                  <span className="num w-[38px] shrink-0 text-xs font-semibold opacity-80">
+                    {it.time ? it.time.slice(0, 5) : <span aria-hidden>·</span>}
+                  </span>
+                  <span className={cn("min-w-0 truncate", it.done && "line-through")}>{it.title}</span>
+                </p>
+              ))}
+              {items.length > lines && (
+                <p className="text-[13px] leading-[21px] text-muted-foreground">+{items.length - shown.length}</p>
+              )}
+            </Surface>
             <button
               type="button"
               onClick={() => onPick(iso)}
-              aria-label={longDate(d)}
-              className="plain-control flex flex-col items-center border-0 bg-transparent p-0 shadow-none backdrop-filter-none"
-            >
-              <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                {WEEKDAYS[d.getDay()]}
-              </span>
-              <span className="num mt-0.5 text-xl font-bold leading-none">{d.getDate()}</span>
-              {isToday && (
-                <span className="mt-1.5 rounded-full bg-white px-1.5 py-px text-[9px] font-semibold text-black">
-                  Hoje
-                </span>
-              )}
-            </button>
-            <div className="mt-3 flex min-w-0 flex-col gap-1.5">
-              {items.map((it) => (
-                <div
-                  key={it.id}
-                  role="button"
-                  tabIndex={0}
-                  onClick={() => onPick(iso)}
-                  className="min-w-0 cursor-pointer overflow-hidden rounded-md border border-white/15 bg-white/10 px-1 py-1.5 backdrop-blur-md"
-                >
-                  {it.time && (
-                    <span className="num block text-center text-[10px] font-bold text-white">
-                      {it.time}
-                    </span>
-                  )}
-                  <span
-                    style={{
-                      display: "-webkit-box",
-                      WebkitLineClamp: 2,
-                      WebkitBoxOrient: "vertical",
-                      overflow: "hidden",
-                    }}
-                    className={cn(
-                      "text-center text-[10px] leading-tight text-foreground/85",
-                      it.done && "text-muted-foreground line-through",
-                    )}
-                  >
-                    {it.title}
-                  </span>
-                </div>
-              ))}
-            </div>
+              aria-label={`Abrir ${longDate(d)}`}
+              className="plain-control absolute inset-0 rounded-xl focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+            />
           </div>
         );
       })}
