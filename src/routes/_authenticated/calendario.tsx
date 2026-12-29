@@ -275,8 +275,6 @@ function CalendarPage() {
         />
       ) : (
         <DayCarousel
-          key={view}
-          mode={view}
           selected={selected}
           onSelect={(iso) => {
             setSelected(iso);
@@ -388,10 +386,10 @@ function WeekColumns({
   );
 }
 
+const CARD_GAP = 12; // px, the scroller's gap-3
 const CAROUSEL_SPAN = 60; // days rendered each side of the anchor; recenters before running out
 
 function DayCarousel({
-  mode,
   selected,
   onSelect,
   itemsFor,
@@ -400,7 +398,6 @@ function DayCarousel({
   onEditTask,
   onRemove,
 }: {
-  mode: "week" | "day";
   selected: string;
   onSelect: (iso: string) => void;
   itemsFor: (iso: string) => EventRow[];
@@ -411,6 +408,7 @@ function DayCarousel({
 }) {
   const scroller = useRef<HTMLDivElement>(null);
   const cards = useRef(new Map<string, HTMLDivElement>());
+  const dots = useRef<HTMLDivElement>(null);
   const [anchor, setAnchor] = useState(selected);
   const [center, setCenter] = useState(selected);
   const settleTimer = useRef<number | undefined>(undefined);
@@ -477,17 +475,35 @@ function DayCarousel({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [anchor]);
 
-  /** Scale/opacity from distance to center: transform+opacity only, no blur. */
+  /**
+   * Scale/opacity from distance to center: transform+opacity only, no blur.
+   * The week dots follow the same scroll position, so they move with the finger.
+   */
   const paint = useCallback(() => {
     const box = scroller.current;
     if (!box) return;
     const mid = box.scrollLeft + box.clientWidth / 2;
-    for (const el of cards.current.values()) {
+    let weekday = 0;
+    let nearest = Infinity;
+    for (const [iso, el] of cards.current) {
+      const offset = (mid - el.offsetLeft - el.clientWidth / 2) / (el.clientWidth + CARD_GAP);
+      if (Math.abs(offset) < nearest) {
+        nearest = Math.abs(offset);
+        weekday = fromISODate(iso).getDay() + offset;
+      }
       const d = Math.abs(el.offsetLeft + el.clientWidth / 2 - mid) / el.clientWidth;
       const t = Math.min(d, 1);
       el.style.transform = `scale(${1 - t * 0.06})`;
       el.style.opacity = String(1 - t * 0.45);
     }
+    Array.from(dots.current?.children ?? []).forEach((dot, i) => {
+      // Circular distance: Saturday hands over to Sunday like any other day.
+      const away = Math.abs(((weekday - i + 10.5) % 7) - 3.5);
+      const active = Math.max(0, 1 - away);
+      const { style } = dot as HTMLElement;
+      style.width = `${6 + active * 14}px`;
+      style.opacity = String(0.3 + active * 0.7);
+    });
   }, []);
 
   const onScroll = () => {
@@ -516,11 +532,6 @@ function DayCarousel({
     }, 90);
   };
 
-  const weekDots = useMemo(() => {
-    const start = startOfWeek(fromISODate(center));
-    return Array.from({ length: 7 }, (_, i) => toISODate(addDays(start, i)));
-  }, [center]);
-
   return (
     <div className="-mx-4">
       <div
@@ -539,7 +550,6 @@ function DayCarousel({
           >
             <DayCard
               date={fromISODate(iso)}
-              expanded={mode === "day"}
               items={itemsFor(iso)}
               tasks={tasksFor(iso)}
               onEdit={onEdit}
@@ -549,26 +559,18 @@ function DayCarousel({
           </div>
         ))}
       </div>
-      {mode === "week" && (
-        <div className="mt-1 flex items-center justify-center gap-1.5" aria-hidden>
-          {weekDots.map((iso) => (
-            <span
-              key={iso}
-              className={cn(
-                "rounded-full transition-all duration-300",
-                iso === center ? "h-1.5 w-5 bg-foreground" : "size-1.5 bg-foreground/30",
-              )}
-            />
-          ))}
-        </div>
-      )}
+      {/* One dot per weekday (Sunday first); size and opacity are set by `paint`. */}
+      <div ref={dots} data-testid="day-dots" className="mt-1 flex items-center justify-center gap-1.5" aria-hidden>
+        {WEEKDAYS.map((d) => (
+          <span key={d} className="h-1.5 w-1.5 rounded-full bg-foreground opacity-30" />
+        ))}
+      </div>
     </div>
   );
 }
 
 function DayCard({
   date,
-  expanded,
   items,
   tasks,
   onRemove,
@@ -576,7 +578,6 @@ function DayCard({
   onEditTask,
 }: {
   date: Date;
-  expanded: boolean;
   items: EventRow[];
   tasks: Task[];
   onRemove: (id: string) => void;
@@ -591,8 +592,8 @@ function DayCard({
     <Surface
       glass="liquid"
       className={cn(
-        "flex flex-col p-5",
-        expanded ? "min-h-[62dvh]" : "min-h-[52dvh]",
+        // Fixed height: a full day scrolls inside, so the dots stay right below the card.
+        "flex h-[max(52dvh,22rem)] flex-col p-5",
         isToday && "ring-1 ring-foreground/60",
       )}
     >
@@ -627,7 +628,7 @@ function DayCard({
       {empty ? (
         <p className="mt-8 text-center text-sm text-muted-foreground">Nada agendado.</p>
       ) : (
-        <ul className="mt-5 space-y-1">
+        <ul className="mt-5 min-h-0 flex-1 space-y-1 overflow-y-auto">
           {items.map((e) => (
             <li key={e.id} className="group flex items-center gap-3 rounded-xl px-2 py-2">
               <span className="num w-12 shrink-0 text-sm font-semibold">{e.start_time ?? "--:--"}</span>
