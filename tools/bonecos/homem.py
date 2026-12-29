@@ -48,6 +48,14 @@ for L,sg in LADO.items():
     rep[L].update(Q0=Q0,G=G,T=T,B=B,uk=uk,sk=sk,fk=orto(toe,uk),fs=orto(toe,sk),lt=np.linalg.norm(G-Q0),ls=np.linalg.norm(T-G),toe=toe)
 def ik(A,B,l1,l2,polo):
     k=B-A;D=np.linalg.norm(k);D2=min(D,(l1+l2)*.9985);k=k/max(D,1e-9);a=(l1*l1-l2*l2+D2*D2)/(2*D2);h=np.sqrt(max(0,l1*l1-a*a));p=orto(polo,k);return A+k*a+p*h,A+k*D2,D-D2
+import os
+BM=None
+if os.path.exists('bermuda.npz'):
+    BM={k:v_ for k,v_ in np.load('bermuda.npz').items()};_e=BM['E'];_n=len(BM['P']);BMA=sp.csr_matrix((np.ones(len(_e)*2,np.float32),(np.r_[_e[:,0],_e[:,1]],np.r_[_e[:,1],_e[:,0]])),(_n,)*2);BMA=(sp.diags(1/np.maximum(np.asarray(BMA.sum(1)).ravel(),1))@BMA).astype(np.float32).tocsr()
+    BMm=(ss(BM['P'][:,2],BM['bainha']+.01,BM['bainha']+.06)*(1-ss(BM['P'][:,2],BM['cint']-.05,BM['cint']-.01)))[:,None].astype(np.float32)
+    # o corpo por baixo do tecido não é desenhado
+    _d=np.array([any(q in nomes[i] for q in('arm','hand','index','middle','ring','pinky','thumb','clav')) for i in W0.argmax(1)]);_co=~_d&(P0[:,2]>BM['bainha']+.045)&(P0[:,2]<BM['cint']-.022);QV=Q[~_co[Q].all(1)]
+else: QV=Q
 class Aviso(list): pass
 avisos=Aviso()
 def posa(p,forca=1.0,ativos=()):
@@ -140,13 +148,19 @@ def posa(p,forca=1.0,ativos=()):
                 k=IB.get((pn,K-1),IB.get((pn,0)))
                 if qs[i,:4]@qs[k,:4]<0: qs[i]*=-1
             if j and qs[i,:4]@qs[i-1,:4]<0: qs[i]*=-1
-    B=WB@qs.astype(np.float32);nr=np.linalg.norm(B[:,:4],axis=1,keepdims=True);B/=nr;w,a=B[:,:1],B[:,1:4];w2,b=B[:,4:5],B[:,5:]
+    def pele(pesos,Pv):
+        B=pesos@qs.astype(np.float32);B/=np.linalg.norm(B[:,:4],axis=1,keepdims=True);w,a=B[:,:1],B[:,1:4];w2,b=B[:,4:5],B[:,5:]
+        return Pv+2*np.cross(a,np.cross(a,Pv)+w*Pv)+2*(w*b-w2*a+np.cross(a,b))
     inc=np.zeros(len(P0),np.float32)
     for L,sg in LADO.items():
         md=(P0[:,0]*sg>0);fl=np.clip(inf['cot'+L]/130,0,1);inc+=md*(mm['biceps']*.013*fl+mm['triceps']*.007*(1-fl)*forca)
         inc+=md*mm['posterior']*.006*np.clip(inf['joe'+L]/110,0,1)
     for k in ativos: inc+=mm[k]*.0045*forca
     Pv=P0+N0*inc[:,None]
-    r_=Pv+2*np.cross(a,np.cross(a,Pv)+w*Pv);Pn=r_+2*(w*b-w2*a+np.cross(a,b))
+    Pn=pele(WB,Pv)
     for _ in range(10): Pn+=(mist[:,None]*.55)*(Adj@Pn-Pn)
+    if BM is not None:
+        r_=pele(BM['W'],BM['P'])
+        for _ in range(24): r_+=BMm*.5*(BMA@r_-r_)
+        inf['roupa']=r_
     return Pn,inf

@@ -3,7 +3,7 @@ import sys,numpy as np,cena,ex,homem as h,apar,bpy
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 KS=sys.argv[3:] or list(ex.EX);P,N=int(sys.argv[1]),int(sys.argv[2]);n=6
-F=[list(q) if q[2]!=q[3] else list(q[:3]) for q in h.Q.tolist()];dono=np.array([str(h.nomes[i]) for i in h.W0.argmax(1)]);mao=np.array([any(q in d for q in('hand','index','middle','ring','pinky','thumb')) for d in dono])
+F=[list(q) if q[2]!=q[3] else list(q[:3]) for q in np.r_[h.QV,h.BM['T']+len(h.P0)].tolist()];dono=np.array([str(h.nomes[i]) for i in h.W0.argmax(1)]+['bermuda']*len(h.BM['P']));mao=np.array([any(q in d for q in('hand','index','middle','ring','pinky','thumb')) for d in dono])
 AN=np.array(['lowerarm' in d for d in dono]);MA=mao;BR=AN|MA;UA=np.array(['upperarm' in d or 'clav' in d for d in dono]);_x=BR|UA;_y=np.array(['upperarm' in d for d in dono]);CO=[f for f in F if not _x[f].any()];BRf=[f for f in F if _y[f].all()]
 def parte(i): return str(dono[i])
 def amostra(o,dg):
@@ -17,14 +17,14 @@ def amostra(o,dg):
 for k in KS[P::N]:
     cena.nova((64,44),1);apar.MT.clear();q=ex.EX[k]['monta']();pior={};cot=[]
     for i in range(n+1):
-        t=i/n;p=q(t);Pv,f=h.posa(p);p.get('depois') and p['depois'](f);bpy.context.view_layer.update();dg=bpy.context.evaluated_depsgraph_get();cot.append(f['cot_l'])
+        t=i/n;p=q(t);Pv,f=h.posa(p);p.get('depois') and p['depois'](f);Pv=np.r_[Pv,f['roupa']];usa=np.zeros(len(Pv),bool);usa[np.concatenate(F)]=1;bpy.context.view_layer.update();dg=bpy.context.evaluated_depsgraph_get();cot.append(f['cot_l'])
         T=BVHTree.FromPolygons(Pv.tolist(),F);
         def anota(m,x,j):
-            if mao[j]: return
+            if mao[j] or not usa[j]: return
             c=(m,parte(j))
             if x>pior.get(c,(0,))[0]: pior[c]=(x,t,o.name)
         from scipy.spatial import cKDTree
-        kd=cKDTree(Pv)
+        kd=cKDTree(Pv[usa])
         # braço e mão dentro do próprio corpo
         for br,al in((BR,CO),(MA|AN,BRf)):
             Tc=BVHTree.FromPolygons(Pv.tolist(),al)

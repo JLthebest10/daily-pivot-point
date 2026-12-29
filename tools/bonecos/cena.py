@@ -22,3 +22,16 @@ def luz(pos,alvo,tam,pot,cor=(1,1,1)):
 def camera(pos,alvo,lente=55):
     c=bpy.data.cameras.new('c');c.lens=lente;o=bpy.data.objects.new('c',c);bpy.context.collection.objects.link(o);o.location=pos;o.rotation_euler=(Vector(alvo)-Vector(pos)).to_track_quat('-Z','Y').to_euler();bpy.context.scene.camera=o;return o
 def grava(f): bpy.context.scene.render.filepath=f;bpy.ops.render.render(write_still=True)
+
+def bermuda(BM):
+    P=BM['P'];me=bpy.data.meshes.new('bermuda');me.from_pydata(P.tolist(),[],[list(q) if q[2]!=q[3] else list(q[:3]) for q in BM['T'].tolist()]);me.polygons.foreach_set('use_smooth',[True]*len(me.polygons))
+    o=bpy.data.objects.new('bermuda',me);bpy.context.collection.objects.link(o);a=me.attributes.new('rep','FLOAT_VECTOR','POINT');a.data.foreach_set('vector',P.ravel())
+    m=bpy.data.materials.new('tecido');m.use_nodes=True;nt=m.node_tree;b=nt.nodes['Principled BSDF'];L=nt.links.new;at=nt.nodes.new('ShaderNodeAttribute');at.attribute_name='rep'
+    b.inputs['Roughness'].default_value=.66;b.inputs['Sheen Weight'].default_value=.05;b.inputs['Sheen Roughness'].default_value=.45;b.inputs['Specular IOR Level'].default_value=.25
+    # cós: faixa um pouco mais clara; dobras leves do tecido
+    sx=nt.nodes.new('ShaderNodeSeparateXYZ');L(at.outputs['Vector'],sx.inputs[0]);cr=nt.nodes.new('ShaderNodeMapRange');L(sx.outputs[2],cr.inputs[0]);z=float(BM['cint'])-.034
+    for i,x in enumerate((z-.0015,z+.0015,0,1)): cr.inputs[i+1].default_value=x
+    mx=nt.nodes.new('ShaderNodeMix');mx.data_type='RGBA';L(cr.outputs[0],mx.inputs[0]);mx.inputs[6].default_value=(.0042,.0042,.0046,1);mx.inputs[7].default_value=(.0095,.0095,.0105,1);L(mx.outputs[2],b.inputs['Base Color'])
+    mp=nt.nodes.new('ShaderNodeMapping');L(at.outputs['Vector'],mp.inputs[0]);mp.inputs['Scale'].default_value=(17,17,5);no=nt.nodes.new('ShaderNodeTexNoise');L(mp.outputs[0],no.inputs['Vector']);no.inputs['Scale'].default_value=1;no.inputs['Detail'].default_value=1.5
+    bp=nt.nodes.new('ShaderNodeBump');bp.inputs['Strength'].default_value=.55;bp.inputs['Distance'].default_value=.012;L(no.outputs[0],bp.inputs['Height']);L(bp.outputs[0],b.inputs['Normal'])
+    me.materials.append(m);s=o.modifiers.new('s','SOLIDIFY');s.thickness=.0035;s.offset=-1;return o

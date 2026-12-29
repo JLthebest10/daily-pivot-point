@@ -1,11 +1,11 @@
 import sys,os,time,numpy as np,cena,homem as h,ex,apar,bpy
 def prepara(k,res,am):
-    e=ex.EX[k];s=cena.nova(res,am);apar.MT.clear();apar.estudio(e['foco'],e['cam'],e['lente']);q=e['monta']();o=cena.corpo(h.P0,h.Q)
-    base=np.full((len(h.P0),3),1.)*np.array([.095,.095,.102]);sh=h.mm['short'][:,None];base=base*(1-sh)+.012*sh
-    a=np.max([h.mm[x] for x in e['musc']],0)[:,None];b=np.max([h.mm[x] for x in e['mais']],0)[:,None]*(1-a) if e['mais'] else 0*a
+    e=ex.EX[k];s=cena.nova(res,am);apar.MT.clear();apar.estudio(e['foco'],e['cam'],e['lente']);q=e['monta']();o=cena.corpo(h.P0,h.QV)
+    ro=cena.bermuda(h.BM);cena.pinta(o,np.full((len(h.P0),3),1.)*np.array([.118,.118,.126]))
     def quadro(t):
-        p=q(t);P,inf=h.posa(p,.5+.5*t,e['musc']);p.get('depois') and p['depois'](inf);o.data.vertices.foreach_set('co',P.astype(np.float32).ravel());o.data.update()
-        g=.80+.12*t;c=base*(1-b*.20)+.75*b*.20;cena.pinta(o,c*(1-a)+g*a);return inf
+        p=q(t);P,inf=h.posa(p,.5+.5*t,e['musc']);p.get('depois') and p['depois'](inf)
+        for ob,V in((o,P),(ro,inf['roupa'])): ob.data.vertices.foreach_set('co',V.astype(np.float32).ravel());ob.data.update()
+        return inf
     return quadro
 if __name__=='__main__':
     os.makedirs('q',exist_ok=True)
