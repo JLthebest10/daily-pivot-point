@@ -126,6 +126,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       prefetchList(queryClient, "events", { order: { column: "date" } });
       prefetchList(queryClient, "workouts", { order: { column: "created_at" } });
       prefetchList(queryClient, "exercises");
+      prefetchList(queryClient, "training_plans", { order: { column: "created_at" } });
       prefetchList(queryClient, "habits", { eq: { archived: false } });
     };
     const idle = window.requestIdleCallback ? window.requestIdleCallback(warm, { timeout: 2000 }) : window.setTimeout(warm, 800);

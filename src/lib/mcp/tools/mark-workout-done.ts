@@ -16,12 +16,12 @@ export default defineTool({
   handler: async (a, ctx) => {
     const { db, userId } = caller(ctx);
     const today = todayISO();
-    const { list, names } = await workoutNames(db);
+    const { list, due: dueOn, names } = await workoutNames(db);
     const options = list.map((w) => `${w.name} (${w.id})`).join(", ") || "nenhum treino cadastrado";
     let workout = a.treino_id ? list.find((w) => w.id === a.treino_id) : undefined;
     if (a.treino_id && !workout) throw new ToolError(`Treino não encontrado com esse id. Treinos cadastrados: ${options}.`);
     if (!workout) {
-      const due = list.filter((w) => w.weekdays.includes(weekdayOf(today)));
+      const due = dueOn(weekdayOf(today));
       if (due.length !== 1) {
         throw new ToolError(
           `${due.length === 0 ? "Não há treino programado para hoje" : "Há mais de um treino programado para hoje"}. Informe treino_id. Treinos cadastrados: ${options}.`,

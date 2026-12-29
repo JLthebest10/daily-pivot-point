@@ -53,6 +53,8 @@ export type SetLog = {
   weight: number;
   reps: number;
   done: boolean;
+  /** Segundos de treino, sem as pausas, quando a série foi concluída. */
+  done_sec?: number | null;
   date: string;
   created_at: string;
 };
@@ -67,7 +69,13 @@ export type Session = {
   created_at: string;
 };
 
-export type DraftRow = { id?: string; weight: string; reps: string; done: boolean };
+export type DraftRow = {
+  id?: string;
+  weight: string;
+  reps: string;
+  done: boolean;
+  sec?: number | null;
+};
 
 /** Aceita "32,5" ou "32.5". Vazio ou inválido → null. */
 export function parseDecimal(s: string): number | null {
@@ -169,6 +177,7 @@ export function buildDraft(
         weight: formatDecimal(saved.weight),
         reps: String(saved.reps),
         done: saved.done,
+        sec: saved.done_sec ?? null,
       });
       continue;
     }
@@ -183,7 +192,12 @@ export function buildDraft(
 }
 
 /** Tempo decorrido com pausas. */
-export function elapsedMs(startedAt: string, pausedMs: number, pausedAt: number | null, now: number) {
+export function elapsedMs(
+  startedAt: string,
+  pausedMs: number,
+  pausedAt: number | null,
+  now: number,
+) {
   const end = pausedAt ?? now;
   return Math.max(0, end - Date.parse(startedAt) - pausedMs);
 }

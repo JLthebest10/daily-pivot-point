@@ -43,10 +43,12 @@ import { Route as AuthenticatedHabitosIndexRouteImport } from './routes/_authent
 import { Route as AuthenticatedHabitosIdRouteImport } from './routes/_authenticated/habitos.$id'
 import { Route as AuthenticatedTreinoIndexRouteImport } from './routes/_authenticated/treino.index'
 import { Route as AuthenticatedTreinoIdRouteImport } from './routes/_authenticated/treino.$id'
+import { Route as AuthenticatedTreinoEvolucaoRouteImport } from './routes/_authenticated/treino.evolucao'
 import { Route as AuthenticatedTreinoExerciciosRouteImport } from './routes/_authenticated/treino.exercicios'
 import { Route as AuthenticatedViolaoIndexRouteImport } from './routes/_authenticated/violao.index'
 import { Route as AuthenticatedViolaoIdRouteImport } from './routes/_authenticated/violao.$id'
 import { Route as AuthenticatedViolaoAcordesRouteImport } from './routes/_authenticated/violao.acordes'
+import { Route as AuthenticatedTreinoFichaIdRouteImport } from './routes/_authenticated/treino.ficha.$id'
 import { Route as ApiPublicSiriEventsRouteImport } from './routes/api/public/siri/events'
 
 const IndexRoute = IndexRouteImport.update({
@@ -229,6 +231,12 @@ const AuthenticatedTreinoIdRoute = AuthenticatedTreinoIdRouteImport.update({
   path: '/treino/$id',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedTreinoEvolucaoRoute =
+  AuthenticatedTreinoEvolucaoRouteImport.update({
+    id: '/treino/evolucao',
+    path: '/treino/evolucao',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedTreinoExerciciosRoute =
   AuthenticatedTreinoExerciciosRouteImport.update({
     id: '/treino/exercicios',
@@ -250,6 +258,12 @@ const AuthenticatedViolaoAcordesRoute =
   AuthenticatedViolaoAcordesRouteImport.update({
     id: '/violao/acordes',
     path: '/violao/acordes',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedTreinoFichaIdRoute =
+  AuthenticatedTreinoFichaIdRouteImport.update({
+    id: '/treino/ficha/$id',
+    path: '/treino/ficha/$id',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const ApiPublicSiriEventsRoute = ApiPublicSiriEventsRouteImport.update({
@@ -286,6 +300,7 @@ export interface FileRoutesByFullPath {
   '/flashcards/$id': typeof AuthenticatedFlashcardsIdRoute
   '/habitos/$id': typeof AuthenticatedHabitosIdRoute
   '/treino/$id': typeof AuthenticatedTreinoIdRoute
+  '/treino/evolucao': typeof AuthenticatedTreinoEvolucaoRoute
   '/treino/exercicios': typeof AuthenticatedTreinoExerciciosRoute
   '/violao/$id': typeof AuthenticatedViolaoIdRoute
   '/violao/acordes': typeof AuthenticatedViolaoAcordesRoute
@@ -296,6 +311,7 @@ export interface FileRoutesByFullPath {
   '/habitos/': typeof AuthenticatedHabitosIndexRoute
   '/treino/': typeof AuthenticatedTreinoIndexRoute
   '/violao/': typeof AuthenticatedViolaoIndexRoute
+  '/treino/ficha/$id': typeof AuthenticatedTreinoFichaIdRoute
   '/api/public/siri/events': typeof ApiPublicSiriEventsRoute
 }
 export interface FileRoutesByTo {
@@ -326,6 +342,7 @@ export interface FileRoutesByTo {
   '/flashcards/$id': typeof AuthenticatedFlashcardsIdRoute
   '/habitos/$id': typeof AuthenticatedHabitosIdRoute
   '/treino/$id': typeof AuthenticatedTreinoIdRoute
+  '/treino/evolucao': typeof AuthenticatedTreinoEvolucaoRoute
   '/treino/exercicios': typeof AuthenticatedTreinoExerciciosRoute
   '/violao/$id': typeof AuthenticatedViolaoIdRoute
   '/violao/acordes': typeof AuthenticatedViolaoAcordesRoute
@@ -336,6 +353,7 @@ export interface FileRoutesByTo {
   '/habitos': typeof AuthenticatedHabitosIndexRoute
   '/treino': typeof AuthenticatedTreinoIndexRoute
   '/violao': typeof AuthenticatedViolaoIndexRoute
+  '/treino/ficha/$id': typeof AuthenticatedTreinoFichaIdRoute
   '/api/public/siri/events': typeof ApiPublicSiriEventsRoute
 }
 export interface FileRoutesById {
@@ -368,6 +386,7 @@ export interface FileRoutesById {
   '/_authenticated/flashcards/$id': typeof AuthenticatedFlashcardsIdRoute
   '/_authenticated/habitos/$id': typeof AuthenticatedHabitosIdRoute
   '/_authenticated/treino/$id': typeof AuthenticatedTreinoIdRoute
+  '/_authenticated/treino/evolucao': typeof AuthenticatedTreinoEvolucaoRoute
   '/_authenticated/treino/exercicios': typeof AuthenticatedTreinoExerciciosRoute
   '/_authenticated/violao/$id': typeof AuthenticatedViolaoIdRoute
   '/_authenticated/violao/acordes': typeof AuthenticatedViolaoAcordesRoute
@@ -378,6 +397,7 @@ export interface FileRoutesById {
   '/_authenticated/habitos/': typeof AuthenticatedHabitosIndexRoute
   '/_authenticated/treino/': typeof AuthenticatedTreinoIndexRoute
   '/_authenticated/violao/': typeof AuthenticatedViolaoIndexRoute
+  '/_authenticated/treino/ficha/$id': typeof AuthenticatedTreinoFichaIdRoute
   '/api/public/siri/events': typeof ApiPublicSiriEventsRoute
 }
 export interface FileRouteTypes {
@@ -410,6 +430,7 @@ export interface FileRouteTypes {
     | '/flashcards/$id'
     | '/habitos/$id'
     | '/treino/$id'
+    | '/treino/evolucao'
     | '/treino/exercicios'
     | '/violao/$id'
     | '/violao/acordes'
@@ -420,6 +441,7 @@ export interface FileRouteTypes {
     | '/habitos/'
     | '/treino/'
     | '/violao/'
+    | '/treino/ficha/$id'
     | '/api/public/siri/events'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -450,6 +472,7 @@ export interface FileRouteTypes {
     | '/flashcards/$id'
     | '/habitos/$id'
     | '/treino/$id'
+    | '/treino/evolucao'
     | '/treino/exercicios'
     | '/violao/$id'
     | '/violao/acordes'
@@ -460,6 +483,7 @@ export interface FileRouteTypes {
     | '/habitos'
     | '/treino'
     | '/violao'
+    | '/treino/ficha/$id'
     | '/api/public/siri/events'
   id:
     | '__root__'
@@ -491,6 +515,7 @@ export interface FileRouteTypes {
     | '/_authenticated/flashcards/$id'
     | '/_authenticated/habitos/$id'
     | '/_authenticated/treino/$id'
+    | '/_authenticated/treino/evolucao'
     | '/_authenticated/treino/exercicios'
     | '/_authenticated/violao/$id'
     | '/_authenticated/violao/acordes'
@@ -501,6 +526,7 @@ export interface FileRouteTypes {
     | '/_authenticated/habitos/'
     | '/_authenticated/treino/'
     | '/_authenticated/violao/'
+    | '/_authenticated/treino/ficha/$id'
     | '/api/public/siri/events'
   fileRoutesById: FileRoutesById
 }
@@ -756,6 +782,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedTreinoIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/treino/evolucao': {
+      id: '/_authenticated/treino/evolucao'
+      path: '/treino/evolucao'
+      fullPath: '/treino/evolucao'
+      preLoaderRoute: typeof AuthenticatedTreinoEvolucaoRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/treino/exercicios': {
       id: '/_authenticated/treino/exercicios'
       path: '/treino/exercicios'
@@ -782,6 +815,13 @@ declare module '@tanstack/react-router' {
       path: '/violao/acordes'
       fullPath: '/violao/acordes'
       preLoaderRoute: typeof AuthenticatedViolaoAcordesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/treino/ficha/$id': {
+      id: '/_authenticated/treino/ficha/$id'
+      path: '/treino/ficha/$id'
+      fullPath: '/treino/ficha/$id'
+      preLoaderRoute: typeof AuthenticatedTreinoFichaIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/api/public/siri/events': {
@@ -815,6 +855,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedFlashcardsIdRoute: typeof AuthenticatedFlashcardsIdRoute
   AuthenticatedHabitosIdRoute: typeof AuthenticatedHabitosIdRoute
   AuthenticatedTreinoIdRoute: typeof AuthenticatedTreinoIdRoute
+  AuthenticatedTreinoEvolucaoRoute: typeof AuthenticatedTreinoEvolucaoRoute
   AuthenticatedTreinoExerciciosRoute: typeof AuthenticatedTreinoExerciciosRoute
   AuthenticatedViolaoIdRoute: typeof AuthenticatedViolaoIdRoute
   AuthenticatedViolaoAcordesRoute: typeof AuthenticatedViolaoAcordesRoute
@@ -825,6 +866,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedHabitosIndexRoute: typeof AuthenticatedHabitosIndexRoute
   AuthenticatedTreinoIndexRoute: typeof AuthenticatedTreinoIndexRoute
   AuthenticatedViolaoIndexRoute: typeof AuthenticatedViolaoIndexRoute
+  AuthenticatedTreinoFichaIdRoute: typeof AuthenticatedTreinoFichaIdRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
@@ -848,6 +890,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedFlashcardsIdRoute: AuthenticatedFlashcardsIdRoute,
   AuthenticatedHabitosIdRoute: AuthenticatedHabitosIdRoute,
   AuthenticatedTreinoIdRoute: AuthenticatedTreinoIdRoute,
+  AuthenticatedTreinoEvolucaoRoute: AuthenticatedTreinoEvolucaoRoute,
   AuthenticatedTreinoExerciciosRoute: AuthenticatedTreinoExerciciosRoute,
   AuthenticatedViolaoIdRoute: AuthenticatedViolaoIdRoute,
   AuthenticatedViolaoAcordesRoute: AuthenticatedViolaoAcordesRoute,
@@ -858,6 +901,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedHabitosIndexRoute: AuthenticatedHabitosIndexRoute,
   AuthenticatedTreinoIndexRoute: AuthenticatedTreinoIndexRoute,
   AuthenticatedViolaoIndexRoute: AuthenticatedViolaoIndexRoute,
+  AuthenticatedTreinoFichaIdRoute: AuthenticatedTreinoFichaIdRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =

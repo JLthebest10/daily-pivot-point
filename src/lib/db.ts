@@ -13,10 +13,15 @@ export type ListOptions = {
   order?: { column: string; ascending?: boolean };
   gte?: [string, string];
   lte?: [string, string];
+  /** Reads past the 1000 rows the API returns at once. */
+  all?: boolean;
   enabled?: boolean;
 };
 
 type CacheKey = Omit<ListOptions, "enabled">;
+
+/** Rows the API returns at most in one answer. */
+const PAGE = 1000;
 
 async function fetchList<T = Row>(table: string, opts: ListOptions, cacheKey: string): Promise<T[]> {
   let q = db.from(table).select("*");
@@ -24,9 +29,14 @@ async function fetchList<T = Row>(table: string, opts: ListOptions, cacheKey: st
   if (opts.gte) q = q.gte(opts.gte[0], opts.gte[1]);
   if (opts.lte) q = q.lte(opts.lte[0], opts.lte[1]);
   if (opts.order) q = q.order(opts.order.column, { ascending: opts.order.ascending ?? true });
-  const { data, error } = await q;
+  const { data, error } = await (opts.all ? q.order("id").range(0, PAGE - 1) : q);
   if (error) throw error;
   const rows = (data ?? []) as T[];
+  for (let from = PAGE; opts.all && rows.length === from; from += PAGE) {
+    const next = await q.range(from, from + PAGE - 1);
+    if (next.error) throw next.error;
+    rows.push(...((next.data ?? []) as T[]));
+  }
   try {
     const serialized = JSON.stringify(rows);
     if (serialized.length < 300_000) localStorage.setItem(cacheKey, serialized);

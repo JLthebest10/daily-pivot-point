@@ -33,7 +33,7 @@ export default defineTool({
         return { id: h.id, nome: h.name, icone: h.icon, horario: hhmm(h.time), feito: set.has(today), sequencia_atual: currentStreak(h, set, today) };
       });
     const sessions = rows(sessionsRes, "ler o treino de hoje");
-    const dueWorkouts = workouts.list.filter((w) => w.weekdays.includes(weekdayOf(today)));
+    const dueWorkouts = workouts.due(weekdayOf(today));
     const gastos = rows(txRes, "ler os gastos de hoje").map(toTx);
     const totalItems = tasks.length + habits.length;
     const doneItems = tasks.filter((t) => t.done).length + habits.filter((h) => h.feito).length;

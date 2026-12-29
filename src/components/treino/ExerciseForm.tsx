@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Dumbbell, ImagePlus, Layers, Repeat, Timer, Trash2, Wrench } from "lucide-react";
+import { Dumbbell, Layers, Repeat, Trash2, Video, Wrench } from "lucide-react";
 import { toast } from "sonner";
 import { currentUserId, db } from "@/lib/db";
 import {
@@ -12,6 +12,7 @@ import {
 } from "@/lib/training";
 import { Button } from "@/components/ui/button";
 import {
+  SheetAction,
   SheetForm,
   SheetGroup,
   SheetInput,
@@ -20,7 +21,8 @@ import {
   SheetSelect,
   SheetText,
 } from "@/components/FormSheet";
-import { ExerciseThumb, deleteExerciseMedia, uploadExerciseMedia } from "./ExerciseMedia";
+import { deleteExerciseMedia, uploadExerciseMedia, useMediaUrl } from "./ExerciseMedia";
+import { RestField } from "./RestField";
 
 export const selectClass =
   "flex h-10 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground";
@@ -32,17 +34,21 @@ export function ExerciseForm({
   onSaved,
   onUseExisting,
   submitLabel = "Salvar",
+  initialName = "",
+  note,
 }: {
   initial?: LibraryExercise;
   library: LibraryExercise[];
   onSaved: (ex: LibraryExercise) => void | Promise<void>;
   onUseExisting?: (ex: LibraryExercise) => void;
   submitLabel?: string;
+  initialName?: string;
+  note?: string;
 }) {
   const qc = useQueryClient();
   const fileRef = useRef<HTMLInputElement>(null);
   const [f, setF] = useState({
-    name: initial?.name ?? "",
+    name: initial?.name ?? initialName,
     muscle_group: initial?.muscle_group ?? "",
     equipment: initial?.equipment ?? "",
     description: initial?.description ?? "",
@@ -97,7 +103,14 @@ export function ExerciseForm({
 
   const dup = !initial ? findDuplicate(library, f.name) : undefined;
   const fileKind = file ? mediaKind(file) : null;
+  const stored = useMediaUrl(initial?.media_path);
   const hasStored = !!initial?.media_path && !removeMedia && !file;
+  const shown =
+    preview && fileKind
+      ? { url: preview, kind: fileKind }
+      : hasStored
+        ? { url: stored.data, kind: initial.media_type }
+        : null;
 
   function pick(e: React.ChangeEvent<HTMLInputElement>) {
     const picked = e.target.files?.[0];
@@ -186,6 +199,43 @@ export function ExerciseForm({
 
   return (
     <SheetForm onSubmit={submit} saving={busy} saveLabel={submitLabel}>
+      <button
+        type="button"
+        className="tr-media tr-media-empty tr-drop"
+        onClick={() => fileRef.current?.click()}
+      >
+        {shown?.url &&
+          (shown.kind === "video" ? (
+            <video src={`${shown.url}#t=0.1`} muted loop playsInline autoPlay />
+          ) : (
+            <img src={shown.url} alt="" />
+          ))}
+        {shown ? (
+          <span className="tr-swap">Trocar</span>
+        ) : (
+          <>
+            <Video aria-hidden="true" />
+            Escolher vídeo ou foto
+            <small>Um vídeo curto do movimento · até {MAX_MEDIA_MB} MB</small>
+          </>
+        )}
+      </button>
+      <input
+        ref={fileRef}
+        type="file"
+        accept="image/*,video/*"
+        className="hidden"
+        onChange={pick}
+      />
+      {file && (
+        <p className="sheet-note" aria-live="polite">
+          {stage === "upload"
+            ? "Enviando a mídia. Já vai salvar."
+            : uploading
+              ? "Enviando a mídia. Você pode continuar preenchendo."
+              : "Mídia enviada"}
+        </p>
+      )}
       <SheetName
         label="Nome do exercício"
         value={f.name}
@@ -242,76 +292,34 @@ export function ExerciseForm({
           value={f.default_reps}
           onChange={(e) => setF({ ...f, default_reps: e.target.value })}
         />
-        <SheetInput
-          icon={Timer}
-          label="Descanso (s)"
-          inputMode="numeric"
-          value={f.default_rest_sec}
-          onChange={(e) => setF({ ...f, default_rest_sec: e.target.value.replace(/\D/g, "") })}
-        />
       </SheetGroup>
-      <SheetGroup className="flex items-center gap-3 sheet-padded">
-        {preview && fileKind ? (
-          fileKind === "video" ? (
-            <video src={preview} muted playsInline className="size-18 rounded-xl object-cover" />
-          ) : (
-            <img src={preview} alt="" className="size-18 rounded-xl object-cover" />
-          )
-        ) : (
-          <ExerciseThumb
-            path={hasStored ? initial?.media_path : null}
-            type={hasStored ? initial?.media_type : null}
-            name={f.name || "Exercício"}
-          />
-        )}
-        <div className="flex flex-col gap-2">
-          <Button
-            type="button"
-            size="sm"
-            variant="secondary"
-            onClick={() => fileRef.current?.click()}
-          >
-            <ImagePlus className="size-4" /> {hasStored || file ? "Trocar" : "Escolher"}
-          </Button>
-          {(hasStored || file) && (
-            <Button
-              type="button"
-              size="sm"
-              variant="ghost"
-              onClick={() => {
-                discardPending();
-                setUploading(false);
-                setFile(null);
-                setPreview(null);
-                setRemoveMedia(true);
-              }}
-            >
-              <Trash2 className="size-4" /> Remover
-            </Button>
-          )}
-        </div>
-        <input
-          ref={fileRef}
-          type="file"
-          accept="image/*,video/*"
-          className="hidden"
-          onChange={pick}
-        />
-      </SheetGroup>
-      <p className="sheet-note" aria-live="polite">
-        {stage === "upload"
-          ? "Enviando mídia… já vai salvar."
-          : uploading
-            ? "Enviando mídia… você pode continuar preenchendo."
-            : file
-              ? "Mídia enviada ✓"
-              : `Imagem ou vídeo · até ${MAX_MEDIA_MB} MB`}
-      </p>
+      <RestField
+        value={f.default_rest_sec}
+        onChange={(sec) => setF({ ...f, default_rest_sec: sec })}
+      />
       <SheetText
         label="Instruções"
         value={f.description}
         onChange={(e) => setF({ ...f, description: e.target.value })}
       />
+      {(hasStored || file) && (
+        <SheetGroup>
+          <SheetAction
+            icon={Trash2}
+            danger
+            onClick={() => {
+              discardPending();
+              setUploading(false);
+              setFile(null);
+              setPreview(null);
+              setRemoveMedia(true);
+            }}
+          >
+            Remover {(file ? fileKind : initial?.media_type) === "video" ? "vídeo" : "foto"}
+          </SheetAction>
+        </SheetGroup>
+      )}
+      {note && <p className="sheet-note">{note}</p>}
     </SheetForm>
   );
 }

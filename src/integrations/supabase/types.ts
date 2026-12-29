@@ -693,6 +693,7 @@ export type Database = {
           created_at: string
           date: string
           done: boolean
+          done_sec: number | null
           exercise_id: string
           id: string
           library_id: string | null
@@ -709,6 +710,7 @@ export type Database = {
           created_at?: string
           date?: string
           done?: boolean
+          done_sec?: number | null
           exercise_id: string
           id?: string
           library_id?: string | null
@@ -724,6 +726,7 @@ export type Database = {
           created_at?: string
           date?: string
           done?: boolean
+          done_sec?: number | null
           exercise_id?: string
           id?: string
           library_id?: string | null
@@ -1923,6 +1926,40 @@ export type Database = {
         }
         Relationships: []
       }
+      training_plans: {
+        Row: {
+          active: boolean
+          created_at: string
+          id: string
+          kind: string
+          level: number
+          name: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          created_at?: string
+          id?: string
+          kind?: string
+          level?: number
+          name: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          id?: string
+          kind?: string
+          level?: number
+          name?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       transactions: {
         Row: {
           amount: number
@@ -2058,37 +2095,54 @@ export type Database = {
       }
       workouts: {
         Row: {
+          archived: boolean
           created_at: string
           focus: string | null
           id: string
           name: string
           note: string | null
+          order_index: number
+          plan_id: string | null
           updated_at: string
           user_id: string
           weekdays: number[]
         }
         ComputedFields: never
         Insert: {
+          archived?: boolean
           created_at?: string
           focus?: string | null
           id?: string
           name: string
           note?: string | null
+          order_index?: number
+          plan_id?: string | null
           updated_at?: string
           user_id: string
           weekdays?: number[]
         }
         Update: {
+          archived?: boolean
           created_at?: string
           focus?: string | null
           id?: string
           name?: string
           note?: string | null
+          order_index?: number
+          plan_id?: string | null
           updated_at?: string
           user_id?: string
           weekdays?: number[]
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "workouts_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "training_plans"
+            referencedColumns: ["id"]
+          },
+        ]
       }
     }
     Views: {

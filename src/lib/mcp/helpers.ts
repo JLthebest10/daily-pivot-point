@@ -140,6 +140,18 @@ export async function completionsByHabit(db: UserDb, habitId?: string) {
 }
 
 export async function workoutNames(db: UserDb) {
-  const list = rows(await db.from("workouts").select("id, name, focus, weekdays").order("name"), "ler os treinos");
-  return { list, names: new Map(list.map((w) => [w.id, w.name])) };
+  const [workoutsRes, plansRes] = await Promise.all([
+    db.from("workouts").select("id, name, focus, weekdays, plan_id, archived").order("name"),
+    db.from("training_plans").select("id, name, active, kind"),
+  ]);
+  const all = rows(workoutsRes, "ler os treinos");
+  const plans = new Map(rows(plansRes, "ler as fichas").map((p) => [p.id, p]));
+  const list = all
+    .filter((w) => !w.archived)
+    .map((w) => {
+      const plan = w.plan_id ? plans.get(w.plan_id) : undefined;
+      return { ...w, plan: plan?.name ?? null, inUse: plan?.active ?? true, byDay: plan?.kind !== "number" };
+    });
+  // Only the ficha in use has workouts due today; put-away workouts still name old sessions.
+  return { list, due: (weekday: number) => list.filter((w) => w.inUse && w.byDay && w.weekdays.includes(weekday)), names: new Map(all.map((w) => [w.id, w.name])) };
 }
