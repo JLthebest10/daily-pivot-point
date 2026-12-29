@@ -220,8 +220,8 @@ export function CircularProgress({
         />
       </svg>
       <div className="absolute flex flex-col items-center">
-        <span style={prominent ? { transform: `scale(${1 - 0.15 * wide})` } : undefined} className={prominent ? "productivity-number num font-bold leading-none" : "num text-2xl font-semibold tracking-tight"}>{Math.round(v)}%</span>
-        {label && <span className={prominent ? "mt-1.5 text-base font-medium leading-tight text-muted-foreground" : "text-[11px] text-muted-foreground"}>{label}</span>}
+        <span data-text={prominent ? "percent" : undefined} style={prominent ? { transform: `scale(${1 - 0.15 * wide})` } : undefined} className={prominent ? "productivity-number num font-bold" : "num text-2xl font-semibold tracking-tight"}>{Math.round(v)}%</span>
+        {label && <span data-text={prominent ? "percent-label" : undefined} className={prominent ? "mt-1.5 font-medium text-muted-foreground" : "text-[11px] text-muted-foreground"}>{label}</span>}
         {hint && <span className="text-[11px] text-muted-foreground">{hint}</span>}
       </div>
     </div>

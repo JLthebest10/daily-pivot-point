@@ -102,9 +102,9 @@ function TodayPage() {
       <div hidden={history} data-testid="today-summary">
       <div className="mb-6 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4" data-testid="today-greeting">
         <div className="min-w-0">
-          <h1 className="text-[2.25rem] font-bold leading-tight tracking-tight sm:text-5xl">Olá, {profile?.name || "você"}</h1>
+          <h1 data-text="greeting" className="font-bold tracking-tight">Olá, {profile?.name || "você"}</h1>
           <div className="mt-2 flex items-center gap-3">
-            <p className="text-sm text-muted-foreground sm:text-base">{now.toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "long" })}</p>
+            <p data-text="date" className="text-muted-foreground">{now.toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "long" })}</p>
             <span aria-hidden="true" className="hidden h-px flex-1 bg-border sm:block" />
           </div>
         </div>
@@ -112,15 +112,15 @@ function TodayPage() {
       </div>
 
       <Surface glass="liquid" className="px-4 py-5" data-testid="productivity-card">
-        <div className="flex items-center gap-5">
+        <div className="flex items-center gap-4 min-[26rem]:gap-5">
           <Link to="/hoje" search={{ history: true }} aria-label="Ver produtividade do dia" className="shrink-0 rounded-full focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring">
             <span data-ring-home className="block"><CircularProgress value={productivity} label="do dia" prominent /></span>
           </Link>
           <div className="min-w-0 flex-1">
-            <Link to="/hoje" search={{ history: true }} className="flex items-center gap-1 text-sm font-semibold">
+            <Link to="/hoje" search={{ history: true }} data-text="productivity" className="flex items-center gap-1 font-semibold">
               Produtividade de hoje <ChevronRight className="size-3.5 shrink-0 text-muted-foreground" />
             </Link>
-            <p className="mt-1 text-xs text-muted-foreground">
+            <p data-text="goals" className="mt-1 text-muted-foreground">
               {completedGoals} de {totalGoals || 0} objetivos concluídos
             </p>
           </div>
@@ -129,8 +129,8 @@ function TodayPage() {
           <button type="button" aria-haspopup="dialog" onClick={() => setQuickPanel("habits")} className="grid border-0 border-r bg-transparent text-left shadow-none backdrop-filter-none min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-x-2 rounded-none rounded-l-xl border-border py-1 pr-3 transition-colors hover:bg-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring sm:gap-x-3 sm:pr-5">
             <CircleCheckBig className="mt-1 size-7 shrink-0 sm:size-9" strokeWidth={1.5} />
             <span className="block min-w-0">
-              <span className="block text-sm sm:text-base">Hábitos</span>
-              <span className="mt-0.5 flex items-center gap-2"><span className="num productivity-count">{habitsDone}/{todayHabits.length}</span>{habitsDone > 0 && <span className="size-2 shrink-0 rounded-full bg-success" aria-hidden="true" />}</span>
+              <span data-text="labels" className="block">Hábitos</span>
+              <span className="mt-0.5 flex items-center gap-2"><span data-text="counts" className="num productivity-count">{habitsDone}/{todayHabits.length}</span>{habitsDone > 0 && <span className="size-2 shrink-0 rounded-full bg-success" aria-hidden="true" />}</span>
             </span>
             <ChevronRight className="mt-7 size-4 shrink-0 text-muted-foreground" strokeWidth={1.5} />
             <span role="progressbar" aria-label="Progresso dos hábitos" aria-valuemin={0} aria-valuemax={todayHabits.length || 1} aria-valuenow={habitsDone} className="block col-start-2 col-end-4 mt-3 h-1.5 overflow-hidden rounded-full bg-foreground/15">
@@ -140,8 +140,8 @@ function TodayPage() {
           <button type="button" aria-haspopup="dialog" onClick={() => setQuickPanel("tasks")} className="grid border-0 bg-transparent text-left shadow-none backdrop-filter-none min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-x-2 rounded-none rounded-r-xl py-1 pl-3 transition-colors hover:bg-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring sm:gap-x-3 sm:pl-5">
             <ListTodo className="mt-1 size-7 shrink-0 sm:size-9" strokeWidth={1.5} />
             <span className="block min-w-0">
-              <span className="block text-sm sm:text-base">Tarefas</span>
-              <span className="mt-0.5 block num productivity-count">{doneTasks.length}/{todayTasks.length}</span>
+              <span data-text="labels" className="block">Tarefas</span>
+              <span data-text="counts" className="mt-0.5 block num productivity-count">{doneTasks.length}/{todayTasks.length}</span>
             </span>
             <ChevronRight className="mt-7 size-4 shrink-0 text-muted-foreground" strokeWidth={1.5} />
             <span role="progressbar" aria-label="Progresso das tarefas" aria-valuemin={0} aria-valuemax={todayTasks.length || 1} aria-valuenow={doneTasks.length} className="block col-start-2 col-end-4 mt-3 h-1.5 overflow-hidden rounded-full bg-foreground/15">
@@ -153,7 +153,7 @@ function TodayPage() {
 
       <section className="mt-8">
         <SectionTitle>
-          <span className="inline-flex items-center gap-1.5">
+          <span data-text="sections" className="inline-flex items-center gap-1.5">
             <CalendarDays className="size-3.5" /> Seu dia
           </span>
         </SectionTitle>
@@ -171,7 +171,7 @@ function TodayPage() {
       </section>
 
       <section className="mt-8">
-        <SectionTitle>Próximas semanas</SectionTitle>
+        <SectionTitle><span data-text="sections" className="inline-block">Próximas semanas</span></SectionTitle>
         <MiniCalendar
           events={[
             ...(events.data ?? []).filter((e) => !e.repeat || e.repeat === "none"),
@@ -201,7 +201,7 @@ function TodayPage() {
 
       <section className="mt-8">
         <SectionTitle>
-          <span className="inline-flex items-center gap-1.5">
+          <span data-text="sections" className="inline-flex items-center gap-1.5">
             <Wallet className="size-3.5" /> Entrou / Saiu
           </span>
         </SectionTitle>
