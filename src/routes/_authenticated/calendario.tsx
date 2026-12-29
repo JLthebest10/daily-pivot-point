@@ -1,7 +1,7 @@
 import { EventForm, TaskForm } from "@/components/PlannerForms";
 import type { EventRow, Task } from "@/lib/planner";
 import { createFileRoute } from "@tanstack/react-router";
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { startTransition, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { z } from "zod";
 import { ChevronLeft, ChevronRight, Plus, Trash2 } from "lucide-react";
 import { useList, useRemove } from "@/lib/db";
@@ -22,6 +22,7 @@ import { EmptyState, LoadingList, PageHeader } from "@/components/ui-kit";
 import { cn } from "@/lib/utils";
 import { IMPORTANCE, importanceOf } from "@/lib/importance";
 import { holidaysOn } from "@/lib/holidays";
+import { DiveStage, SlidingTabs, useDive } from "@/components/calendar-motion";
 import { AlarmButton } from "@/components/AlarmButton";
 
 import { Surface } from "@/components/Surface";
@@ -45,13 +46,28 @@ export const Route = createFileRoute("/_authenticated/calendario")({
   component: CalendarPage,
 });
 
-type View = "year" | "month" | "week" | "day";
+const VIEWS = [
+  ["year", "Ano"],
+  ["month", "Mês"],
+  ["week", "Semana"],
+  ["day", "Dia"],
+] as const;
+type View = (typeof VIEWS)[number][0];
+const depth = (view: View) => VIEWS.findIndex(([key]) => key === view);
 
 function CalendarPage() {
   const { date: searchDate } = Route.useSearch();
   const [cursor, setCursor] = useState(() => (searchDate ? fromISODate(searchDate) : new Date()));
   const [view, setView] = useState<View>(searchDate ? "day" : "month");
   const [selected, setSelected] = useState(searchDate ?? toISODate());
+
+  const { stage, live, leave } = useDive(view);
+  /** Switches view with the dive animation, centred on `day`. */
+  const show = (next: View, day: string) => {
+    if (next === view) return;
+    leave(depth(next) > depth(view), day);
+    setView(next);
+  };
 
   // When the ?date= search param changes (e.g. clicking a day in the Mini
   // Calendar on /hoje), jump to that exact day instead of just the month.
@@ -135,37 +151,18 @@ function CalendarPage() {
       />
 
       <div className="mb-4 flex items-center justify-between">
-        <div className="flex gap-1.5">
-          {(
-            [
-              ["year", "Ano"],
-              ["month", "Mês"],
-              ["week", "Semana"],
-              ["day", "Dia"],
-            ] as const
-          ).map(([v, label]) => (
-            <button
-              key={v}
-              onClick={() => {
-                if (v === "day") {
-                  // Tocar em "Dia" sempre volta pro dia atual, com o
-                  // carrossel rebobinando rápido até hoje.
-                  setSelected(toISODate());
-                  setCursor(new Date());
-                }
-                setView(v);
-              }}
-              className={cn(
-                "rounded-full border px-3.5 py-1.5 text-xs",
-                view === v
-                  ? "border-primary bg-primary text-primary-foreground"
-                  : "border-border text-muted-foreground",
-              )}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
+        <SlidingTabs
+          tabs={VIEWS}
+          value={view}
+          onChange={(v) => {
+            if (v !== "day") return show(v, selected);
+            // Tocar em "Dia" sempre volta pro dia atual, com o
+            // carrossel rebobinando rápido até hoje.
+            setSelected(toISODate());
+            setCursor(new Date());
+            show(v, toISODate());
+          }}
+        />
         <div className="flex gap-1">
           <Button
             variant="ghost"
@@ -199,6 +196,7 @@ function CalendarPage() {
         </div>
       </div>
 
+      <DiveStage stage={stage} live={live}>
       {events.isLoading ? (
         <LoadingList rows={4} />
       ) : view === "year" ? (
@@ -208,7 +206,7 @@ function CalendarPage() {
           onPick={(iso) => {
             setSelected(iso);
             setCursor(fromISODate(iso));
-            setView("day");
+            show("day", iso);
           }}
         />
       ) : view === "month" ? (
@@ -228,11 +226,12 @@ function CalendarPage() {
               return (
                 <button
                   key={iso}
+                  data-day={iso}
                   aria-label={longDate(d)}
                   aria-current={iso === toISODate() ? "date" : undefined}
                   onClick={() => {
                     setSelected(iso);
-                    setView("day");
+                    show("day", iso);
                   }}
                   className={cn(
                     "plain-control group flex aspect-square flex-col items-center justify-start py-1.5 text-xs transition-opacity hover:opacity-70 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
@@ -272,7 +271,7 @@ function CalendarPage() {
           onPick={(iso) => {
             setSelected(iso);
             setCursor(fromISODate(iso));
-            setView("day");
+            show("day", iso);
           }}
         />
       ) : (
@@ -289,6 +288,7 @@ function CalendarPage() {
           onRemove={(id) => remove.mutate(id)}
         />
       )}
+      </DiveStage>
 
       {open && <EventForm event={editing} date={selected} onClose={() => setOpen(false)} />}
       {editingTask && <TaskForm task={editingTask} onClose={() => setEditingTask(null)} />}
@@ -346,6 +346,7 @@ function WeekMosaic({
         return (
           <div
             key={iso}
+            data-day={iso}
             className={cn(
               "relative min-w-0 rounded-xl transition-transform active:scale-[0.98]",
               big && "col-span-2",
@@ -408,6 +409,7 @@ function WeekMosaic({
 }
 
 const CARD_GAP = 12; // px, the scroller's gap-3
+const DAY_CARD_HEIGHT = "h-[max(52dvh,22rem)]";
 const CAROUSEL_SPAN = 60; // days rendered each side of the anchor; recenters before running out
 
 function DayCarousel({
@@ -432,6 +434,14 @@ function DayCarousel({
   const dots = useRef<HTMLDivElement>(null);
   const [anchor, setAnchor] = useState(selected);
   const [center, setCenter] = useState(selected);
+  // Only cards near the centre get content; the rest are light placeholders. It starts
+  // with the few on screen, so opening the tab stays smooth, and widens right after.
+  const [reach, setReach] = useState(1);
+  const [origin, setOrigin] = useState(selected);
+  useEffect(() => {
+    const timer = window.setTimeout(() => startTransition(() => setReach(15)), 600);
+    return () => window.clearTimeout(timer);
+  }, []);
   const settleTimer = useRef<number | undefined>(undefined);
   const raf = useRef(0);
 
@@ -485,6 +495,7 @@ function DayCarousel({
       setCenter(selected);
       return;
     }
+    setOrigin(center); // keeps the cards being left filled while it scrolls away
     setCenter(selected);
     scrollToDay(selected, true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -553,30 +564,38 @@ function DayCarousel({
     }, 90);
   };
 
+  const middle = days.indexOf(center);
+  const start = days.indexOf(origin);
+
   return (
     <div className="-mx-4">
       <div
         ref={scroller}
+        data-carousel
         onScroll={onScroll}
-        className="flex snap-x snap-mandatory gap-3 overflow-x-auto px-[9%] pb-2 pt-1"
+        className="relative flex snap-x snap-mandatory gap-3 overflow-x-auto px-[9%] pb-2 pt-1"
       >
-        {days.map((iso) => (
+        {days.map((iso, i) => (
           <div
             key={iso}
             ref={(el) => {
               if (el) cards.current.set(iso, el);
               else cards.current.delete(iso);
             }}
-            className="w-[82%] shrink-0 snap-center will-change-transform"
+            className={cn("w-[82%] shrink-0 snap-center", Math.abs(i - middle) <= 2 && "will-change-transform")}
           >
-            <DayCard
-              date={fromISODate(iso)}
-              items={itemsFor(iso)}
-              tasks={tasksFor(iso)}
-              onEdit={onEdit}
-              onEditTask={onEditTask}
-              onRemove={onRemove}
-            />
+            {Math.abs(i - middle) <= reach || Math.abs(i - start) <= 1 ? (
+              <DayCard
+                date={fromISODate(iso)}
+                items={itemsFor(iso)}
+                tasks={tasksFor(iso)}
+                onEdit={onEdit}
+                onEditTask={onEditTask}
+                onRemove={onRemove}
+              />
+            ) : (
+              <div className={cn("rounded-xl border border-foreground/10", DAY_CARD_HEIGHT)} />
+            )}
           </div>
         ))}
       </div>
@@ -614,7 +633,8 @@ function DayCard({
       glass="liquid"
       className={cn(
         // Fixed height: a full day scrolls inside, so the dots stay right below the card.
-        "flex h-[max(52dvh,22rem)] flex-col p-5",
+        "flex flex-col p-5",
+        DAY_CARD_HEIGHT,
         isToday && "ring-1 ring-foreground/60",
       )}
     >
@@ -767,6 +787,7 @@ function YearView({
                 return (
                   <button
                     key={iso}
+                    data-day={iso}
                     onClick={() => onPick(iso)}
                     title={holidaysOn(iso)
                       .map((h) => h.name)

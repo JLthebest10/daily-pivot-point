@@ -495,6 +495,13 @@
 .quick-check-name[data-done="true"]::after { transform: scaleX(1); }
 
 /* Bare controls retain their hit area without a glass surface. */
+/* Calendar dive: live blur on scaling cards drops frames, so it pauses while they move. */
+.calendar-diving { overflow: hidden; overflow: clip; }
+.calendar-diving > * { will-change: transform, opacity; }
+/* One layer per view: carousel cards must not be layers of their own meanwhile. */
+.calendar-diving [data-carousel] > * { will-change: auto; }
+.calendar-diving .glass-simulated { backdrop-filter: none; -webkit-backdrop-filter: none; }
+
 .plain-control, .plain-control:hover {
   background: transparent;
   border: 0;
