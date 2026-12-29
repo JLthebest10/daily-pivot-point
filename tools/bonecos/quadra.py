@@ -6,7 +6,7 @@ fora={}
 for k,e in ex.EX.items():
     cena.nova((64,44),1);apar.MT.clear();q=e['monta']();B=[]
     for t in(0,.25,.5,.75,1):
-        p=q(t);P,i=h.posa(p);p.get('depois') and p['depois'](i);h.avisos.clear();B.append(P[::20])
+        p=q(t);P,i=h.posa(p);p.get('depois') and p['depois'](i);h.avisos.clear();B.append(np.r_[P[::20],[i[m]+np.array([dx,0,dz]) for m in('M_l','M_r') for dx in(-.13,.13) for dz in(-.07,.07)]])
     P=np.concatenate(B);L=e['lente'];foco=np.array(e['foco'],float);A=.6875
     a=proj(P,e['cam'],foco,L);mn,mx=a.min(0),a.max(0);s=f"{k:20} x {mn[0]:.2f} {mx[0]:.2f}  y {mn[1]/A:.2f} {mx[1]/A:.2f}"
     if mn[1]/A<-.95 or mx[1]/A>.95 or mn[0]<-.93 or mx[0]>.93:

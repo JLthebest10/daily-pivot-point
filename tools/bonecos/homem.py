@@ -97,7 +97,7 @@ def posa(p,forca=1.0,ativos=()):
         Mf=base(fa,ff)@base(r['fa'],ff0).T
         Mh=np.stack([dh,eixo,ph],1)@np.stack([r['dh'],r['sh'],r['ph']],1).T
         ta=ang(Mf@r['sh'],eixo,fa);cen=m.get('torc',0);ta=(ta-cen+180)%360-180+cen
-        inf['torc'+L]=round(ta);inf['cot'+L]=round(dob);inf['tau'+L]=round(tau)
+        inf['torc'+L]=round(ta);inf['cot'+L]=round(dob);inf['cotx'+L]=float(dob);inf['tau'+L]=round(tau)
         for j in range(K): tj=j/(K-1);M=R(fa,ta*np.clip((tj-.08)/.9,0,1)**1.1)@Mf;X[('lowerarm'+L,j)]=(M,C-M@r['C'])
         poe('hand'+L,Mh,H)
         fech=m.get('fecha',1)
