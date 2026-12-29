@@ -1,9 +1,11 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { CalendarDays, Pencil } from "lucide-react";
 
 import { AlarmButton } from "@/components/AlarmButton";
 import { SharedTaskIcon } from "@/components/SharedTaskIcon";
+import { TaskCheck } from "@/components/TaskCheck";
 import { Surface } from "@/components/Surface";
+import { useGlidingRows } from "@/hooks/use-gliding-rows";
 import type { Task } from "@/lib/planner";
 import { cn } from "@/lib/utils";
 
@@ -33,16 +35,7 @@ export function DayList({
   onEditTask: (task: Task) => void;
   onEditEvent: (id: string) => void;
 }) {
-  // The tasks on the move, and which way each one goes.
-  const [moving, setMoving] = useState<Record<string, "check" | "uncheck">>({});
-  // The check is seen before the row leaves; a second quick tap must not hold the first row back.
-  const [wait, setWait] = useState(false);
-  const timers = useRef(new Map<string, number>());
-  useEffect(() => {
-    const pending = timers.current;
-    return () => pending.forEach((timer) => window.clearTimeout(timer));
-  }, []);
-  const busy = Object.keys(moving).length > 0;
+  const { moving, wait, busy, touch } = useGlidingRows(LIFT);
 
   const open = tasks.filter((t) => !t.done);
   const finished = tasks.filter((t) => t.done);
@@ -51,16 +44,7 @@ export function DayList({
   const height = (pending + finished.length) * ROW + (finished.length > 0 ? HEADING : 0);
 
   const toggle = (task: Task) => {
-    window.clearTimeout(timers.current.get(task.id));
-    setWait(!task.done && !busy);
-    setMoving((now) => ({ ...now, [task.id]: task.done ? "uncheck" : "check" }));
-    timers.current.set(
-      task.id,
-      window.setTimeout(() => {
-        timers.current.delete(task.id);
-        setMoving(({ [task.id]: _, ...rest }) => rest);
-      }, LIFT),
-    );
+    touch(task.id, task.done);
     onToggleTask(task);
   };
 
@@ -107,18 +91,7 @@ export function DayList({
               moving={moving[task.id]}
             >
               <Lead>
-                <button
-                  type="button"
-                  aria-label={`${task.done ? "Desmarcar" : "Concluir"} ${task.title}`}
-                  aria-pressed={task.done}
-                  onClick={() => toggle(task)}
-                  className="day-check"
-                >
-                  <i aria-hidden="true" />
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M5 12.5l4.5 4.5L19 7.5" />
-                  </svg>
-                </button>
+                <TaskCheck title={task.title} done={task.done} onClick={() => toggle(task)} />
               </Lead>
               {task.shared_with_email && <SharedTaskIcon />}
               {/* Fades in place when done: taking it out would make the name jump. */}

@@ -365,26 +365,28 @@
   }
 }
 
-/* Today's list (components/home/DayList.tsx). */
+/* Today's list (components/home/DayList.tsx) and all tasks (components/TaskList.tsx).
+   `--pace` scales every duration. */
 .day-list {
   --ease: cubic-bezier(0.22, 0.8, 0.24, 1);
-  --glide: 0.6s var(--ease);
+  --pace: 1;
+  --glide: calc(0.6s * var(--pace)) var(--ease);
   position: relative;
   overflow: hidden;
   border-radius: inherit;
   transition: height var(--glide);
 }
-.day-list[data-wait] { --glide: 0.7s cubic-bezier(0.6, 0, 0.16, 1) 0.32s; }
+.day-list[data-wait] { --glide: calc(0.7s * var(--pace)) cubic-bezier(0.6, 0, 0.16, 1) calc(0.32s * var(--pace)); }
 .day-row, .day-heading {
   position: absolute;
   inset: 0 0 auto;
-  transition: transform var(--glide), opacity 0.4s ease;
+  transition: transform var(--glide), translate var(--glide), opacity calc(0.4s * var(--pace)) ease;
 }
 .day-row { display: flex; height: 62px; align-items: center; gap: 4px; padding: 0 8px 0 16px; z-index: 1; }
 .day-row::before { content: ""; position: absolute; left: 52px; right: 16px; top: 0; height: 1px; background: var(--border); }
 .day-row[data-first="true"]::before { opacity: 0; }
 /* The others step back, so nothing is read through the row that passes. */
-.day-list[data-moving] .day-row:not([data-moving]) { opacity: 0.14; }
+.day-list[data-moving] .day-row:not([data-moving], [data-still]) { opacity: 0.14; }
 .day-row[data-moving] { z-index: 2; }
 .day-heading {
   height: 40px;
@@ -420,7 +422,7 @@
   border-radius: 50%;
   background: var(--success);
   transform: scale(0);
-  transition: transform 0.42s cubic-bezier(0.3, 1.35, 0.5, 1);
+  transition: transform calc(0.42s * var(--pace)) cubic-bezier(0.3, 1.35, 0.5, 1);
 }
 .day-check > svg {
   position: relative;
@@ -433,9 +435,9 @@
   stroke-linejoin: round;
   stroke-dasharray: 24;
   stroke-dashoffset: 24;
-  transition: stroke-dashoffset 0.26s ease-out 0.1s;
+  transition: stroke-dashoffset calc(0.26s * var(--pace)) ease-out calc(0.1s * var(--pace));
 }
-.day-name { position: relative; display: block; width: fit-content; max-width: 100%; transition: color 0.6s; }
+.day-name { position: relative; display: block; width: fit-content; max-width: 100%; transition: color calc(0.6s * var(--pace)); }
 .day-name::after {
   content: "";
   position: absolute;
@@ -444,7 +446,7 @@
   background: currentColor;
   transform: scaleX(0);
   transform-origin: left;
-  transition: transform 0.42s var(--ease);
+  transition: transform calc(0.42s * var(--pace)) var(--ease);
 }
 .day-row[data-done="true"] .day-check { border-color: var(--success); }
 .day-row[data-done="true"] .day-check > i { transform: none; }
@@ -471,9 +473,19 @@
     0 0 26px color-mix(in oklab, var(--success) 24%, transparent);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.7s ease 0.15s;
+  transition: opacity calc(0.7s * var(--pace)) ease calc(0.15s * var(--pace));
 }
-.day-row[data-moving="check"]::after { opacity: 1; transition: opacity 0.32s ease; }
+.day-row[data-moving="check"]::after { opacity: 1; transition: opacity calc(0.32s * var(--pace)) ease; }
+/* All tasks: the same motion, a little quicker, straight on the page instead of in a card. */
+.task-list { --pace: 0.75; overflow: visible; transition: none; }
+.task-list .day-row { height: 74px; gap: 14px; padding: 0 4px; }
+.task-list .day-row::before { content: none; }
+.task-list .day-row::after { inset: 4px -8px; }
+/* Far from the screen: placed at once, so a long list costs nothing. */
+.task-list .day-row[data-still] { transition: none; }
+.task-list .day-check { width: 32px; height: 32px; }
+.task-list .day-check > svg { width: 18px; height: 18px; }
+.task-list .day-heading { height: 58px; padding: 20px 0 0; border: 0; background: none; font-size: 14px; line-height: 20px; }
 @media (prefers-reduced-motion: reduce) {
   .day-list, .day-list *, .day-list *::before, .day-list *::after { animation: none !important; transition: none !important; }
 }

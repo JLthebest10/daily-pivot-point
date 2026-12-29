@@ -1,4 +1,4 @@
-import { SharedTaskIcon } from "@/components/SharedTaskIcon";
+import { TaskList } from "@/components/TaskList";
 import { TaskForm } from "@/components/PlannerForms";
 import { isReceivedTask, type Task } from "@/lib/planner";
 import { useProfile } from "@/hooks/use-profile";
@@ -6,14 +6,11 @@ import { toast } from "sonner";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { Plus, Trash2, Pencil } from "lucide-react";
+import { Plus } from "lucide-react";
 import { db, useList, useRemove, useSave } from "@/lib/db";
-import { fromISODate } from "@/lib/format";
 import { Button } from "@/components/ui/button";
 
 import { EmptyState, ErrorNote, LoadingList, PageHeader } from "@/components/ui-kit";
-import { cn } from "@/lib/utils";
-import { AlarmButton } from "@/components/AlarmButton";
 
 export const Route = createFileRoute("/_authenticated/tarefas")({
   head: () => ({
@@ -59,7 +56,6 @@ function TasksPage() {
   };
 
   const pending = (all.data ?? []).filter((t) => !t.done);
-  const done = (all.data ?? []).filter((t) => t.done);
 
   return (
     <>
@@ -84,88 +80,16 @@ function TasksPage() {
           onAction={create}
         />
       ) : (
-        <div className="space-y-6">
-          <ul className="space-y-7 pt-2">
-            {pending.map((t) => (
-              <TaskRow key={t.id} task={t} received={isReceivedTask(t, profile?.id)} onToggle={save} onRemove={removeTask} onEdit={edit} />
-            ))}
-          </ul>
-          {done.length > 0 && (
-            <div>
-              <h2 className="mb-3 text-sm font-medium text-muted-foreground">
-                Concluídas ({done.length})
-              </h2>
-              <ul className="space-y-7 pt-2">
-                {done.map((t) => (
-                  <TaskRow key={t.id} task={t} received={isReceivedTask(t, profile?.id)} onToggle={save} onRemove={removeTask} onEdit={edit} />
-                ))}
-              </ul>
-            </div>
-          )}
-        </div>
+        <TaskList
+          tasks={all.data ?? []}
+          isReceived={(t) => isReceivedTask(t, profile?.id)}
+          onToggle={(t) => save.mutate({ id: t.id, done: !t.done })}
+          onEdit={edit}
+          onRemove={removeTask}
+        />
       )}
 
       {open && <TaskForm task={editing} onClose={() => setOpen(false)} />}
     </>
-  );
-}
-
-function TaskRow({
-  task,
-  received,
-  onToggle,
-  onRemove,
-  onEdit,
-}: {
-  task: Task;
-  onEdit: (task: Task) => void;
-  onToggle: ReturnType<typeof useSave>;
-  received: boolean;
-  onRemove: (task: Task) => void;
-}) {
-  return (
-    <li className="flex items-start gap-3.5 px-1">
-      <button
-        type="button"
-        aria-pressed={task.done}
-        aria-label={`Concluir ${task.title}`}
-        onClick={() => onToggle.mutate({ id: task.id, done: !task.done })}
-        className={cn("mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full border transition-colors", task.done ? "border-success/50 bg-success/15 text-success" : "border-foreground/30 text-transparent hover:border-foreground/60")}
-      >
-        <span aria-hidden="true">✓</span>
-      </button>
-      <div className="min-w-0 flex-1">
-        <p className={cn("flex items-center gap-2 text-base font-medium leading-snug", task.done && "text-muted-foreground line-through")}>
-          <span aria-hidden="true" className={cn("size-1.5 shrink-0 rounded-full", task.priority === "alta" ? "bg-destructive" : task.priority === "media" ? "bg-foreground/50" : "bg-foreground/25")} />
-          <span className="truncate">{task.title}</span>
-        </p>
-        <p className="mt-1 pl-3.5 text-[13px] text-muted-foreground">
-          {task.due_date ? fromISODate(task.due_date).toLocaleDateString("pt-BR") : "sem data"}
-          {task.due_time ? ` · ${task.due_time}` : ""} · {task.category}
-        </p>
-      </div>
-      <div className="flex shrink-0 items-center opacity-45">
-        {task.shared_with_email && <SharedTaskIcon />}
-        <Button
-          variant="ghost"
-          className="plain-control shrink-0 text-muted-foreground hover:text-foreground"
-          size="icon"
-          aria-label={`Editar tarefa ${task.title}`}
-          onClick={() => onEdit(task)}
-        >
-          <Pencil className="size-4" />
-        </Button>
-        {!task.done && <AlarmButton floating date={task.due_date} time={task.due_time} title={task.title} />}
-        <Button
-          variant="ghost"
-          className="plain-control shrink-0 text-muted-foreground hover:text-foreground"
-          size="icon"
-          aria-label={received ? "Sair da tarefa compartilhada" : "Excluir"}
-          onClick={() => onRemove(task)}
-        >
-          <Trash2 className="size-4 text-muted-foreground" />
-        </Button>
-      </div>
-    </li>
   );
 }
