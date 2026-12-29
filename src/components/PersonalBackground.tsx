@@ -2,10 +2,11 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useProfile } from "@/hooks/use-profile";
-import { applyBackgroundColor, backgroundPalette } from "@/lib/theme-color";
+import { useTheme } from "@/hooks/use-theme";
+import { adaptPaletteTo, applyBackgroundColor, colorForTheme, isDarkTheme, themeGround } from "@/lib/theme-color";
 import { backgroundOverlay, getBackgroundPreview, normalizeBackground, subscribeBackgroundPreview } from "@/lib/background";
-import { SYSTEM_BACKGROUND_IMAGE } from "@/lib/system-background";
-import { WALLPAPER_CACHE_KEY, canvasToCacheUrl, readMediaCache, writeMediaCache } from "@/lib/media-cache";
+import { systemBackgroundImage } from "@/lib/system-background";
+import { WALLPAPER_CACHE_KEY, WALLPAPER_GROUND_KEY, canvasToCacheUrl, readMediaCache, writeMediaCache } from "@/lib/media-cache";
 import { clearWallpaperFrost, publishWallpaperFrost } from "@/lib/wallpaper-frost";
 import { clearStillGlass, publishStillGlass } from "@/lib/still-glass";
 
@@ -27,6 +28,10 @@ export function PersonalBackground() {
     const cached = readMediaCache(WALLPAPER_CACHE_KEY);
     return cached ? `url("${cached}")` : null;
   });
+  const { dark } = useTheme();
+  const photo = settings.kind === "image";
+  // A photo looks the same in both themes, so only the system background is redone.
+  const systemDark = photo ? null : dark;
   const profileLoaded = profile !== undefined;
   useEffect(() => {
     // Before the profile arrives, settings fall back to the default grid. Acting on
@@ -39,7 +44,7 @@ export function PersonalBackground() {
       setFixedImage(null);
       clearWallpaperFrost();
       clearStillGlass();
-      applyBackgroundColor(profile?.background_color);
+      applyBackgroundColor(colorForTheme(profile?.background_color, isDarkTheme(), photo));
       body.style.removeProperty("background-image");
       body.style.removeProperty("background-size");
       body.style.removeProperty("background-repeat");
@@ -49,11 +54,9 @@ export function PersonalBackground() {
     // Bake adjustments once, rather than applying a live full-screen filter on every frame.
     const adaptContrast = (red: number, green: number, blue: number) => {
       const hex = "#" + [red, green, blue].map((v) => Math.round(Math.min(255, Math.max(0, v))).toString(16).padStart(2, "0")).join("");
-      Object.entries(backgroundPalette(hex)).forEach(([key, value]) => {
-        if (key !== "--background") document.documentElement.style.setProperty(key, value);
-      });
+      adaptPaletteTo(hex);
     };
-    const base = profile?.background_color ?? (document.documentElement.classList.contains("dark") ? "#18181b" : "#faf9f6");
+    const base = colorForTheme(profile?.background_color, isDarkTheme(), photo) ?? themeGround(isDarkTheme());
     const baseRgb = [1, 3, 5].map((offset) => parseInt(base.slice(offset, offset + 2), 16));
     const image = new Image();
     image.crossOrigin = "anonymous";
@@ -91,10 +94,16 @@ export function PersonalBackground() {
           const alpha = settings.opacity / 100;
           const rgb = sums.map((sum, index) => sum / 256 * alpha + baseRgb[index]! * (1 - alpha));
           adaptContrast(rgb[0]!, rgb[1]!, rgb[2]!);
+          // Solid parts (the bottom bar) take the photo's tone too, or a dark photo in the
+          // light theme would put light text on a light bar.
+          if (!profile?.background_color) {
+            document.documentElement.style.setProperty("--background", themeGround(document.documentElement.dataset.ground === "dark"));
+          }
         }
+        writeMediaCache(WALLPAPER_GROUND_KEY, `photo-${document.documentElement.dataset.ground}`);
         const src = canvas.toDataURL("image/jpeg", 0.9);
         const veil = 1 - settings.opacity / 100;
-        const bgImage = `linear-gradient(color-mix(in srgb, var(--background) ${veil * 100}%, transparent), color-mix(in srgb, var(--background) ${veil * 100}%, transparent)), url("${src}")`;
+        const bgImage = `linear-gradient(color-mix(in srgb, ${base} ${veil * 100}%, transparent), color-mix(in srgb, ${base} ${veil * 100}%, transparent)), url("${src}")`;
         body.style.backgroundImage = bgImage;
         body.style.backgroundSize = "cover";
         body.style.backgroundRepeat = "no-repeat";
@@ -110,7 +119,7 @@ export function PersonalBackground() {
           veilCtx.drawImage(canvas, 0, 0);
           if (veil > 0) {
             veilCtx.globalAlpha = veil;
-            veilCtx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--background").trim() || base;
+            veilCtx.fillStyle = base;
             veilCtx.fillRect(0, 0, veilCanvas.width, veilCanvas.height);
           }
           const cachedSrc = canvasToCacheUrl(veilCanvas, 720, 0.7);
@@ -128,12 +137,14 @@ export function PersonalBackground() {
     image.onerror = reset;
     if (settings.kind === "image" && url) image.src = url;
     else {
-      // Official system background: the Cerebrum wallpaper image, default for
+      // Official system background: the Cerebrum wallpaper for the theme, default for
       // new users and never deletable. Adjustments still apply over it.
+      const picture = systemBackgroundImage(dark);
       const veil = 1 - settings.opacity / 100;
-      const systemImage = `linear-gradient(color-mix(in srgb, var(--background) ${veil * 100}%, transparent), color-mix(in srgb, var(--background) ${veil * 100}%, transparent)), url("${SYSTEM_BACKGROUND_IMAGE}")`;
+      const systemImage = `linear-gradient(color-mix(in srgb, var(--background) ${veil * 100}%, transparent), color-mix(in srgb, var(--background) ${veil * 100}%, transparent)), url("${picture}")`;
       setFixedImage(systemImage);
-      writeMediaCache(WALLPAPER_CACHE_KEY, SYSTEM_BACKGROUND_IMAGE);
+      writeMediaCache(WALLPAPER_CACHE_KEY, picture);
+      writeMediaCache(WALLPAPER_GROUND_KEY, dark ? "dark" : "light");
       body.style.backgroundImage = systemImage;
       body.style.backgroundSize = "cover"; body.style.backgroundRepeat = "no-repeat";
       body.style.backgroundPosition = "center";
@@ -145,12 +156,12 @@ export function PersonalBackground() {
         const overlay = gridOverlay;
         body.style.backgroundImage = `linear-gradient(rgb(${overlay.color === "white" ? "255 255 255" : "0 0 0"} / ${overlay.alpha}), rgb(${overlay.color === "white" ? "255 255 255" : "0 0 0"} / ${overlay.alpha})), ${body.style.backgroundImage}`;
       }
-      publishWallpaperFrost(body.style.backgroundImage, SYSTEM_BACKGROUND_IMAGE);
-      publishStillGlass(systemImage, SYSTEM_BACKGROUND_IMAGE);
+      publishWallpaperFrost(body.style.backgroundImage, picture);
+      publishStillGlass(systemImage, picture);
       window.dispatchEvent(new Event("resize"));
     }
     return () => { cancelled = true; image.onload = null; image.onerror = null; reset(); };
-  }, [profileLoaded, preview, settings.kind, settings.image_path, settings.brightness, settings.luminosity, settings.opacity, url, profile?.background_color]);
+  }, [profileLoaded, preview, settings.kind, settings.image_path, settings.brightness, settings.luminosity, settings.opacity, url, profile?.background_color, systemDark]);
   if (!fixedImage) return null;
   return (
     <div

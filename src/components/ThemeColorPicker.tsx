@@ -9,8 +9,10 @@ import {
   cachePrimaryColor,
   cachedBackgroundColor,
   cachedPrimaryColor,
+  isDarkHex,
   isValidHex,
 } from "@/lib/theme-color";
+import { useTheme } from "@/hooks/use-theme";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
@@ -94,6 +96,7 @@ function ColorRow(props: {
 export function ThemeColorPicker() {
   const { data: profile } = useProfile();
   const update = useUpdateProfile();
+  const { dark, setTheme } = useTheme();
   const savedP = profile?.primary_color ?? null;
   const savedB = profile?.background_color ?? null;
   const [pText, setPText] = useState(savedP ?? "");
@@ -153,6 +156,8 @@ export function ThemeColorPicker() {
             await update.mutateAsync({ primary_color: nextP, background_color: nextB });
             cachePrimaryColor(nextP);
             cacheBackgroundColor(nextB);
+            // The system background follows the theme, so the colour brings its own theme along.
+            if (nextB && nextB !== savedB && isDarkHex(nextB) !== dark) setTheme(dark ? "light" : "dark");
             toast.success("Tema salvo");
           }}
         >

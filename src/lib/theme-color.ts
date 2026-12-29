@@ -67,13 +67,31 @@ export function luminance(hex: string) {
   return 0.2126 * c[0]! + 0.7152 * c[1]! + 0.0722 * c[2]!;
 }
 
+export const isDarkHex = (hex: string) => luminance(hex) < 0.18;
+
+/** Html colour behind the page, seen before the wallpaper and past its edges. */
+export const themeGround = (dark: boolean) => (dark ? "#18181b" : "#d9d9d9");
+
+export const isDarkTheme = () => document.documentElement.classList.contains("dark");
+
+/** Glass, logo and dialogs follow the ground really on screen: a photo can be dark in the light theme. */
+export function setGround(dark: boolean) {
+  document.documentElement.dataset.ground = dark ? "dark" : "light";
+}
+
+/** Over the system background the theme rules: a saved colour of the opposite tone would undo it. */
+export function colorForTheme(hex: string | null | undefined, dark: boolean, photo: boolean) {
+  if (!hex || !isValidHex(hex)) return null;
+  return photo || isDarkHex(hex) === dark ? hex : null;
+}
+
 /** Derived surface palette for a background hex; keeps cards/fields distinguishable. */
 export function backgroundPalette(hex: string): Record<string, string> {
-  const dark = luminance(hex) < 0.18;
+  const dark = isDarkHex(hex);
   const fg = dark ? "oklch(0.96 0 0)" : "oklch(0.22 0 0)";
   const mutedFg = dark ? "oklch(0.78 0 0)" : "oklch(0.38 0 0)";
   const card = "var(--glass-tint)";
-  const border = dark ? "oklch(1 0 0 / 13%)" : "oklch(0 0 0 / 10%)";
+  const border = dark ? "oklch(1 0 0 / 13%)" : "oklch(0 0 0 / 11%)";
   const accent = dark ? "oklch(1 0 0 / 13%)" : "oklch(1 0 0 / 68%)";
   const highlight = dark ? "oklch(1 0 0 / 19%)" : "oklch(1 0 0 / 85%)";
   return {
@@ -86,17 +104,17 @@ export function backgroundPalette(hex: string): Record<string, string> {
     "--grid-line": dark ? "oklch(1 0 0 / 3.5%)" : "oklch(0 0 0 / 3.5%)",
     "--card": card,
     "--card-foreground": fg,
-    "--popover": card,
+    "--popover": dark ? card : "oklch(1 0 0 / max(0.72, var(--glass-opacity)))",
     "--popover-foreground": fg,
     "--primary": dark ? "oklch(0.9 0 0)" : "oklch(0.28 0 0)",
     "--primary-foreground": dark ? "oklch(0.18 0 0)" : "oklch(0.98 0 0)",
     "--ring": fg,
     "--success": dark ? "oklch(0.78 0.12 152)" : "oklch(0.46 0.12 152)",
     "--success-foreground": dark ? "oklch(0.18 0 0)" : "oklch(0.98 0 0)",
-    "--overdue": dark ? "oklch(0.76 0.14 25)" : "oklch(0.52 0.18 25)",
+    "--overdue": dark ? "oklch(0.76 0.14 25)" : "oklch(0.48 0.18 25)",
     "--secondary": dark ? "oklch(1 0 0 / 8%)" : "oklch(0 0 0 / 5%)",
     "--secondary-foreground": fg,
-    "--muted": dark ? "oklch(1 0 0 / 7%)" : "oklch(0 0 0 / 5%)",
+    "--muted": dark ? "oklch(1 0 0 / 7%)" : "oklch(0 0 0 / 8%)",
     "--muted-foreground": mutedFg,
     "--accent": accent,
     "--accent-foreground": fg,
@@ -115,9 +133,11 @@ export function applyBackgroundColor(hex: string | null | undefined) {
   const s = document.documentElement.style;
   if (!hex || !isValidHex(hex)) {
     BG_VARS.forEach((v) => s.removeProperty(v));
+    setGround(isDarkTheme());
     return;
   }
   Object.entries(backgroundPalette(hex)).forEach(([k, v]) => s.setProperty(k, v));
+  setGround(isDarkHex(hex));
 }
 
 export function cacheBackgroundColor(hex: string | null) {
@@ -174,4 +194,12 @@ export function applyGlassOpacity(value: number | null | undefined) {
     glassListeners.forEach((listener) => listener());
   }
   Object.entries(glassOpacityVariables(value)).forEach(([key, v]) => document.documentElement.style.setProperty(key, v));
+}
+
+/** Text and surfaces readable over the colour really on screen, keeping the chosen base colour. */
+export function adaptPaletteTo(hex: string) {
+  Object.entries(backgroundPalette(hex)).forEach(([key, value]) => {
+    if (key !== "--background") document.documentElement.style.setProperty(key, value);
+  });
+  setGround(isDarkHex(hex));
 }

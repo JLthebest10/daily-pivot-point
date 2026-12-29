@@ -72,24 +72,27 @@
   --grid-line: oklch(0 0 0 / 3.5%);
   --card: var(--glass-tint);
   --card-foreground: var(--foreground);
-  --popover: var(--glass-tint);
+  --popover: oklch(1 0 0 / max(0.72, var(--glass-opacity)));
   --popover-foreground: var(--foreground);
   --primary: oklch(0.28 0 0);
   --primary-foreground: oklch(0.98 0 0);
   --secondary: oklch(0 0 0 / 5%);
   --secondary-foreground: var(--foreground);
-  --muted: oklch(0 0 0 / 5%);
-  --muted-foreground: oklch(0.44 0 0);
+  --muted: oklch(0 0 0 / 8%);
+  --muted-foreground: oklch(0.38 0 0);
+  --star: oklch(0.45 0 0);
+  --sheet-veil: rgb(255 255 255 / 0.6);
+  --shade: rgb(16 18 22 / 0.45);
   --accent: oklch(1 0 0 / 55%);
   --accent-foreground: var(--foreground);
   --destructive: var(--primary);
   --destructive-foreground: var(--primary-foreground);
   --success: oklch(0.46 0.12 152);
   --success-foreground: oklch(0.98 0 0);
-  --overdue: oklch(0.52 0.18 25);
+  --overdue: oklch(0.48 0.18 25);
   --warning: var(--muted-foreground);
   --warning-foreground: var(--foreground);
-  --border: oklch(0 0 0 / 10%);
+  --border: oklch(0 0 0 / 11%);
   --input: oklch(0 0 0 / 13%);
   --ring: var(--foreground);
   --chart-1: var(--primary);
@@ -120,6 +123,7 @@
   --secondary: oklch(1 0 0 / 8%);
   --muted: oklch(1 0 0 / 7%);
   --muted-foreground: oklch(0.73 0 0);
+  --star: rgb(255 255 255 / 0.55);
   --accent: oklch(1 0 0 / 13%);
   --success: oklch(0.78 0.12 152);
   --success-foreground: oklch(0.18 0 0);
@@ -127,6 +131,8 @@
   --border: oklch(1 0 0 / 13%);
   --input: oklch(1 0 0 / 17%);
 }
+
+:root[data-ground="dark"] { --sheet-veil: rgb(0 0 0 / 0.45); --shade: rgb(0 0 0 / 0.65); }
 
 @layer base {
   * {
@@ -150,7 +156,7 @@
     background-color: var(--color-background);
     /* Cached wallpaper paints on the very first frame (set by the inline script in
        __root.tsx); PersonalBackground replaces it with the fresh copy once loaded. */
-    background-image: var(--cached-wallpaper, radial-gradient(circle at 12% 8%, rgb(255 255 255 / 0.55) 0 1px, transparent 1.6px), radial-gradient(circle at 78% 5%, rgb(255 255 255 / 0.55) 0 1px, transparent 1.6px), radial-gradient(circle at 34% 14%, rgb(255 255 255 / 0.55) 0 1px, transparent 1.6px), radial-gradient(circle at 90% 18%, rgb(255 255 255 / 0.55) 0 1px, transparent 1.6px), radial-gradient(circle at 6% 26%, rgb(255 255 255 / 0.55) 0 1px, transparent 1.6px), radial-gradient(circle at 58% 22%, rgb(255 255 255 / 0.55) 0 1px, transparent 1.6px), radial-gradient(circle at 84% 34%, rgb(255 255 255 / 0.55) 0 1px, transparent 1.6px), radial-gradient(circle at 22% 38%, rgb(255 255 255 / 0.55) 0 1px, transparent 1.6px), radial-gradient(circle at 68% 44%, rgb(255 255 255 / 0.55) 0 1px, transparent 1.6px), radial-gradient(circle at 10% 52%, rgb(255 255 255 / 0.55) 0 1px, transparent 1.6px), radial-gradient(circle at 46% 58%, rgb(255 255 255 / 0.55) 0 1px, transparent 1.6px), radial-gradient(circle at 92% 62%, rgb(255 255 255 / 0.55) 0 1px, transparent 1.6px), radial-gradient(circle at 30% 68%, rgb(255 255 255 / 0.55) 0 1px, transparent 1.6px), radial-gradient(circle at 74% 72%, rgb(255 255 255 / 0.55) 0 1px, transparent 1.6px), radial-gradient(circle at 16% 80%, rgb(255 255 255 / 0.55) 0 1px, transparent 1.6px), radial-gradient(circle at 54% 86%, rgb(255 255 255 / 0.55) 0 1px, transparent 1.6px), radial-gradient(circle at 88% 90%, rgb(255 255 255 / 0.55) 0 1px, transparent 1.6px), radial-gradient(circle at 40% 94%, rgb(255 255 255 / 0.55) 0 1px, transparent 1.6px), radial-gradient(circle at 64% 10%, rgb(255 255 255 / 0.55) 0 1px, transparent 1.6px), radial-gradient(circle at 4% 70%, rgb(255 255 255 / 0.55) 0 1px, transparent 1.6px), radial-gradient(ellipse 55% 32% at -8% 22%, rgb(255 255 255 / 0.16), transparent 70%), radial-gradient(ellipse 50% 30% at 108% 68%, rgb(255 255 255 / 0.15), transparent 70%), radial-gradient(ellipse 45% 26% at -6% 88%, rgb(255 255 255 / 0.09), transparent 70%), radial-gradient(ellipse 40% 24% at 106% 8%, rgb(255 255 255 / 0.08), transparent 70%), linear-gradient(var(--grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--grid-line) 1px, transparent 1px));
+    background-image: var(--cached-wallpaper, radial-gradient(circle at 12% 8%, var(--star) 0 1px, transparent 1.6px), radial-gradient(circle at 78% 5%, var(--star) 0 1px, transparent 1.6px), radial-gradient(circle at 34% 14%, var(--star) 0 1px, transparent 1.6px), radial-gradient(circle at 90% 18%, var(--star) 0 1px, transparent 1.6px), radial-gradient(circle at 6% 26%, var(--star) 0 1px, transparent 1.6px), radial-gradient(circle at 58% 22%, var(--star) 0 1px, transparent 1.6px), radial-gradient(circle at 84% 34%, var(--star) 0 1px, transparent 1.6px), radial-gradient(circle at 22% 38%, var(--star) 0 1px, transparent 1.6px), radial-gradient(circle at 68% 44%, var(--star) 0 1px, transparent 1.6px), radial-gradient(circle at 10% 52%, var(--star) 0 1px, transparent 1.6px), radial-gradient(circle at 46% 58%, var(--star) 0 1px, transparent 1.6px), radial-gradient(circle at 92% 62%, var(--star) 0 1px, transparent 1.6px), radial-gradient(circle at 30% 68%, var(--star) 0 1px, transparent 1.6px), radial-gradient(circle at 74% 72%, var(--star) 0 1px, transparent 1.6px), radial-gradient(circle at 16% 80%, var(--star) 0 1px, transparent 1.6px), radial-gradient(circle at 54% 86%, var(--star) 0 1px, transparent 1.6px), radial-gradient(circle at 88% 90%, var(--star) 0 1px, transparent 1.6px), radial-gradient(circle at 40% 94%, var(--star) 0 1px, transparent 1.6px), radial-gradient(circle at 64% 10%, var(--star) 0 1px, transparent 1.6px), radial-gradient(circle at 4% 70%, var(--star) 0 1px, transparent 1.6px), radial-gradient(ellipse 55% 32% at -8% 22%, rgb(255 255 255 / 0.16), transparent 70%), radial-gradient(ellipse 50% 30% at 108% 68%, rgb(255 255 255 / 0.15), transparent 70%), radial-gradient(ellipse 45% 26% at -6% 88%, rgb(255 255 255 / 0.09), transparent 70%), radial-gradient(ellipse 40% 24% at 106% 8%, rgb(255 255 255 / 0.08), transparent 70%), linear-gradient(var(--grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--grid-line) 1px, transparent 1px));
     background-size: var(--cached-wallpaper-size, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 28px 28px, 28px 28px);
     background-repeat: var(--cached-wallpaper-repeat, no-repeat);
     background-position: center;
@@ -231,6 +237,51 @@
   mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   mask-composite: exclude;
 }
+
+/* The same sheet over a light ground: a whiter body, a bright rim and a thin
+   shadow line outside it, since white alone would vanish. */
+:root[data-ground="light"] .glass-simulated {
+  background: linear-gradient(135deg, rgb(255 255 255 / 0.5), rgb(255 255 255 / 0.16) 50%, rgb(255 255 255 / 0.1));
+  border-color: rgb(255 255 255 / 0.75);
+  box-shadow:
+    inset 0 1px 0 #fff,
+    inset 0 -1px 0 rgb(255 255 255 / 0.5),
+    0 0 0 1px rgb(20 24 32 / 0.07),
+    0 14px 34px rgb(20 24 32 / 0.11),
+    0 2px 6px rgb(20 24 32 / 0.05);
+}
+:root[data-ground="light"] .glass-simulated::before {
+  background: linear-gradient(115deg, rgb(255 255 255 / 0.4), transparent 36%);
+}
+:root[data-ground="light"] .glass-simulated::after {
+  background:
+    radial-gradient(140px 42px at 18% 0%, #fff, transparent 70%),
+    radial-gradient(150px 46px at 82% 100%, #fff, transparent 70%),
+    linear-gradient(160deg, rgb(255 255 255 / 0.9), rgb(20 24 32 / 0.1) 48%, rgb(255 255 255 / 0.7));
+}
+
+/* The logo is white artwork. */
+:root[data-ground="light"] .cerebrum-logo { filter: invert(1) brightness(0.55); }
+
+/* Empty check circles and icon buttons keep a visible outline on pale glass. */
+:root[data-ground="light"] .glass-control { border-color: rgb(20 24 32 / 0.2); }
+
+/* Installed on the iPhone the clock and battery are always white and float over the page. */
+.clock-shade { display: none; }
+@media (display-mode: standalone) {
+  :root[data-ground="light"] .clock-shade {
+    display: block;
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 40;
+    height: calc(env(safe-area-inset-top) * 1.25);
+    pointer-events: none;
+    background: linear-gradient(rgb(20 22 26 / 0.62) 45%, transparent);
+  }
+}
+
+/* Dark and light dissolve into each other. */
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.32s; }
 
 @keyframes pop-check {
   0% {
@@ -492,7 +543,7 @@
 
 /* The app's windows (components/FormSheet.tsx). Solid on purpose: these
    panels must read well over any background, so none of the shared glass applies here. */
-.form-sheet-shade { position: fixed; inset: 0; z-index: 50; background: oklch(0 0 0 / 65%); }
+.form-sheet-shade { position: fixed; inset: 0; z-index: 50; background: var(--shade); }
 .form-sheet[role="dialog"] {
   --sheet-group: oklch(1 0 0);
   position: fixed;
@@ -506,7 +557,7 @@
   backdrop-filter: none;
   outline: none;
 }
-.dark .form-sheet[role="dialog"] { --sheet-group: oklch(0.23 0 0); background: oklch(0.16 0 0); }
+[data-ground="dark"] .form-sheet[role="dialog"] { --sheet-group: oklch(0.23 0 0); background: oklch(0.16 0 0); }
 .form-sheet-shade[data-state="open"] { animation: sheet-shade 0.3s ease-out; }
 .form-sheet-shade[data-state="closed"] { animation: sheet-fade 0.22s ease-in forwards; }
 .form-sheet[data-state="open"] { animation: sheet-rise 0.42s cubic-bezier(0.22, 0.8, 0.24, 1); }
@@ -598,7 +649,7 @@
 
 /* Confirmations and the media viewer: the same solid ground, in the middle of the screen. */
 .solid-dialog:is([role="dialog"], [role="alertdialog"]) { width: calc(100% - 32px); border: 1px solid var(--border); border-radius: 24px; background: oklch(0.97 0 0); box-shadow: 0 20px 60px oklch(0 0 0 / 45%); backdrop-filter: none; }
-.dark .solid-dialog:is([role="dialog"], [role="alertdialog"]) { background: oklch(0.18 0 0); }
+[data-ground="dark"] .solid-dialog:is([role="dialog"], [role="alertdialog"]) { background: oklch(0.18 0 0); }
 
 /* Bottom bar (components/layout/CradleBar.tsx). */
 .cradle-bar {
@@ -682,7 +733,7 @@
   background-image:
     linear-gradient(180deg, color-mix(in oklab, var(--glass-highlight) var(--glass-sheen), transparent), transparent 36%),
     linear-gradient(var(--popover), var(--popover)),
-    linear-gradient(rgb(0 0 0 / 0.45), rgb(0 0 0 / 0.45)),
+    linear-gradient(var(--sheet-veil), var(--sheet-veil)),
     var(--wallpaper-frost, none);
   background-size: cover;
   background-position: center bottom;

@@ -45,7 +45,7 @@ export function QuickCheckSheet({
     <Drawer.Root open={open} onOpenChange={onOpenChange} shouldScaleBackground={false}>
       <Drawer.Portal>
         {/* data-glass-skip: the sheet and its veil never enter the glass cards' picture. */}
-        <Drawer.Overlay data-glass-skip="" className="quick-sheet-veil fixed inset-0 z-50 bg-black/65" />
+        <Drawer.Overlay data-glass-skip="" className="quick-sheet-veil fixed inset-0 z-50 bg-(--shade)" />
         <Drawer.Content
           data-glass-skip=""
           data-testid="quick-check-sheet"

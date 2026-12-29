@@ -18,7 +18,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { CEREBRUM_ICON_180, CEREBRUM_FAVICON } from "@/lib/cerebrum-icon";
 
-const themeScript = `try{var t=localStorage.getItem('lifehub-theme')||'system';var d=t==='dark'||(t==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',d);var b=localStorage.getItem('lifehub-background');document.documentElement.style.backgroundColor=b||(d?'#18181b':'#faf9f6');var w=localStorage.getItem('lifehub-wallpaper-cache');if(w){var s=document.documentElement.style;s.setProperty('--cached-wallpaper','url("'+w+'")');s.setProperty('--cached-wallpaper-size','cover');s.setProperty('--cached-wallpaper-repeat','no-repeat')}}catch(e){}`;
+const themeScript = `try{var t=localStorage.getItem('lifehub-theme')||'system';var d=t==='dark'||(t==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',d);var b=localStorage.getItem('lifehub-background');document.documentElement.style.backgroundColor=b||(d?'#18181b':'#d9d9d9');var w=localStorage.getItem('lifehub-wallpaper-cache');var g=localStorage.getItem('lifehub-wallpaper-ground')||'';var m=d?'dark':'light';document.documentElement.dataset.ground=g.indexOf('photo-')===0?g.slice(6):m;if(w&&(!g||g===m||g.indexOf('photo-')===0)){var s=document.documentElement.style;s.setProperty('--cached-wallpaper','url("'+w+'")');s.setProperty('--cached-wallpaper-size','cover');s.setProperty('--cached-wallpaper-repeat','no-repeat')}}catch(e){}`;
 
 function NotFoundComponent() {
   return (
@@ -85,7 +85,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
-      { name: "theme-color", media: "(prefers-color-scheme: light)", content: "#faf9f6" },
+      { name: "theme-color", media: "(prefers-color-scheme: light)", content: "#d9d9d9" },
       { name: "theme-color", media: "(prefers-color-scheme: dark)", content: "#18181b" },
       { name: "mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
