@@ -27,6 +27,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { cn } from "@/lib/utils";
+import { hasPicture } from "@/lib/mannequins";
 import { ExerciseMedia } from "./ExerciseMedia";
 import { Confirm } from "./PlanSheets";
 import { RestBar, type RestHandle } from "./RestBar";
@@ -134,6 +135,7 @@ export function WorkoutRun({
       <ul className="grid grid-cols-1 gap-3.5">
         {list.map((ex) => {
           const lib = ex.library_id ? library.get(ex.library_id) : undefined;
+          const pictured = lib ?? { name: ex.name, media_path: null, media_type: null };
           const rows = draft[ex.id] ?? [];
           const before = past.get(ex.id);
           const complete = rows.length > 0 && rows.every((r) => r.done);
@@ -142,10 +144,8 @@ export function WorkoutRun({
             <li key={ex.id}>
               <Surface glass="liquid" className="overflow-hidden">
                 <ExerciseMedia
-                  path={lib?.media_path}
-                  type={lib?.media_type}
-                  name={ex.name}
-                  className={lib?.media_path ? "" : "tr-media-low"}
+                  exercise={pictured}
+                  className={hasPicture(pictured) ? "" : "tr-media-low"}
                 />
                 <div className="p-4">
                   <button

@@ -27,7 +27,7 @@ export const Route = createFileRoute("/_authenticated/treino/exercicios")({
   head: () => ({
     meta: [
       { title: "Biblioteca de exercícios — Cerebrum" },
-      { name: "description", content: "Seus exercícios com imagem, vídeo e evolução de carga." },
+      { name: "description", content: "Seus exercícios com o movimento animado e a evolução de carga." },
       { property: "og:title", content: "Biblioteca de exercícios — Cerebrum" },
       {
         property: "og:description",
@@ -121,7 +121,7 @@ function LibraryPage() {
       ) : filtered.length === 0 ? (
         <EmptyState
           title={library.length ? "Nenhum exercício encontrado." : "Nenhum exercício ainda."}
-          description="Cadastre exercícios com foto ou vídeo e use em qualquer treino."
+          description="Escolha o boneco, dê um nome e use em qualquer treino."
           actionLabel="Criar exercício"
           onAction={() => setCreating(true)}
         />
@@ -137,13 +137,7 @@ function LibraryPage() {
                   onClick={() => setOpen(l)}
                 >
                   <Surface glass="liquid" className="h-full overflow-hidden">
-                    <ExerciseThumb
-                      interactive={false}
-                      path={l.media_path}
-                      type={l.media_type}
-                      name={l.name}
-                      className="tr-square"
-                    />
+                    <ExerciseThumb exercise={l} className="tr-square" />
                     <span className="block px-3.5 pb-3.5 pt-3">
                       <span className="block hyphens-auto break-words text-[15px] font-semibold leading-snug">
                         {l.name}
@@ -216,7 +210,7 @@ function LibraryPage() {
         open={!!deleting}
         onOpenChange={(v) => !v && setDeleting(null)}
         title={`Excluir “${deleting?.name}” da biblioteca?`}
-        text="Os treinos que usam este exercício continuam com ele e com as cargas registradas, mas ele perde a imagem ou o vídeo e não poderá mais ser adicionado a novos treinos."
+        text="Os treinos que usam este exercício continuam com ele e com as cargas registradas, mas não poderá mais ser adicionado a novos treinos."
         action="Excluir"
         onConfirm={() => deleting && void remove(deleting)}
       />
