@@ -145,7 +145,7 @@ def _():
         S=mix((0,.02,1.575),(0,.10,2.015),t);inc=-4-12*t;pel=S-R((1,0,0),inc)@v(0,0,.465);kn=pel+v(0,-.04-.05*t,-.01)
         return dict(pelve=pel,incl=inc,pesc=-4-6*t,pes={L:em(torn=pel+v(s*.07,.34,-.60),ponta=(0,.55,-1),cima=(0,-1,-.55),polo=(s*.1,-1,-.2),bico=0) for L,s in LS},maos={L:em(alvo=(s*.40,0,2.22),eixo=(-s,0,0),polo=(s*1,.3,-.9),dir=(0,0,1),ergue=11-17*t,prot=2-8*t) for L,s in LS})
     return q
-@ex('levantamento_terra','Levantamento terra',['gluteo','posterior','lombar'],(3.0,1.35,1.4),(0,-.03,.84),39,mais=('quadriceps','dorsal'))
+@ex('levantamento_terra','Levantamento terra',['gluteo','posterior','lombar'],(3.0,1.35,1.4),(0,-.10,.80),36,mais=('quadriceps','dorsal'))
 def _():
     b=A.barra(2.0)
     def q(t):
@@ -176,7 +176,7 @@ def _():
 @ex('encolhimento','Encolhimento com halteres',['trap_sup'],(1.7,3.2,1.6),(0,0,.93),43)
 def _():
     H={L:A.halter(.075,.095) for L,_ in LS}
-    def q(t): return dict(pelve=(0,0,.975),incl=3,pesc=2-5*t,pes=pes(.12),maos={L:em(fk=(v(s*.16,0,-1),v(s*.02,-.06,-1)),eixo=(0,-1,0),ergue=-3+21*t) for L,s in LS},depois=dois(H))
+    def q(t): return dict(pelve=(0,0,.975),incl=3,pesc=2-5*t,pes=pes(.12),maos={L:em(fk=(v(s*.16,0,-1),v(s*.02,-.06,-1)),eixo=(0,-1,0),ergue=-7+28*t) for L,s in LS},depois=dois(H))
     return q
 
 def barra_w(): return A.barra(1.15,.125,1,.80,.04)
