@@ -478,6 +478,92 @@
   .day-list, .day-list *, .day-list *::before, .day-list *::after { animation: none !important; transition: none !important; }
 }
 
+/* Create and edit tasks and commitments (components/FormSheet.tsx). Solid on purpose: these
+   panels must read well over any background, so none of the shared glass applies here. */
+.form-sheet-shade { position: fixed; inset: 0; z-index: 50; background: oklch(0 0 0 / 65%); }
+.form-sheet[role="dialog"] {
+  --sheet-group: oklch(1 0 0);
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 50;
+  border: 1px solid var(--border);
+  border-bottom: 0;
+  border-radius: 28px 28px 0 0;
+  background: oklch(0.95 0 0);
+  box-shadow: 0 -20px 60px oklch(0 0 0 / 45%);
+  backdrop-filter: none;
+  outline: none;
+}
+.dark .form-sheet[role="dialog"] { --sheet-group: oklch(0.23 0 0); background: oklch(0.16 0 0); }
+.form-sheet-shade[data-state="open"] { animation: sheet-shade 0.3s ease-out; }
+.form-sheet-shade[data-state="closed"] { animation: sheet-fade 0.22s ease-in forwards; }
+.form-sheet[data-state="open"] { animation: sheet-rise 0.42s cubic-bezier(0.22, 0.8, 0.24, 1); }
+.form-sheet[data-state="closed"] { animation: sheet-fall 0.22s cubic-bezier(0.5, 0, 0.9, 0.5) forwards; }
+@keyframes sheet-shade { from { opacity: 0; } }
+@keyframes sheet-fade { to { opacity: 0; } }
+@keyframes sheet-rise { from { transform: translateY(100%); } }
+@keyframes sheet-fall { to { transform: translateY(100%); } }
+.form-sheet form { display: flex; flex-direction: column; max-height: calc(100dvh - env(safe-area-inset-top) - 44px); }
+.form-sheet header { display: grid; flex: none; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; padding: 14px 16px 12px; }
+.form-sheet h2 { text-align: center; font-size: 18px; font-weight: 600; line-height: 24px; }
+.form-sheet button { min-height: 44px; border: 0; background: none; box-shadow: none; backdrop-filter: none; font-size: 16px; line-height: 22px; }
+.form-sheet button:disabled { opacity: 0.5; }
+.form-sheet .sheet-cancel { justify-self: start; padding: 0 6px; }
+.form-sheet .sheet-save { justify-self: end; padding: 0 18px; border-radius: 99px; background: var(--primary); color: var(--primary-foreground); font-weight: 600; }
+.form-sheet button:focus-visible, .sheet-switch:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.sheet-body {
+  display: grid;
+  min-height: 0;
+  align-content: start;
+  gap: 14px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 4px 16px calc(24px + env(safe-area-inset-bottom));
+}
+.sheet-group { padding: 0 16px; border: 0; border-radius: 18px; background: var(--sheet-group); }
+.sheet-row { position: relative; display: grid; min-height: 52px; grid-template-columns: 20px auto minmax(0, 1fr); align-items: center; gap: 12px; }
+.sheet-row + .sheet-row::before { content: ""; position: absolute; top: 0; right: -16px; left: 32px; height: 1px; background: var(--border); }
+.sheet-row > svg { width: 18px; height: 18px; color: var(--muted-foreground); }
+.sheet-label { font-size: 16px; font-weight: 500; line-height: 22px; }
+.sheet-value { display: flex; min-width: 0; align-items: center; justify-content: flex-end; gap: 6px; font-size: 16px; line-height: 22px; }
+.sheet-value[data-empty] { color: var(--muted-foreground); }
+.sheet-value > svg { width: 16px; height: 16px; flex: none; color: var(--muted-foreground); }
+/* 16px or more: below that, Safari zooms the page in on focus. */
+.sheet-group input:not([type="checkbox"]), .sheet-group textarea, .sheet-group select {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+  background: none;
+  box-shadow: none;
+  backdrop-filter: none;
+  color: inherit;
+  font-size: 16px;
+  line-height: 22px;
+}
+.sheet-group ::placeholder { color: var(--muted-foreground); opacity: 1; }
+.sheet-row > input:not([type="checkbox"]) { height: 44px; text-align: right; }
+.sheet-row > input[type="number"] { appearance: textfield; }
+.sheet-row > input::-webkit-inner-spin-button { display: none; }
+.sheet-group input.sheet-name { height: 56px; font-size: 19px; font-weight: 500; line-height: 26px; }
+.sheet-group textarea { display: block; padding: 14px 0; resize: none; }
+/* The phone's own picker, invisible over the whole row. */
+.sheet-row .sheet-value :is(input, select) { position: absolute; inset: 0 -16px; width: calc(100% + 32px); max-width: none; height: 100%; appearance: none; cursor: pointer; opacity: 0; }
+.sheet-value input::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; }
+.sheet-row:has(.sheet-value :focus-visible) .sheet-value > span { text-decoration: underline; text-underline-offset: 4px; }
+.sheet-switch { position: relative; width: 50px; height: 30px; margin: 0; appearance: none; justify-self: end; border-radius: 99px; background: color-mix(in oklab, var(--foreground) 24%, transparent); cursor: pointer; transition: background-color 0.2s; }
+.sheet-switch::before { content: ""; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: white; transition: transform 0.25s cubic-bezier(0.3, 1.3, 0.5, 1); }
+.sheet-switch:checked { background: var(--success); }
+.sheet-switch:checked::before { transform: translateX(20px); }
+@media (width >= 40rem) {
+  .form-sheet[role="dialog"] { inset: 0; width: 28rem; height: fit-content; margin: auto; border-bottom: 1px solid var(--border); border-radius: 28px; }
+  .form-sheet[data-state="open"] { animation: sheet-shade 0.25s ease-out; }
+  .form-sheet[data-state="closed"] { animation: sheet-fade 0.22s ease-in forwards; }
+}
+
 /* Bottom bar (components/layout/CradleBar.tsx). */
 .cradle-bar {
   --tab: calc((min(100vw, 32rem) - 28px) / var(--tabs));
