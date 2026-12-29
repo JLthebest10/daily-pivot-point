@@ -20,8 +20,9 @@ export function GlobalSearch({
 }) {
   const navigate = useNavigate();
   const habits = useList<{ id: string; name: string }>("habits", { enabled: open });
-  const workouts = useList<{ id: string; name: string }>("workouts", { enabled: open });
+  const workouts = useList<{ id: string; name: string }>("workouts", { eq: { archived: false }, enabled: open });
   const exercises = useList<{ id: string; name: string; workout_id: string }>("exercises", {
+    eq: { archived: false },
     enabled: open,
   });
   const tasks = useList<{ id: string; title: string }>("tasks", { enabled: open });
@@ -46,7 +47,7 @@ export function GlobalSearch({
       group: "Treinos",
       to: `/treino/${w.id}`,
     })),
-    ...(exercises.data ?? []).map((e) => ({
+    ...(exercises.data ?? []).filter((e) => workouts.data?.some((w) => w.id === e.workout_id)).map((e) => ({
       id: e.id,
       label: e.name,
       group: "Exercícios",

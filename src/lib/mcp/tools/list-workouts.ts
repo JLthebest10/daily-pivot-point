@@ -23,7 +23,7 @@ export default defineTool({
     return reply({
       periodo: { de: from, ate: to },
       treinos_registrados: sessions.map((s) => toSession(s, names)),
-      treinos_cadastrados: list.map((w) => ({ id: w.id, nome: w.name, foco: w.focus, dias_semana: w.weekdays })),
+      treinos_cadastrados: list.map((w) => ({ id: w.id, nome: w.name, foco: w.focus, ficha: w.plan, ficha_em_uso: w.inUse, dias_semana: w.weekdays })),
     });
   },
 });

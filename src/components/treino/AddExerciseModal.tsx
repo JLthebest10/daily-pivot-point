@@ -1,23 +1,21 @@
 import { useState } from "react";
-import { ArrowLeft, Dumbbell, Layers, Repeat, Search, Timer } from "lucide-react";
-import { MUSCLE_GROUPS, firstReps, type LibraryExercise } from "@/lib/training";
+import { ArrowLeft, Layers, Plus, Repeat, Search } from "lucide-react";
+import { firstReps, normalizeName, type LibraryExercise } from "@/lib/training";
 import {
   FormSheet,
   SheetAction,
   SheetForm,
   SheetGroup,
   SheetInput,
-  SheetRow,
-  SheetSegments,
-  SheetSelect,
   SheetText,
 } from "@/components/FormSheet";
 import { ExerciseForm } from "./ExerciseForm";
-import { ExerciseThumb } from "./ExerciseMedia";
+import { ExerciseMedia, ExerciseThumb } from "./ExerciseMedia";
+import { RestField } from "./RestField";
 
 export type Prescription = { sets: number; reps: string; rest: number; note: string };
 
-/** "+ Exercício": criar novo ou escolher da biblioteca, depois ajustar a prescrição deste treino. */
+/** Adicionar ao treino: escolher da biblioteca e dizer séries e repetições, ou criar um exercício novo. */
 export function AddExerciseModal({
   open,
   onOpenChange,
@@ -29,10 +27,8 @@ export function AddExerciseModal({
   library: LibraryExercise[];
   onAdd: (lib: LibraryExercise, p: Prescription) => Promise<void>;
 }) {
-  const [chosen, setMode] = useState<"library" | "new" | null>(null);
-  const mode = chosen ?? (library.length ? "library" : "new");
+  const [creating, setCreating] = useState(false);
   const [q, setQ] = useState("");
-  const [group, setGroup] = useState("");
   const [picked, setPicked] = useState<LibraryExercise | null>(null);
   const [p, setP] = useState({ sets: "3", reps: "10", rest: "60", note: "" });
   const [busy, setBusy] = useState(false);
@@ -46,34 +42,29 @@ export function AddExerciseModal({
       note: "",
     });
   }
-
   function close(v: boolean) {
     onOpenChange(v);
     if (!v) {
       setPicked(null);
-      setMode(null);
-      setGroup("");
+      setCreating(false);
       setQ("");
     }
   }
 
-  const filtered = library.filter(
-    (l) =>
-      (!group || l.muscle_group === group) &&
-      l.name.toLowerCase().includes(q.trim().toLowerCase()),
+  const wanted = normalizeName(q);
+  const found = library.filter((l) =>
+    normalizeName(`${l.name} ${l.muscle_group ?? ""}`).includes(wanted),
   );
-
   return (
     <FormSheet
       open={open}
       onOpenChange={close}
-      title={picked ? picked.name : "Adicionar exercício"}
+      title={picked ? picked.name : creating ? "Novo exercício" : "Adicionar exercício"}
     >
       {picked ? (
         <SheetForm
           saving={busy}
           saveLabel="Adicionar"
-
           onSubmit={async (e) => {
             e.preventDefault();
             setBusy(true);
@@ -81,43 +72,42 @@ export function AddExerciseModal({
               await onAdd(picked, {
                 sets: Math.max(1, Number(p.sets) || 3),
                 reps: p.reps.trim() || String(firstReps(p.reps)),
-                rest: Math.max(0, Number(p.rest) || 0),
+                rest: Number(p.rest) || 0,
                 note: p.note.trim(),
               });
               close(false);
+            } catch {
+              /* o aviso já apareceu; a janela fica aberta */
             } finally {
               setBusy(false);
             }
           }}
         >
-          <SheetGroup className="flex items-center gap-3 sheet-padded">
-            <ExerciseThumb path={picked.media_path} type={picked.media_type} name={picked.name} />
-            <p className="text-sm text-muted-foreground">
-              Só para este treino. A mídia e as informações da biblioteca são reaproveitadas.
-            </p>
-          </SheetGroup>
+          {picked.media_path && (
+            <ExerciseMedia
+              path={picked.media_path}
+              type={picked.media_type}
+              name={picked.name}
+              className="rounded-[18px]"
+            />
+          )}
           <SheetGroup>
             <SheetInput
               icon={Layers}
               label="Séries"
               inputMode="numeric"
               value={p.sets}
-              onChange={(e) => setP({ ...p, sets: e.target.value.replace(/\D/g, "") })}
+              onChange={(e) => setP({ ...p, sets: e.target.value.replace(/\D/g, "").slice(0, 2) })}
             />
             <SheetInput
               icon={Repeat}
               label="Repetições"
+              placeholder="10 ou 8-12"
               value={p.reps}
               onChange={(e) => setP({ ...p, reps: e.target.value })}
             />
-            <SheetInput
-              icon={Timer}
-              label="Descanso (s)"
-              inputMode="numeric"
-              value={p.rest}
-              onChange={(e) => setP({ ...p, rest: e.target.value.replace(/\D/g, "") })}
-            />
           </SheetGroup>
+          <RestField value={p.rest} onChange={(rest) => setP({ ...p, rest })} />
           <SheetText
             label="Observação neste treino"
             value={p.note}
@@ -129,84 +119,76 @@ export function AddExerciseModal({
             </SheetAction>
           </SheetGroup>
         </SheetForm>
+      ) : creating ? (
+        <ExerciseForm
+          library={library}
+          initialName={q}
+          note="Fica salvo na sua biblioteca. Da próxima vez é só escolher e colocar séries e repetições."
+          onUseExisting={choose}
+          onSaved={async (lib) => {
+            // Já está na biblioteca: se faltar internet agora, ele aparece na lista para tentar de novo.
+            await onAdd(lib, {
+              sets: lib.default_sets,
+              reps: lib.default_reps,
+              rest: lib.default_rest_sec,
+              note: "",
+            }).then(
+              () => close(false),
+              () => choose(lib),
+            );
+          }}
+        />
       ) : (
         <div className="grid gap-3.5">
           <SheetGroup>
-            <SheetSegments
-              label="Origem"
-              value={mode}
-              options={[
-                ["library", "Da biblioteca"],
-                ["new", "Criar novo"],
-              ]}
-              onChange={setMode}
-            />
+            <SheetAction icon={Plus} onClick={() => setCreating(true)}>
+              Criar exercício novo
+            </SheetAction>
           </SheetGroup>
-          {mode === "new" ? (
-            <ExerciseForm
-              library={library}
-              submitLabel="Continuar"
-              onSaved={choose}
-              onUseExisting={choose}
-            />
-          ) : (
+          {library.length > 0 && (
             <>
               <SheetGroup>
-                <SheetInput
-                  icon={Search}
-                  label="Pesquisar"
-                  value={q}
-                  onChange={(e) => setQ(e.target.value)}
-                  placeholder="Nome"
-                />
-                <SheetRow icon={Dumbbell} label="Grupo muscular">
-                  <SheetSelect
-                    value={group}
-                    options={[{ value: "", label: "Todos" }, ...MUSCLE_GROUPS]}
-                    onChange={setGroup}
+                <div className="sheet-row tr-search">
+                  <Search aria-hidden="true" />
+                  <input
+                    type="search"
+                    aria-label="Buscar na biblioteca"
+                    placeholder="Buscar na biblioteca"
+                    value={q}
+                    onChange={(e) => setQ(e.target.value)}
                   />
-                </SheetRow>
+                </div>
               </SheetGroup>
-              {filtered.length === 0 ? (
-                <p className="py-6 text-center text-sm text-muted-foreground">
-                  Nada encontrado.{" "}
-                  <button className="text-primary underline" onClick={() => setMode("new")}>
-                    Criar novo
-                  </button>
-                </p>
-              ) : (
-                <SheetGroup>
-                  <ul className="divide-y divide-border">
-                    {filtered.map((l) => (
-                      <li key={l.id}>
-                        <button
-                          type="button"
-                          onClick={() => choose(l)}
-                          className="sheet-action py-2"
-                        >
-                          <span>
-                            <ExerciseThumb
-                              interactive={false}
-                              path={l.media_path}
-                              type={l.media_type}
-                              name={l.name}
-                              className="size-12"
-                            />
+              <p className="sheet-heading">Sua biblioteca</p>
+              <SheetGroup>
+                {found.length === 0 && (
+                  <p className="py-4 text-sm text-muted-foreground">
+                    Nenhum com esse nome. Toque em “Criar exercício novo”.
+                  </p>
+                )}
+                <ul className="divide-y divide-border">
+                  {found.map((l) => (
+                    <li key={l.id}>
+                      <button type="button" onClick={() => choose(l)} className="sheet-action py-2">
+                        <ExerciseThumb
+                          interactive={false}
+                          path={l.media_path}
+                          type={l.media_type}
+                          name={l.name}
+                          className="h-13 w-16 rounded-[11px]"
+                        />
+                        <span className="min-w-0 flex-1">
+                          <span className="block break-words leading-snug">{l.name}</span>
+                          <span className="block text-sm font-normal text-muted-foreground">
+                            {[l.muscle_group, l.equipment].filter(Boolean).join(" · ")}
                           </span>
-                          <span className="min-w-0 flex-1">
-                            <span className="block truncate">{l.name}</span>
-                            <span className="block text-xs text-muted-foreground">
-                              {[l.muscle_group, l.equipment, `${l.default_sets}×${l.default_reps}`]
-                                .filter(Boolean)
-                                .join(" · ")}
-                            </span>
-                          </span>
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                </SheetGroup>
-              )}
+                        </span>
+                        <Plus aria-hidden="true" />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </SheetGroup>
             </>
           )}
         </div>

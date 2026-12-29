@@ -1046,3 +1046,89 @@ html:has(.auth-screen), html:has(.auth-screen) body { background: #000 !importan
 .auth-link { position: relative; color: #fff; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 /* A finger-sized target around small links. */
 .auth-link::after { content: ""; position: absolute; inset: -0.75rem -0.5rem; }
+
+/* Treino: fichas, mídia grande, execução e evolução. */
+.tr-plain { border: 0; background: none; box-shadow: none; backdrop-filter: none; color: inherit; text-align: left; }
+.tr-media { position: relative; display: block; width: 100%; aspect-ratio: 16 / 11; overflow: hidden; border: 0; border-radius: 0; background: #131316; box-shadow: none; backdrop-filter: none; }
+.tr-media :is(video, img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.tr-media[data-tall] :is(video, img) { object-fit: contain; }
+.tr-media:focus-visible { outline: 2px solid var(--ring); outline-offset: -3px; }
+.tr-media-empty { display: grid; place-content: center; justify-items: center; gap: 8px; aspect-ratio: 16 / 8; background: color-mix(in oklab, var(--foreground) 7%, transparent); color: var(--muted-foreground); font-size: 15px; font-weight: 500; }
+.tr-media-empty svg { width: 28px; height: 28px; }
+.tr-media-low { aspect-ratio: 16 / 4.5; }
+.sheet-body .tr-drop { aspect-ratio: 16 / 10; border: 1.5px dashed color-mix(in oklab, var(--foreground) 28%, transparent); border-radius: 20px; background: var(--sheet-group); color: var(--foreground); font-size: 17px; font-weight: 600; }
+.tr-drop small { color: var(--muted-foreground); font-size: 14px; font-weight: 400; }
+.tr-swap { position: absolute; right: 10px; bottom: 10px; padding: 8px 14px; border-radius: 99px; background: rgb(0 0 0 / 0.75); color: #fff; font-size: 15px; }
+.tr-covers { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; }
+.tr-covers > div { width: 100%; height: 112px; border-radius: 0; background: #131316; }
+.tr-square { width: 100%; height: auto; aspect-ratio: 1; border-radius: 0; }
+:is(.tr-covers, .tr-square) :is(video, img) { object-fit: cover; }
+
+.tr-badge { flex: none; padding: 3px 11px; border-radius: 99px; background: var(--primary); color: var(--primary-foreground); font-size: 13px; font-weight: 600; }
+.tr-day { display: grid; flex: none; width: 52px; min-height: 52px; place-items: center; padding: 6px 4px; border-radius: 16px; background: color-mix(in oklab, var(--foreground) 10%, transparent); font-size: 16px; font-weight: 600; line-height: 1.2; text-align: center; }
+.tr-ok { display: grid; flex: none; width: 32px; height: 32px; place-items: center; border-radius: 99px; background: var(--success); color: var(--success-foreground); }
+.tr-ok svg { width: 18px; height: 18px; stroke-width: 2.4; }
+.tr-ok-big { width: 96px; height: 96px; animation: tr-pop 0.5s cubic-bezier(0.2, 1.5, 0.4, 1); }
+.tr-ok-big svg { width: 50px; height: 50px; }
+
+.tr-week { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; margin-top: 14px; }
+.tr-week > div { display: grid; justify-items: center; gap: 6px; color: var(--muted-foreground); font-size: 13px; line-height: 1.2; }
+.tr-week i { display: grid; width: 32px; height: 32px; place-items: center; border: 1.5px solid color-mix(in oklab, var(--foreground) 16%, transparent); border-radius: 99px; color: var(--foreground); font-size: 15px; font-style: normal; font-weight: 600; }
+.tr-week svg { width: 16px; height: 16px; stroke-width: 2.4; }
+.tr-week .has i { border-color: color-mix(in oklab, var(--foreground) 34%, transparent); background: color-mix(in oklab, var(--foreground) 18%, transparent); }
+.tr-week .done i { border-color: var(--success); background: var(--success); color: var(--success-foreground); }
+.tr-week .now { color: var(--foreground); font-weight: 600; }
+.tr-week .now i { outline: 2px solid var(--foreground); outline-offset: 2px; }
+
+.tr-periods { display: grid; grid-auto-columns: 1fr; grid-auto-flow: column; gap: 6px; margin-bottom: 14px; }
+.tr-periods button { height: 44px; border: 1px solid color-mix(in oklab, var(--foreground) 15%, transparent); border-radius: 99px; background: color-mix(in oklab, var(--background) 45%, transparent); box-shadow: none; backdrop-filter: none; color: var(--muted-foreground); font-size: 15px; font-weight: 500; }
+.tr-periods button[aria-pressed="true"] { border-color: transparent; background: var(--primary); color: var(--primary-foreground); }
+.tr-chart { position: relative; touch-action: pan-y; }
+.tr-chart[data-mini] { pointer-events: none; }
+.tr-chart svg { display: block; overflow: visible; }
+.tr-chart .line { fill: none; stroke: var(--foreground); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.tr-chart .area { fill: color-mix(in oklab, var(--foreground) 8%, transparent); }
+.tr-chart .axis { stroke: color-mix(in oklab, var(--foreground) 18%, transparent); }
+.tr-chart circle { fill: var(--foreground); stroke: var(--background); stroke-width: 2; }
+.tr-chart text { fill: var(--muted-foreground); font-size: 14px; }
+.tr-chart .strong { fill: var(--foreground); font-size: 17px; font-weight: 600; }
+.tr-chart .date { font-size: 13px; }
+.tr-chart output { position: absolute; top: -8px; transform: translateX(-50%); padding: 5px 10px; border-radius: 9px; background: var(--foreground); color: var(--background); font-size: 13px; font-weight: 600; white-space: nowrap; }
+
+/* During a workout the whole screen is the workout. */
+:root[data-training] :is([data-testid="floating-header"], .cradle-bar) { display: none; }
+.tr-run { padding-bottom: 6.5rem; }
+.tr-run-head { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 10px; margin: -24px -20px 14px; padding: calc(10px + env(safe-area-inset-top)) 20px 10px; background: color-mix(in oklab, var(--background) 93%, transparent); }
+.tr-sets { display: grid; grid-template-columns: 32px minmax(0, 1fr) 62px 56px 46px; align-items: center; gap: 8px; margin-top: 12px; }
+.tr-sets > span { color: var(--muted-foreground); font-size: 13px; text-align: center; }
+.tr-sets > span:nth-child(2) { text-align: left; }
+.tr-sets b { font-size: 17px; text-align: center; }
+.tr-sets small { color: var(--muted-foreground); font-size: 14px; line-height: 1.25; }
+.tr-sets input { width: 100%; height: 46px; padding: 0 2px; border: 1px solid color-mix(in oklab, var(--foreground) 18%, transparent); border-radius: 13px; outline: none; background: color-mix(in oklab, var(--background) 45%, transparent); box-shadow: none; font-size: 18px; font-weight: 600; text-align: center; }
+.tr-sets input:focus { border-color: var(--foreground); }
+.tr-sets button { display: grid; width: 46px; height: 46px; place-items: center; border: 1.5px solid color-mix(in oklab, var(--foreground) 28%, transparent); border-radius: 99px; background: none; box-shadow: none; backdrop-filter: none; color: color-mix(in oklab, var(--foreground) 40%, transparent); transition: transform 0.15s; }
+.tr-sets button:active { transform: scale(0.92); }
+.tr-sets button:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.tr-sets button[aria-pressed="true"] { border-color: var(--success); background: var(--success); color: var(--success-foreground); }
+.tr-sets svg { width: 20px; height: 20px; stroke-width: 2.4; }
+.tr-took { display: flex; align-items: center; gap: 12px; margin-top: 14px; padding: 12px 14px; border-radius: 16px; background: color-mix(in oklab, var(--success) 18%, transparent); font-weight: 500; line-height: 1.35; animation: tr-pop 0.45s cubic-bezier(0.2, 1.3, 0.4, 1); }
+.tr-took svg { width: 22px; height: 22px; flex: none; color: var(--success); }
+.tr-took strong { font-size: 28px; font-weight: 600; line-height: 1; }
+@keyframes tr-pop { from { opacity: 0; transform: scale(0.9); } }
+.tr-numbers { display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; }
+.tr-numbers > div + div { border-left: 1px solid var(--border); }
+.tr-numbers dd { font-size: 22px; font-weight: 600; line-height: 1.3; }
+.tr-numbers dt { color: var(--muted-foreground); font-size: 13px; }
+.tr-numbers > div { display: grid; }
+
+.tr-rest { position: fixed; right: 0; bottom: 0; left: 0; z-index: 30; display: flex; max-width: 56rem; align-items: center; gap: 8px; margin: 0 auto; padding: 14px 14px calc(14px + env(safe-area-inset-bottom)); border-top: 1px solid color-mix(in oklab, var(--foreground) 14%, transparent); border-radius: 24px 24px 0 0; background: oklch(1 0 0); }
+:root[data-ground="dark"] .tr-rest { background: oklch(0.19 0 0); }
+.tr-ring { position: relative; display: grid; flex: none; width: 60px; height: 60px; place-content: center; font-size: 16px; font-weight: 600; }
+.tr-ring::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(var(--foreground) calc(var(--p) * 360deg), color-mix(in oklab, var(--foreground) 14%, transparent) 0); -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 5px), #000 calc(100% - 4px)); mask: radial-gradient(closest-side, transparent calc(100% - 5px), #000 calc(100% - 4px)); }
+.sheet-body .tr-days button { width: 100%; padding: 0; font-size: 14px; }
+.tr-days button:disabled { opacity: 0.35; }
+.sheet-row.tr-search { grid-template-columns: 20px minmax(0, 1fr); }
+.sheet-row.tr-search > input { text-align: left; }
+@media (max-width: 374px) { .tr-sets { grid-template-columns: 26px minmax(0, 1fr) 54px 46px 44px; gap: 6px; } .tr-sets button { width: 44px; } }
+@media (min-width: 1024px) { .tr-run-head { margin: -40px -40px 14px; padding-inline: 40px; } .tr-rest { left: 15rem; } }
+@media (prefers-reduced-motion: reduce) { .tr-took, .tr-ok-big { animation: none; } }
