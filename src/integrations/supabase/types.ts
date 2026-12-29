@@ -1491,6 +1491,7 @@ export type Database = {
       }
       profiles: {
         Row: {
+          avatar_settings: Json | null
           avatar_url: string | null
           background_color: string | null
           background_settings: NonNullable<Json>
@@ -1509,6 +1510,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          avatar_settings?: Json | null
           avatar_url?: string | null
           background_color?: string | null
           background_settings?: NonNullable<Json>
@@ -1526,6 +1528,7 @@ export type Database = {
           weekly_workout_goal?: number
         }
         Update: {
+          avatar_settings?: Json | null
           avatar_url?: string | null
           background_color?: string | null
           background_settings?: NonNullable<Json>
