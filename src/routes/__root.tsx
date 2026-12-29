@@ -108,7 +108,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Chakra+Petch:wght@600&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,400..700;1,400..700&family=Chakra+Petch:wght@600&display=swap",
       },
       { rel: "icon", href: CEREBRUM_FAVICON, type: "image/png" },
       { rel: "apple-touch-icon", href: CEREBRUM_ICON_180, sizes: "180x180" },

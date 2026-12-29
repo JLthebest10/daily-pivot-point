@@ -10,7 +10,7 @@
  */
 
 @theme inline {
-  --font-sans: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Exo 2", ui-sans-serif, system-ui, sans-serif;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -159,7 +159,6 @@
     color: var(--color-foreground);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
-    font-feature-settings: "cv11", "ss01";
   }
 
   h1,
@@ -604,10 +603,12 @@
   from { transform: scale(1); opacity: 0.28; }
   to { transform: scale(1.4); opacity: 0; }
 }
+/* The day's numbers: the circle, and the habit and task counts under it. */
+.productivity-number, .productivity-count { font-family: "Chakra Petch", ui-sans-serif, system-ui, sans-serif; font-weight: 600; }
+.productivity-count { font-size: 21px; line-height: 25px; }
+@media (width >= 40rem) { .productivity-count { font-size: 25px; line-height: 30px; } }
 .productivity-number {
-  font-family: "Chakra Petch", ui-sans-serif, system-ui, sans-serif;
   font-size: 2.625rem;
-  font-weight: 600;
   letter-spacing: -0.05em;
 }
 .quick-check-name { transition: color 0.3s ease, opacity 0.3s ease; }

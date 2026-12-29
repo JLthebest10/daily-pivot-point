@@ -126,7 +126,7 @@ function TodayPage() {
             <CircleCheckBig className="mt-1 size-7 shrink-0 sm:size-9" strokeWidth={1.5} />
             <span className="block min-w-0">
               <span className="block text-sm sm:text-base">Hábitos</span>
-              <span className="mt-0.5 flex items-center gap-2"><span className="num text-xl font-semibold leading-tight sm:text-2xl">{habitsDone}/{todayHabits.length}</span>{habitsDone > 0 && <span className="size-2 shrink-0 rounded-full bg-success" aria-hidden="true" />}</span>
+              <span className="mt-0.5 flex items-center gap-2"><span className="num productivity-count">{habitsDone}/{todayHabits.length}</span>{habitsDone > 0 && <span className="size-2 shrink-0 rounded-full bg-success" aria-hidden="true" />}</span>
             </span>
             <ChevronRight className="mt-7 size-4 shrink-0 text-muted-foreground" strokeWidth={1.5} />
             <span role="progressbar" aria-label="Progresso dos hábitos" aria-valuemin={0} aria-valuemax={todayHabits.length || 1} aria-valuenow={habitsDone} className="block col-start-2 col-end-4 mt-3 h-1.5 overflow-hidden rounded-full bg-foreground/15">
@@ -137,7 +137,7 @@ function TodayPage() {
             <ListTodo className="mt-1 size-7 shrink-0 sm:size-9" strokeWidth={1.5} />
             <span className="block min-w-0">
               <span className="block text-sm sm:text-base">Tarefas</span>
-              <span className="mt-0.5 block num text-xl font-semibold leading-tight sm:text-2xl">{doneTasks.length}/{todayTasks.length}</span>
+              <span className="mt-0.5 block num productivity-count">{doneTasks.length}/{todayTasks.length}</span>
             </span>
             <ChevronRight className="mt-7 size-4 shrink-0 text-muted-foreground" strokeWidth={1.5} />
             <span role="progressbar" aria-label="Progresso das tarefas" aria-valuemin={0} aria-valuemax={todayTasks.length || 1} aria-valuenow={doneTasks.length} className="block col-start-2 col-end-4 mt-3 h-1.5 overflow-hidden rounded-full bg-foreground/15">
