@@ -30,9 +30,30 @@ describe("bonecos", () => {
     ["Tríceps na polia com corda", "triceps_corda"],
     ["Puxada alta frente", "puxada_frente"],
     ["Puxada na frente", "puxada_frente"],
+    ["Pulldown", "pulldown"],
+    ["Pull down na polia", "pulldown"],
     ["Puxada alta na polia", "puxada_frente"],
     ["Rosca direta barra W", "rosca_direta"],
-    ["Rosca martelo alternada", "rosca_martelo"],
+    ["Rosca martelo", "rosca_martelo"],
+    ["Rosca martelo alternada", "rosca_martelo_alternada"],
+    ["Rosca inversa", "rosca_inversa"],
+    ["Bíceps no banco inclinado", "rosca_inclinada"],
+    ["Scott na máquina", "scott_maquina"],
+    ["Rosca Scott", "rosca_scott"],
+    ["Supino vertical", "supino_vertical"],
+    ["Supino inclinado com halteres", "supino_inclinado"],
+    ["Tríceps testa na polia", "triceps_testa_polia"],
+    ["Tríceps testa", "triceps_testa"],
+    ["Tríceps francês na polia baixa com corda", "triceps_frances_corda"],
+    ["T-bar", "remada_t"],
+    ["Banco sóleo", "panturrilha_sentado"],
+    ["Panturrilha no Smith com step", "panturrilha_smith"],
+    ["Panturrilha em pé", "panturrilha"],
+    ["Agachamento no Smith", "agachamento_smith"],
+    ["Agachamento livre", "agachamento"],
+    ["Hack", "hack"],
+    ["Desenvolvimento na máquina", "desenvolvimento_maquina"],
+    ["Búlgaro", "bulgaro"],
     ["Flexão de pernas", "mesa_flexora"],
     ["Desenvolvimento sentado", "desenvolvimento"],
     ["Peck deck invertido", "crucifixo_inverso"],
@@ -44,23 +65,29 @@ describe("bonecos", () => {
     "",
     "Bicicleta",
     "Supino declinado",
-    "Rosca inversa",
-    "Agachamento búlgaro",
     "Agachamento sumô",
     "Tríceps francês",
     "Corrida",
     "Panturrilha no leg press",
-    "Panturrilha sentado",
     "Crucifixo inclinado",
     "Remada alta",
-    "Pulldown",
+    "Pulldown unilateral",
+    "Bíceps Inverso na polia",
+    "bíceps no cross",
+    "Remada baixa - Unilateral",
+    "Supino inclinado na máquina",
+    "Panturrilha no hack",
     "Bíceps martelo com corda",
     "Puxada alta - Unilateral",
   ])("não inventa boneco para %s", (name) => expect(mannequinByName(name)).toBeUndefined());
   it("os do app ficam sempre todos na lista; os da pessoa, à parte", () => {
-    const lib = ["Pulldown", "Remada Curvada", "Puxada na frente", "Supino", "Supino reto"].map(
-      (name) => ({ name, media_path: null }),
-    );
+    const lib = [
+      "Bíceps na polia",
+      "Remada Curvada",
+      "Puxada na frente",
+      "Supino",
+      "Supino reto",
+    ].map((name) => ({ name, media_path: null }));
     lib.push({ name: "Meu supino", media_path: mannequinPath("supino_reto") as never });
     const { ready, own } = splitLibrary(lib);
     expect(ready.map((r) => r.mannequin)).toEqual(MANNEQUINS);
@@ -69,7 +96,7 @@ describe("bonecos", () => {
     expect(saved("puxada_frente")).toBe("Puxada na frente");
     expect(saved("supino_reto")).toBe("Supino reto");
     expect(saved("prancha")).toBeUndefined();
-    expect(own.map((l) => l.name)).toEqual(["Pulldown", "Supino", "Meu supino"]);
+    expect(own.map((l) => l.name)).toEqual(["Bíceps na polia", "Supino", "Meu supino"]);
   });
   it("a escolha à mão vale mais que o nome, e a mídia antiga aparece só sem boneco", () => {
     expect(mannequinOf({ name: "Supino", media_path: mannequinPath("prancha") })?.key).toBe(
