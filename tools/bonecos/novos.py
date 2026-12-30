@@ -39,7 +39,7 @@ def _():
         def dep(i): c=(i['M_l']+i['M_r'])/2;d=un(k+v(0,-.05,0)-c);A.poe(b,c,(1,0,0),d);A.liga(cb,c+d*.075,k+v(0,-.05,0))
         return dict(pelve=(0,-.27,.535),incl=-84,col=(-12,0,0),pesc=10,pes={L:em(torn=(s*.30,-.62,.075),ponta=(s*.25,-1,0),polo=(s*.55,-.6,1)) for L,s in LS},maos={L:em(fk=(v(-s*.06,tb,1),v(-s*.04,np.sin(g),np.cos(g))),eixo=(-s,0,0),polo=(0,-1,.2)) for L,s in LS},depois=dep)
     return q
-@ex('triceps_frances_corda','Tríceps francês na polia com corda',['triceps'],(3.1,.55,1.4),(0,.36,1.05),32.5)
+@ex('triceps_frances_corda','Tríceps francês na polia com corda',['triceps'],(3.1,.55,1.4),(0,.38,1.13),30)
 def _():
     A.torre(1.32,2.1);k=v(0,1.02,.22);A.polia(k+v(0,.0,-.04));A.caixa((.07,.24,.07),(0,1.17,.16),mt='cinza');cb=A.cil(.0045,'cabo');cd=[A.cil(.013,'claro') for _ in LS];no=[A.perfil([(0,-.03),(.02,-.03),(.027,-.018),(.027,.018),(.02,.03),(0,.03)],'borracha') for _ in LS]
     def q(t):
