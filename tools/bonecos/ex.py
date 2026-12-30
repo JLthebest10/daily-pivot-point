@@ -136,6 +136,28 @@ def _():
         def dep(i): A.poe(b,c);A.liga(cb,c+v(0,0,.08),(0,-.13,2.17))
         return dict(pelve=(0,.04,.60),incl=inc,col=(-6*t,0,0),pesc=4-6*t,pes={L:em(torn=(s*.17,-.30,.075),ponta=(s*.2,-1,0),polo=(s*.15,-1,.8)) for L,s in LS},maos={L:em(alvo=c+v(s*.44,0,-.022),eixo=un(v(-s,0,.29)),polo=(s*(1-.45*t),.3-.1*t,-1),dir=(0,-.1,1),ergue=9-14*t,prot=2-10*t) for L,s in LS},depois=dep)
     return q
+@ex('pulldown','Pulldown',['dorsal'],(2.9,-1.75,1.45),(0,-.44,1.0),35,mais=('triceps','ombro_t'))
+def _():
+    A.torre(-1.66,2.3);A.caixa((.08,.50,.07),(0,-1.43,2.30),mt='cinza');A.polia((0,-1.20,2.22))
+    b=A.grupo([A.tubo((-.30,0,0),(.30,0,0),.0145),A.tubo((-.30,0,0),(-.15,0,0),.018,'borracha'),A.tubo((.15,0,0),(.30,0,0),.018,'borracha'),A.tubo((0,0,0),(0,0,.09),.009)]);cb=A.cil(.0045,'cabo');X=.225
+    def corpo(t,c): return dict(pelve=(0,.17-.02*t,.935),incl=47-13*t,col=(-8,0,0),pesc=-26+9*t,pes=pes(.13,.02,ab=.2),maos={L:em(alvo=c+v(s*X,0,0),eixo=(-s,0,0),polo=(s*1,.35,-.25+.5*t),ergue=5-10*t,prot=8-14*t) for L,s in LS})
+    # a barra corre num arco em volta do ombro: cotovelo quase esticado do começo ao fim, só o ombro trabalha
+    L=(h.rep['_l']['lu']+h.rep['_l']['lf'])*.991+.088
+    def ponto(t,g):
+        c=v(0,-.6,1.4)
+        for _ in range(6): P,i=h.posa(corpo(t,c));S=i['S_l'];r=np.sqrt(L*L-(S[0]-X)**2);c=v(0,S[1]-r*np.cos(g),S[2]+r*np.sin(g))
+        return c,P,i
+    g1=np.radians(-88)
+    while True:
+        c,P,i=ponto(1,g1)
+        if c[1]<=-encosta(corpo_todo(P,i),(0,c[2]),(-1,0),.022,.31)-.004: break
+        g1+=np.radians(1)
+    g0=np.radians(38);T=np.linspace(0,1,17);Y=[ponto(t,g0+(g1-g0)*t)[0] for t in T];h.avisos.clear();cam=curva(T,Y);print('fim',np.degrees(g1).round(),Y[-1])
+    def q(t):
+        c=cam(t);k=v(0,-1.20,2.17)
+        def dep(i): d=un(k-c);A.poe(b,c,(1,0,0),d);A.liga(cb,c+d*.085,k)
+        return {**corpo(t,c),'depois':dep}
+    return q
 @ex('remada_baixa','Remada baixa',['dorsal','romboide'],(2.6,1.9,1.45),(0,-.22,.62),44,mais=('biceps','ombro_t'))
 def _():
     A.estofo((.34,.70,.08),(0,.04,.34));A.caixa((.09,1.5,.07),(0,-.42,.24),mt='cinza')

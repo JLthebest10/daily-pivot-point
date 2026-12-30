@@ -58,6 +58,17 @@ export const MANNEQUINS: readonly Mannequin[] = [
     "pulley costas",
   ),
   m(
+    "pulldown",
+    "Pulldown",
+    "Costas",
+    "Cabo",
+    "pull down",
+    "pulldown polia",
+    "pulldown barra",
+    "puxada bracos estendidos",
+    "puxada bracos esticados",
+  ),
+  m(
     "remada_baixa",
     "Remada baixa",
     "Costas",
