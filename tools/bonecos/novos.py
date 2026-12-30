@@ -30,14 +30,15 @@ def _():
             for L,s in LS: e=v(s*X,y,z);A.liga(br[L][0],(s*X,py,pz),e);A.liga(br[L][1],e,v(s*.27,y,z));A.liga(br[L][2],v(s*.48,y,z),v(s*.27,y,z));br[L][3].matrix_world=Matrix.Translation(e)
         return dict(pelve=pel,incl=-6,pesc=4,pes={L:em(torn=(s*.21,-.42,.075),ponta=(s*.25,-1,0),polo=(s*.3,-1,.6)) for L,s in LS},maos={L:em(alvo=(s*x,y,z),eixo=(-s,0,0),polo=(s*1,.6,-.75),dir=(0,-1,0),prot=-8+12*t,ergue=-2) for L,s in LS},depois=dep)
     return q
-@ex('triceps_testa_polia','Tríceps testa na polia',['triceps'],(2.7,-1.5,1.55),(0,.38,.66),36)
+@ex('triceps_testa_polia','Tríceps testa na polia',['triceps'],(3.0,-1.5,1.5),(0,.12,1.08),32.5)
 def _():
-    A.banco_reto(-.45,.72,.44);A.torre(1.62,2.1);k=v(0,1.36,.60);A.polia(k);A.caixa((.07,.22,.07),(0,1.50,.60),mt='cinza');cb=A.cil(.0045,'cabo')
+    # em pé, de costas para a polia alta: o braço fica parado e o antebraço leva a barra da testa para a frente
+    A.torre(1.30,2.3);A.caixa((.08,.42,.07),(0,1.10,2.30),mt='cinza');A.polia((0,.90,2.22));k=v(0,.90,2.16);cb=A.cil(.0045,'cabo')
     b=A.grupo([A.tubo((-.25,0,0),(.25,0,0),.0145),A.tubo((-.25,0,0),(-.09,0,0),.018,'borracha'),A.tubo((.09,0,0),(.25,0,0),.018,'borracha'),A.tubo((0,0,0),(0,0,.08),.009)])
     def q(t):
-        g=np.radians(112-100*t);tb=.30-.06*t
-        def dep(i): c=(i['M_l']+i['M_r'])/2;d=un(k+v(0,-.05,0)-c);A.poe(b,c,(1,0,0),d);A.liga(cb,c+d*.075,k+v(0,-.05,0))
-        return dict(pelve=(0,-.27,.535),incl=-84,col=(-12,0,0),pesc=10,pes={L:em(torn=(s*.30,-.62,.075),ponta=(s*.25,-1,0),polo=(s*.55,-.6,1)) for L,s in LS},maos={L:em(fk=(v(-s*.06,tb,1),v(-s*.04,np.sin(g),np.cos(g))),eixo=(-s,0,0),polo=(0,-1,.2)) for L,s in LS},depois=dep)
+        g=np.radians(-52+124*t);d=un(v(0,-1,.42))
+        def dep(i): c=(i['M_l']+i['M_r'])/2;e=un(k-c);A.poe(b,c,(1,0,0),e);A.liga(cb,c+e*.075,k)
+        return dict(pelve=(0,.0,.925),incl=27,col=(4,0,0),pesc=-12,pes={'_l':em(torn=(.12,-.28,.075),ponta=(.1,-1,0),polo=(.1,-1,0)),'_r':em(torn=(-.13,.34,.105),ponta=(-.12,-1,0),polo=(-.1,-1,0),bico=16,dedao=16)},maos={L:em(fk=(d+v(-s*.05,0,0),v(-s*.05,-np.sin(g),np.cos(g))),eixo=(-s,0,0),polo=(s*.3,-.5,-1)) for L,s in LS},depois=dep)
     return q
 @ex('triceps_frances_corda','Tríceps francês na polia com corda',['triceps'],(3.1,.55,1.4),(0,.38,1.13),30)
 def _():
