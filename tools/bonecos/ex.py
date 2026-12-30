@@ -450,3 +450,4 @@ EX['crossover']['monta']=suave(EX['crossover']['monta'],0)
 
 import json as _j
 for _k,(_f,_l) in _j.load(open('quadra.json')).items(): EX[_k]['foco']=tuple(_f);EX[_k]['lente']=_l
+import novos
