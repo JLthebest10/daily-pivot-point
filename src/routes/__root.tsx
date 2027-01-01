@@ -15,7 +15,7 @@ import { clearAccountCache } from "@/lib/account-cache";
 import { forgetSignedInUser } from "@/lib/signed-in-user";
 
 import appCss from "../styles.css?url";
-import { installPressFeedback } from "../lib/press-feedback";
+import { installHoldGuard } from "../lib/hold-guard";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { CEREBRUM_ICON_180, CEREBRUM_FAVICON } from "@/lib/cerebrum-icon";
 
@@ -156,7 +156,7 @@ function RootComponent() {
     return () => data.subscription.unsubscribe();
   }, [router, queryClient]);
 
-  useEffect(installPressFeedback, []);
+  useEffect(installHoldGuard, []);
 
   // Offline support (published app only; skipped in dev and inside the editor preview).
   useEffect(() => {
