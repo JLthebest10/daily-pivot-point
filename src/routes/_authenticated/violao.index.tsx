@@ -25,6 +25,7 @@ import { SongForm } from "@/components/violao/SongForm";
 import { cn } from "@/lib/utils";
 
 import { Surface } from "@/components/Surface";
+import { searchKeys } from "@/lib/search-keys";
 export const Route = createFileRoute("/_authenticated/violao/")({
   head: () => ({
     meta: [
@@ -96,7 +97,7 @@ function RepertoirePage() {
           <div className="mb-4 flex gap-2">
             <div className="relative flex-1">
               <Search className="absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-              <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Buscar música ou artista" className="pl-8" />
+              <Input {...searchKeys} value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Buscar música ou artista" className="pl-8" />
             </div>
             <Button variant={fav ? "default" : "outline"} size="icon" aria-label="Só favoritas" aria-pressed={fav} onClick={() => setFav(!fav)}>
               <Star className={cn("size-4", fav && "fill-current")} />

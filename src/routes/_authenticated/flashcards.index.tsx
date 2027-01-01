@@ -24,6 +24,7 @@ import { TopicForm, selectCls } from "@/components/flashcards/TopicForm";
 import { cn } from "@/lib/utils";
 
 import { Surface } from "@/components/Surface";
+import { searchKeys } from "@/lib/search-keys";
 export const Route = createFileRoute("/_authenticated/flashcards/")({
   head: () => ({
     meta: [
@@ -117,6 +118,7 @@ function FlashcardsPage() {
             <div className="relative flex-1">
               <Search className="absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
               <Input
+                {...searchKeys}
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Buscar assunto ou matéria"

@@ -152,6 +152,15 @@
     display: none;
   }
 
+  /* What is touched is never taken for text to copy, and a quick second tap is a second tap,
+     never a zoom. Written content (notes, descriptions, messages) stays selectable. */
+  :is(button, a[href], summary, [role="button"], [role="tab"], nav, header, h1, h2, h3, .day-row) {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  :is(button, a[href], summary, label, [role="button"], [role="tab"]) { touch-action: manipulation; }
+
   body {
     background-color: var(--color-background);
     /* Cached wallpaper paints on the very first frame (set by the inline script in

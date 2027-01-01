@@ -135,6 +135,7 @@ function GoalsPage() {
                 <div className="mt-3 flex items-center gap-2">
                   <Input
                     type="number"
+                    inputMode="decimal"
                     step="any"
                     defaultValue={g.current_value}
                     className="h-9 w-32"

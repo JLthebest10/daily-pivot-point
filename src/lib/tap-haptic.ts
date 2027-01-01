@@ -10,6 +10,8 @@ const TICK_MS = 14;
 
 export function tapHaptic(button: HTMLElement | null) {
   if (!button) return;
+  // Checks have their own animation: the press feedback of the other buttons skips them.
+  button.dataset.check = "";
 
   if (typeof navigator.vibrate === "function") {
     const tick = () => void navigator.vibrate(TICK_MS);

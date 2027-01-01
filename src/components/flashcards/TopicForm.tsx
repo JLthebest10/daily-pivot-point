@@ -14,7 +14,7 @@ import {
 } from "@/components/FormSheet";
 
 export const selectCls =
-  "flex h-10 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground";
+  "flex h-10 w-full rounded-md border border-input bg-background px-3 text-base md:text-sm text-foreground";
 
 export function TopicForm({ initial, onDone }: { initial?: Topic; onDone: () => void }) {
   const save = useSave("flashcard_topics", initial ? "Assunto atualizado" : "Assunto adicionado");
