@@ -3,6 +3,7 @@ import { ArrowLeft, Ban, Search } from "lucide-react";
 import { MANNEQUINS, mannequinCover, type Mannequin } from "@/lib/mannequins";
 import { MUSCLE_GROUPS, normalizeName } from "@/lib/training";
 import { SheetAction, SheetGroup } from "@/components/FormSheet";
+import { searchKeys } from "@/lib/search-keys";
 
 /** Todos os bonecos, por músculo, para escolher o que faz o movimento do exercício. */
 export function MannequinPicker({
@@ -31,6 +32,7 @@ export function MannequinPicker({
         <div className="sheet-row tr-search">
           <Search aria-hidden="true" />
           <input
+            {...searchKeys}
             type="search"
             aria-label="Buscar boneco"
             placeholder="Buscar movimento"

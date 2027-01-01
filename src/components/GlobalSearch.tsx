@@ -89,7 +89,7 @@ export function GlobalSearch({
 
   return (
     <CommandDialog open={open} onOpenChange={onOpenChange}>
-      <CommandInput placeholder="Buscar em tudo..." />
+      <CommandInput placeholder="Buscar em tudo..." enterKeyHint="search" className="text-base md:text-sm" />
       <CommandList>
         <CommandEmpty>Nada encontrado.</CommandEmpty>
         {groups.map((group) => (

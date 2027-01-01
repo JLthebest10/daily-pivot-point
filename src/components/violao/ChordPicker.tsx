@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { FormSheet } from "@/components/FormSheet";
 import { ChordDiagram } from "./ChordDiagram";
 import { cn } from "@/lib/utils";
+import { searchKeys } from "@/lib/search-keys";
 
 export function useCustomChords(): Voicing[] {
   const q = useList<CustomChordRow>("guitar_custom_chords", { order: { column: "created_at" } });
@@ -42,6 +43,7 @@ export function ChordBrowser({
       <div className="relative">
         <Search className="absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
         <Input
+          {...searchKeys}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Ex.: Am, G7, F#m, Bb, C/E"

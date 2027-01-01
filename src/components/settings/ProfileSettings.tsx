@@ -49,10 +49,10 @@ export function ProfileSettings() {
           <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Seu nome" />
         </Field>
         <Field label="Meta de treinos por semana">
-          <Input type="number" min={0} value={workoutGoal} onChange={(e) => setWorkoutGoal(e.target.value)} />
+          <Input type="number" inputMode="numeric" min={0} value={workoutGoal} onChange={(e) => setWorkoutGoal(e.target.value)} />
         </Field>
         <Field label="Meta de economia mensal (R$)">
-          <Input type="number" min={0} step="0.01" value={savingsGoal} onChange={(e) => setSavingsGoal(e.target.value)} />
+          <Input type="number" inputMode="decimal" min={0} step="0.01" value={savingsGoal} onChange={(e) => setSavingsGoal(e.target.value)} />
         </Field>
         <Button type="submit" variant="primary" className="w-full" disabled={!profile || update.isPending}>
           Salvar

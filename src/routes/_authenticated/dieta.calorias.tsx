@@ -964,7 +964,7 @@ function ProfileView({ profile }: { profile: Profile | null }) {
         )}
         <Field label="Nível de atividade">
           <select value={f.activity_level} onChange={(e) => setF({ ...f, activity_level: e.target.value })}
-            className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm">
+            className="h-9 w-full rounded-md border border-input bg-background px-3 text-base md:text-sm">
             {Object.entries(ACTIVITY_LEVELS).map(([k, v]) => <option key={k} value={k}>{v.label} ×{v.factor}</option>)}
           </select>
         </Field>

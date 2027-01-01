@@ -22,6 +22,7 @@ import { Confirm } from "@/components/treino/PlanSheets";
 import { TrainingHeader } from "@/components/treino/TrainingHeader";
 import { useLibrary, useSessions, useSets } from "@/components/treino/queries";
 import { cn } from "@/lib/utils";
+import { searchKeys } from "@/lib/search-keys";
 
 export const Route = createFileRoute("/_authenticated/treino/exercicios")({
   head: () => ({
@@ -94,6 +95,7 @@ function LibraryPage() {
         <div className="relative flex-1">
           <Search className="absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
+            {...searchKeys}
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="Buscar"

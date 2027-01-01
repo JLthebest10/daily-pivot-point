@@ -16,6 +16,7 @@ import {
 import { ExerciseForm } from "./ExerciseForm";
 import { ExerciseMedia, ExerciseThumb } from "./ExerciseMedia";
 import { RestField } from "./RestField";
+import { searchKeys } from "@/lib/search-keys";
 
 /** Um exercício pronto do app que a pessoa ainda não usou: só é salvo ao ser adicionado. */
 const readyMade = (m: Mannequin): LibraryExercise => ({
@@ -211,6 +212,7 @@ export function AddExerciseModal({
             <div className="sheet-row tr-search">
               <Search aria-hidden="true" />
               <input
+                {...searchKeys}
                 type="search"
                 aria-label="Buscar exercício"
                 placeholder="Buscar exercício"
